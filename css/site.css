@@ -772,3 +772,9 @@ body:has(#admDock) #pwa{bottom:140px}
 header.nav{transition:background .35s,border-color .35s,transform .45s cubic-bezier(.22,.61,.36,1);will-change:transform;border-bottom:1px solid transparent}
 header.nav.solid{border-bottom-color:var(--line)}
 #tick .in{transition:opacity .25s}
+@media(max-width:440px){.nav .wrap{gap:6px;padding-inline:10px}.brand{flex:none;gap:6px;font-size:14px;white-space:nowrap}.brand img{width:32px;height:32px;border-radius:9px}.brand small{font-size:9px;letter-spacing:.2px}.nav .act{gap:4px}
+ header.nav .ib{width:34px;height:34px;border-radius:11px}header.nav .ib svg{width:18px;height:18px}#bLang{width:auto;padding:0 7px;gap:3px;font-size:11px}
+ header.nav .accb{height:34px;padding:0 9px;gap:4px;font-size:12px}}
+@media(max-width:400px){#accL{display:none}#bLang>*:not(svg){display:none}#bLang{width:34px;padding:0}}
+@media(max-width:340px){.brand small{display:none}.brand{font-size:13px}}
+.nav .act .lsw{display:flex;align-items:center}
