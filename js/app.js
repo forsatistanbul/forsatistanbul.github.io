@@ -702,13 +702,23 @@ function answer(q){const n=norm(q);
  if(best){if(best.a==="__RATE__")return R.irt?`نرخ امروز: هر دلار حدود <b>${grp(R.irt)} تومان</b>${R.try?` و <b>${fa(R.try.toFixed(2)).replace(".","٫")} لیر</b>`:""}. قیمت پروژه‌ها را با دکمهٔ «تومان» بالای پروژه‌ها ببینید.`:"نرخ زنده هنوز دریافت نشده؛ چند لحظه بعد دوباره بپرسید.";return best.a}
  return `این را دقیق نمی‌دانم و نمی‌خواهم حدس بزنم. مشاوران ما جواب دقیق می‌دهند: <a href="${waLink("سلام، سؤالم این است: "+q)}" target="_blank" rel="noopener">پرسیدن در واتساپ</a>`}
 function aiAdd(h,who){const d=document.createElement("div");d.className="msg "+who;d.innerHTML=h;$("#aiM").appendChild(d);$("#aiM").scrollTop=1e6;return d}
-function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید.","a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+/* The Persian assistant (js/ai.js + js/ai-data.js) is loaded the first time it is opened. The small list in kb.js stays as a backup and serves the other languages. */
+let AI2=null,aiP=null;
+const aiRoot=(()=>{const s=document.querySelector('script[src*="js/app.js"]');return s?s.src.replace(/js\/app\.js.*$/,""):""})();
+const aiJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiRoot+src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js")).then(()=>{const base=new Set(window.FIKB.map(e=>e.a));
+ AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
+const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
+function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
+function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من راهنمای خودکار فرصت استانبول هستم. هر سؤالی دربارهٔ ترکیه دارید بپرسید: اقامت، پاسپورت، خرید خانه، کار، تحصیل، هزینه‌ها یا زندگی در شهرها.":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
 $("#bAi").onclick=()=>aiToggle(!$("#ai").classList.contains("on"));$("#aiX").onclick=()=>aiToggle(false);
-$("#aiS").innerHTML=(window.FIKB_SUG||[]).map(s=>`<button type="button">${s}</button>`).join("");
-$$("#aiS button").forEach(b=>b.onclick=()=>ask(b.textContent));
-function ask(q){q=q.trim();if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a");
- setTimeout(()=>{t.innerHTML=answer(q);$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(innerWidth<700)aiToggle(false)}));$("#aiM").scrollTop=1e6},600+Math.random()*500);
- lead("ai",{q:q.slice(0,300)}).catch(()=>{})}
+aiChips(window.FIKB_SUG);
+async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a"),t0=Date.now();
+ let r=null;if(aiFa(q)){await aiLoad();if(AI2)try{r=await AI2.reply(q)}catch(e){console.error(e)}}
+ if(!r)r={h:answer(q)};
+ setTimeout(()=>{if(r.chips)t.dir="rtl";t.innerHTML=r.h;$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
+  const m=$("#aiM"),u=t.previousElementSibling;m.scrollTop=t.offsetHeight>m.clientHeight-60&&u?u.offsetTop-m.offsetTop-8:1e6},Math.max(0,450-(Date.now()-t0)));
+ lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
 $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value=""};
 
 /* ---------- start ---------- */

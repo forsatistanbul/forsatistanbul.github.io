@@ -25,9 +25,9 @@
 ## Projects
 
 - [TR-001: Low-rise luxury residences, Etiler](https://forsatistanbul.github.io/p/TR-001/en/): Etiler, Beşiktaş, from $699,000
-- [TR-002: Four-tower mixed-use complex, Şişli](https://forsatistanbul.github.io/p/TR-002/en/): Mecidiyeköy, Şişli, price on request
-- [TR-003: Italian-brand residences, Maslak](https://forsatistanbul.github.io/p/TR-003/en/): Maslak, Sarıyer, from $790,000
-- [TR-004: Bosphorus-view residential tower, Şişli](https://forsatistanbul.github.io/p/TR-004/en/): Mecidiyeköy, Şişli, from $704,100
+- [TR-002: Mixed-use complex, Şişli](https://forsatistanbul.github.io/p/TR-002/en/): Şişli, price on request
+- [TR-003: Premium residences, Maslak](https://forsatistanbul.github.io/p/TR-003/en/): Maslak, Sarıyer, from $790,000
+- [TR-004: Bosphorus-view residential tower, Şişli](https://forsatistanbul.github.io/p/TR-004/en/): Şişli, from $704,100
 
 ## Other languages
 

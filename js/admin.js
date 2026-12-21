@@ -239,7 +239,7 @@ function revs(v){v.innerHTML=`<div class="vh"><h1>نظرها</h1></div><p class=
 /* ---------- assistant knowledge ---------- */
 function kb(v){let K=JSON.parse(JSON.stringify(Array.isArray(KV.kb)&&KV.kb.length?KV.kb:window.FIKB));
  const draw=()=>{v.innerHTML=`<div class="vh"><h1>دستیار هوشمند</h1><div class="row-act"><button type="button" id="ka">+ پرسش و پاسخ</button><button type="button" id="ks" style="background:var(--gold);color:#02201c">ذخیره</button></div></div>
- <p class="mut sm" style="margin-bottom:12px">دستیار با «کلمه‌های کلیدی» سؤال را پیدا می‌کند و «پاسخ» را نشان می‌دهد. کلمه‌ها را با ویرگول جدا کنید. اگر هیچ کلمه‌ای نخورد، مشتری را به واتساپ می‌فرستد.</p>
+ <p class="mut sm" style="margin-bottom:12px">دستیار فارسی بیش از ۶۰۰ موضوع آماده دربارهٔ ترکیه دارد. هر پرسش و پاسخی که اینجا اضافه کنید، جلوتر از آن‌ها نشان داده می‌شود؛ برای همین کلمهٔ کلیدی را دقیق و چندکلمه‌ای بنویسید (با ویرگول جدا کنید). پاسخ‌های آمادهٔ همین صفحه برای زبان‌های دیگر سایت استفاده می‌شود. سؤال‌های «❓ بی‌پاسخ» را در درخواست‌ها با فیلتر دستیار ببینید.</p>
  ${K.map((e,k)=>`<div class="kbi" data-k="${k}"><div style="display:flex;justify-content:space-between"><b>#${fa(k+1)}</b><button class="chip kx" type="button">✕</button></div><input class="kk" value="${esc((e.k||[]).join("، "))}" placeholder="کلمه‌های کلیدی"><textarea class="ka" rows="3">${esc(e.a)}</textarea></div>`).join("")}`;
   const rd=()=>{K=$$(".kbi",v).map(x=>({k:$(".kk",x).value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),a:$(".ka",x).value.trim()})).filter(e=>e.k.length&&e.a)};
   $$(".kx",v).forEach(x=>x.onclick=()=>{rd();K.splice(+x.closest(".kbi").dataset.k,1);draw()});
