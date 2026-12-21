@@ -778,3 +778,21 @@ header.nav.solid{border-bottom-color:var(--line)}
 @media(max-width:400px){#accL{display:none}#bLang>*:not(svg){display:none}#bLang{width:34px;padding:0}}
 @media(max-width:340px){.brand small{display:none}.brand{font-size:13px}}
 .nav .act .lsw{display:flex;align-items:center}
+/* language change motion */
+#lgx{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#0b3a44 0%,#04121b 60%);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .75s cubic-bezier(.7,0,.25,1)}
+#lgx.on{clip-path:circle(150vmax at var(--x) var(--y))}
+#lgx .c{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:translateY(18px) scale(.94);transition:opacity .4s .3s,transform .55s .3s cubic-bezier(.22,.61,.36,1)}
+#lgx.on .c{opacity:1;transform:none}
+#lgx img{width:78px;height:78px;border-radius:22px;box-shadow:0 18px 40px -12px rgba(44,196,182,.6)}
+#lgx b{font-size:40px;font-weight:900;color:#fff;letter-spacing:.5px}
+#lgx small{font-size:14px;color:var(--tq2);letter-spacing:2px}
+#lgx i{display:block;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+#lgx i:after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,#2cc4b6,#ff6b4a,transparent);animation:lgxBar 1s linear infinite}
+@keyframes lgxBar{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+html.lgx-in::after{content:"";position:fixed;inset:0;z-index:999;background:#04121b url(../img/app192.png) center/78px no-repeat;pointer-events:none}
+html.lgx-out::after{animation:lgxOpen .9s cubic-bezier(.7,0,.25,1) forwards}
+@keyframes lgxOpen{0%{clip-path:circle(150vmax at 50% 50%);background-size:78px}35%{background-size:92px}100%{clip-path:circle(0 at 50% 50%);background-size:0}}
+html.lgx-in body{overflow:hidden}html.lgx-out body{overflow:auto}
+html.lgx-out #hero{animation:lgxRise .9s .15s cubic-bezier(.22,.61,.36,1) both}
+@keyframes lgxRise{from{opacity:.3}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html.lgx-in::after{display:none}}

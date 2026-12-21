@@ -41,12 +41,21 @@ function liveEdit(on){const bar=$("#lebar"),btn=$("#editB");
  toast("حالت ویرایش زنده روشن شد.")}
 /* language switcher */
 const LANGS=[["fa","فارسی"],["en","English"],["tr","Türkçe"],["ar","العربية"],["zh","中文"]],LANG=window.FI_LANG||"fa";
-function setLang(l){try{localStorage.setItem("fi_lang",l)}catch(e){}const u=new URL(location.href);if(l==="fa")u.searchParams.delete("lang");else u.searchParams.set("lang",l);location.href=u.toString()}
+const LGX={fa:["سلام","فارسی"],en:["Hello","English"],tr:["Merhaba","Türkçe"],ar:["مرحباً","العربية"],zh:["你好","中文"]};
+function setLang(l,ev){try{localStorage.setItem("fi_lang",l);sessionStorage.setItem("fi_lgx",l)}catch(e){}const u=new URL(location.href);if(l==="fa")u.searchParams.delete("lang");else u.searchParams.set("lang",l);
+ const go=()=>{location.href=u.toString()};if(matchMedia("(prefers-reduced-motion: reduce)").matches)return go();
+ const o=document.createElement("div");o.id="lgx";o.setAttribute("translate","no");const x=ev&&ev.clientX||innerWidth/2,y=ev&&ev.clientY||60;o.style.setProperty("--x",x+"px");o.style.setProperty("--y",y+"px");
+ const g=LGX[l]||["",""];o.innerHTML=`<div class="c"><img src="img/app192.png" alt=""><b lang="${l}" dir="${l==="fa"||l==="ar"?"rtl":"ltr"}">${g[0]}</b><small>${g[1]}</small><i></i></div>`;document.body.appendChild(o);
+ requestAnimationFrame(()=>o.classList.add("on"));setTimeout(go,820)}
+/* arriving after a language change: open the curtain once the page is translated */
+if(document.documentElement.classList.contains("lgx-in")){let l="";try{l=sessionStorage.getItem("fi_lgx")||"";sessionStorage.removeItem("fi_lgx")}catch(e){}
+ let dn=0;const done=()=>{if(dn++)return;const d=document.documentElement;d.classList.add("lgx-out");setTimeout(()=>d.classList.remove("lgx-in","lgx-out"),1000)};
+ if(document.readyState==="complete")setTimeout(done,150);else addEventListener("load",()=>setTimeout(done,150));setTimeout(done,2500)}
 (function(){const items=LANGS.map(([c,n])=>`<button type="button" role="menuitemradio" aria-checked="${c===LANG}" data-l="${c}" class="${c===LANG?"on":""}" translate="no" lang="${c}">${n}</button>`).join("");
  const m=document.getElementById("lMenu"),b=document.getElementById("bLang");if(m&&b){m.innerHTML=items;document.getElementById("lCur").textContent=LANG.toUpperCase();
   b.onclick=e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",o)};document.addEventListener("click",()=>{m.hidden=true;b.setAttribute("aria-expanded","false")})}
  const f=document.getElementById("flang");if(f)f.innerHTML=items;
- document.querySelectorAll("[data-l]").forEach(x=>x.onclick=()=>setLang(x.dataset.l))})();
+ document.querySelectorAll("[data-l]").forEach(x=>x.onclick=e=>setLang(x.dataset.l,e))})();
 const R={irt:SET.rates.irt||0,try:SET.rates.try||0,eur:SET.rates.eur||0,live:false};
 const waLink=(t)=>"https://wa.me/"+String(SET.wa).replace(/\D/g,"")+(t?"?text="+encodeURIComponent(t):"");
 
