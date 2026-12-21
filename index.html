@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* language: ?lang= or the visitor's last choice; Persian is the default */(function(){var A=["fa"],q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1],L=q;if(A.indexOf(L)<0){try{L=localStorage.getItem("fi_lang")}catch(e){}}if(A.indexOf(L)<0)L="fa";try{localStorage.setItem("fi_lang",L)}catch(e){}window.FI_LANG=L;window.FI_LOC={fa:"fa-IR",en:"en-GB",tr:"tr-TR",ar:"ar-EG",zh:"zh-CN"}[L];var h=document.documentElement;h.lang=L;h.dir=(L==="fa"||L==="ar")?"rtl":"ltr";h.className+=" lang-"+L;if(L!=="fa")document.write('<script src="lang/'+L+'.js"><\/script>')})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>فرصت استانبول | خرید ملک، اقامت و پاسپورت ترکیه</title>
 <meta name="claude:search" content="Persian-language real estate website for Istanbul property, Turkish citizenship and residence. Visitors browse coded projects, use a cost and installment calculator, take a path-finder quiz, chat with an offline assistant and request a consultation. Dark Bosphorus-night look with turquoise and coral, animated skyline intro and scroll story.">
@@ -42,6 +43,7 @@
   <div class="act">
    <button class="ib hide-m" id="bFav" type="button" aria-label="علاقه‌مندی‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg><span class="n" id="nFav"></span></button>
    <button class="ib" id="bBell" type="button" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span class="n" id="nBell"></span></button>
+   <div class="lsw" id="lsw"><button class="ib" id="bLang" type="button" aria-label="زبان" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span class="lc" id="lCur">FA</span></button><div class="lmenu" id="lMenu" role="menu" hidden></div></div>
    <button class="ib" id="bAcc" type="button" aria-label="حساب کاربری"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
    <a class="btn b-gold b-sm hide-m" href="#contact">مشاورهٔ رایگان</a>
    <button class="ib" id="burger" type="button" aria-label="منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -54,7 +56,7 @@
  <div id="slides"></div>
  <div class="wrap cnt">
   <span class="eyebrow">استانبول · ترکیه</span>
-  <h1 id="h1">خانه‌ای میان <em>دو قاره</em>، فرصتی برای همهٔ عمر</h1>
+  <h1 id="h1" data-i18n="hero">خانه‌ای میان <em>دو قاره</em>، فرصتی برای همهٔ عمر</h1>
   <p class="lead">خرید آپارتمان در استانبول مستقیم از سازنده، شهروندی و اقامت ترکیه؛ با حساب‌وکتاب شفاف، بررسی حقوقی پیش از خرید و همراهی فارسی‌زبان از اولین پیام تا تحویل کلید.</p>
   <div class="cta"><a class="btn b-gold" href="#projects">دیدن پروژه‌ها</a><a class="btn b-ghost" href="#calc">هزینهٔ پاسپورت را حساب کنید</a></div>
  </div>
@@ -172,6 +174,7 @@
    <div><h5>دسترسی سریع</h5><a href="#projects">پروژه‌ها</a><a href="#paths">اقامت و پاسپورت</a><a href="#calc">ماشین‌حساب هزینه</a><a href="#districts">محله‌ها</a></div>
    <div><h5>راهنما</h5><a href="#steps">مراحل خرید</a><a href="#faq">سؤالات پرتکرار</a><a href="#reviews">نظر مشتریان</a><a href="#contact">تماس با ما</a></div>
    <div id="fcontact"><h5>ارتباط</h5></div>
+   <div class="flang"><h5>زبان</h5><div id="flang"></div></div>
   </div>
   <div class="legal">اطلاعات این سایت برای آشنایی است و توصیهٔ حقوقی یا مالیاتی به حساب نمی‌آید. قوانین ترکیه ممکن است تغییر کند؛ پیش از هر خرید شرایط همان واحد توسط وکیل دارای مجوز بررسی می‌شود. نام سازنده‌ها و نشانی دقیق پروژه‌ها فقط در مشاوره اعلام می‌شود.<br>© <span id="yr"></span> فرصت استانبول · <a href="admin.html" style="display:inline">ورود مدیر</a></div>
  </div>
@@ -207,6 +210,7 @@
 <script src="js/rates.js"></script>
 <script src="data/projects.js"></script>
 <script src="js/kb.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
