@@ -1,0 +1,79 @@
+# Forsat Istanbul (فرصت استانبول)
+
+> Persian-speaking team in Istanbul that helps buyers with property in Istanbul, Turkish citizenship by property purchase and Turkish residence, from the first consultation to the title deed and after-sales follow-up. The website is available in Persian, English, Turkish, Arabic and Chinese.
+
+- Website: https://forsatistanbul.github.io/
+- WhatsApp: +90 555 525 67 52
+- The first consultation is free.
+- Projects are identified by code (TR-001 and so on). Developer names and exact addresses are given in consultation.
+- Prices come from the developers and may change.
+
+## Main pages
+
+- [Home](https://forsatistanbul.github.io/?lang=en): projects, citizenship and residence paths, cost, instalment and rental-yield calculators, district guide
+- [Questions and answers](https://forsatistanbul.github.io/faq/en/)
+- [About](https://forsatistanbul.github.io/about/) and [contact](https://forsatistanbul.github.io/contact/) (in Persian)
+- [Sitemap](https://forsatistanbul.github.io/sitemap.xml)
+
+## Guides in Persian
+
+- [شهروندی ترکیه با خرید ملک: شرایط و مراحل](https://forsatistanbul.github.io/turkish-citizenship/): حداقل ۴۰۰ هزار دلار، تعهد سه‌ساله، گزارش ارزیابی، گواهی ارز (DAB)، خانواده و مراحل گرفتن شهروندی ترکیه با خرید ملک.
+- [اقامت ترکیه با خرید ملک و اقامت سرمایه‌گذاری جدید](https://forsatistanbul.github.io/turkish-residence/): فرق اقامت ملکی ۲۰۰ هزار دلاری با اقامت سرمایه‌گذاری ۱۵۰ و ۲۰۰ هزار دلاری ترکیه، مدت اقامت، خانواده و محله‌های بسته.
+- [هزینه‌های خرید ملک در ترکیه](https://forsatistanbul.github.io/property-costs/): هزینهٔ انتقال سند، معافیت مالیات بر ارزش افزوده برای خارجی‌ها، ارزیابی، مالیات اجاره و قانون پنج‌سالهٔ فروش در ترکیه.
+- [خرید ملک در استانبول برای ایرانی‌ها، قدم‌به‌قدم](https://forsatistanbul.github.io/buy-property-from-iran/): مراحل خرید خانه در استانبول از ایران: وکالت‌نامه، شمارهٔ مالیاتی، بررسی تاپو، گزارش ارزیابی، انتقال پول و نشانه‌های کلاهبرداری.
+
+## Projects
+
+- [TR-001: Low-rise luxury residences, Etiler](https://forsatistanbul.github.io/p/TR-001/en/): Etiler, Beşiktaş, from $699,000
+- [TR-002: Four-tower mixed-use complex, Şişli](https://forsatistanbul.github.io/p/TR-002/en/): Mecidiyeköy, Şişli, price on request
+- [TR-003: Italian-brand residences, Maslak](https://forsatistanbul.github.io/p/TR-003/en/): Maslak, Sarıyer, from $790,000
+- [TR-004: Bosphorus-view residential tower, Şişli](https://forsatistanbul.github.io/p/TR-004/en/): Mecidiyeköy, Şişli, from $704,100
+
+## Other languages
+
+- فارسی: [home](https://forsatistanbul.github.io/), [questions and answers](https://forsatistanbul.github.io/faq/)
+- Türkçe: [home](https://forsatistanbul.github.io/?lang=tr), [questions and answers](https://forsatistanbul.github.io/faq/tr/)
+- العربية: [home](https://forsatistanbul.github.io/?lang=ar), [questions and answers](https://forsatistanbul.github.io/faq/ar/)
+- 中文: [home](https://forsatistanbul.github.io/?lang=zh), [questions and answers](https://forsatistanbul.github.io/faq/zh/)
+
+## Questions and answers (rules as of December 2026)
+
+### What is the minimum property price for a Turkish passport?
+
+$400K. This value must be confirmed in the title deed and in the official valuation report, and the property must not be sold for 3 years. The amount can be reached with one or several properties.
+
+### Does my family get a passport too?
+
+Yes. Your spouse and children under 18 receive passports with the main applicant and do not need separate properties.
+
+### Do I have to live in Türkiye to get the passport?
+
+No. There is no residence requirement for this route, and Türkiye accepts dual citizenship.
+
+### What can I get with $200K?
+
+Turkish property residence for you and your family. It is renewable as long as you own the property, but it does not lead to a passport unless you meet other conditions.
+
+### What is Türkiye's new investment residence?
+
+A route announced in November/December 2026: about $150K for a 3-year residence or $200K for 5 years, through a financial investment rather than buying property. It does not count towards citizenship.
+
+### How much are the extra purchase costs?
+
+The main one is the 4% title deed transfer fee. There is also the official valuation, translation and notary, earthquake insurance and admin fees. The site calculator adds them all up for you.
+
+### Can I buy without travelling to Türkiye?
+
+Yes. We hold live video viewings, and the purchase and title registration are done with an official power of attorney.
+
+### How do I transfer money to Türkiye?
+
+Payment must go through banks and be traceable, because proof of payment is needed for residence and citizenship. We explain the right method for your case during consultation.
+
+### Why aren't project names shown on the site?
+
+To protect direct prices and developers' privacy, each project is introduced by a code. The name and exact address are shared during consultation.
+
+### Is the consultation paid?
+
+The first consultation is free, by phone or WhatsApp.

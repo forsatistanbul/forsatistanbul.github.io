@@ -390,6 +390,7 @@ const FAQ=[["حداقل مبلغ خرید ملک برای پاسپورت ترک�
 $("#faqBox").innerHTML=FAQ.map((f,i)=>`<details class="rv${i<4?" d"+(i+1):""}"><summary>${f[0]}</summary><div class="a">${f[1]}</div></details>`).join("");
 const ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQ.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))};
 const sc=document.createElement("script");sc.type="application/ld+json";sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
+{const q=$("#fFaq"),l=window.FI_LANG||"fa";if(q&&l!=="fa")q.href="faq/"+l+"/";if(l!=="fa")$$(".faO").forEach(x=>x.remove())} /* static FAQ page in the same language */
 
 /* ---------- reviews (only real, approved ones) ---------- */
 async function revs(){let a=[];try{a=await DB.reviews()}catch(e){}const el=$("#revs");
