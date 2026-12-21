@@ -506,8 +506,11 @@ html[dir=ltr] .box.drw{transform:translateX(40px)}
 .steps2 i{width:34px;height:5px;border-radius:4px;background:rgba(255,255,255,.12)}
 .steps2 i.on{background:var(--gold)}
 .steps2 span{font-size:12.5px;color:var(--mut);margin-inline-start:6px}
-.pw{position:relative}.pw input{width:100%;padding-inline-end:44px!important}
-.pw .eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;opacity:.7}
+.pw{position:relative}
+.fld .pw input{width:100%;direction:ltr;text-align:left;padding-left:14px!important;padding-right:50px!important}
+.pw .eye{position:absolute;right:6px;left:auto;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mut);z-index:2}
+.pw .eye:hover{color:var(--gold2);background:rgba(255,255,255,.06)}
+.pw .eye svg{width:20px;height:20px}.pw .eye .e2{display:none}.pw .eye.on .e1{display:none}.pw .eye.on .e2{display:inline}.pw .eye.on{color:var(--gold2)}
 .perks{list-style:none;margin:20px 0 0;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.1);display:grid;gap:8px;font-size:13.5px;color:#cfe0e8}
 .pq{margin:16px 0}.pq>b{display:block;font-size:14.5px;margin-bottom:8px}.pq small{color:var(--mut);font-weight:400}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}

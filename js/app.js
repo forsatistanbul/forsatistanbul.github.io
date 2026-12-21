@@ -403,7 +403,7 @@ function cform(pre){const c=$("#cform");const ph=U?U.phone:"",nm=U?U.name:"";
   err.textContent="";const btn=$("#fGo");btn.disabled=true;btn.textContent="در حال ارسال…";
   const o=CMODE==="req"?{name:n,phone:p,path:$("#fPath").value,bud:$("#fB").value,proj:$("#fC").value,msg:$("#fM").value.trim().slice(0,700)}:{name:n,phone:p,day:SLOT.d,slot:SLOT.s,ch:SLOT.ch,proj:$("#fC").value};
   try{await lead(CMODE==="req"?"request":"call",o);const mine=LS.get("fi_mine",[]);mine.push({t:Date.now(),src:CMODE,o});LS.set("fi_mine",mine.slice(-20));
-   c.innerHTML=`<div class="ok-box"><div class="tick">✓</div><h3>${CMODE==="req"?"درخواست شما ثبت شد":"زمان تماس ثبت شد"}</h3><p class="mut">${CMODE==="req"?"مشاور فارسی‌زبان در ساعت کاری استانبول با شما تماس می‌گیرد.":"در "+esc(new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{weekday:"long",day:"numeric",month:"long"}).format(new Date(SLOT.d)))+"، ساعت "+esc(SLOT.s)+" به وقت استانبول با شما تماس می‌گیریم."}</p>
+   c.innerHTML=`<div class="ok-box"><div class="tick">✓</div><h3>${CMODE==="req"?"درخواست شما ثبت شد":"زمان تماس ثبت شد"}</h3><p class="mut">${CMODE==="req"?"مشاور فارسی‌زبان در ساعت کاری استانبول با شما تماس می‌گیرد.":"در \u2068"+esc(new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{weekday:"long",day:"numeric",month:"long"}).format(new Date(SLOT.d)))+"\u2069، ساعت "+esc(SLOT.s)+" به وقت استانبول با شما تماس می‌گیریم."}</p>
    <p style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn b-wa b-sm" href="${waLink("سلام، "+n+" هستم. همین الان در سایت درخواست مشاوره ثبت کردم.")}" target="_blank" rel="noopener">پیگیری سریع در واتساپ</a><button class="btn b-ghost b-sm" type="button" id="fAgain">درخواست دیگر</button></p></div>`;
    $("#fAgain").onclick=()=>cform()}
   catch(er){btn.disabled=false;btn.textContent="دوباره امتحان کنید";err.textContent="ارسال نشد. اینترنت را چک کنید یا از واتساپ پیام بدهید."}}}
@@ -452,16 +452,16 @@ function acct(){if(U)return accPanel();
  const b=drawer(`<div class="dh"><img src="img/app192.png" alt="" width="54" height="54"><div><h3>${up?"ساخت حساب در فرصت استانبول":"ورود به حساب"}</h3><p class="mut sm">${up?"دو قدم کوتاه؛ بعد ملک‌هایی را می‌بینید که با سلیقه و بودجهٔ شما جور است.":"پسندیده‌ها، پیشنهادهای مخصوص شما و پیگیری درخواست‌ها، در همهٔ دستگاه‌ها."}</p></div></div>
  ${up?'<div class="steps2"><i class="on"></i><i></i><span>قدم ۱ از ۲: مشخصات شما</span></div>':""}
  <div class="atabs"><button type="button" data-a="in" class="${!up?"on":""}">ورود</button><button type="button" data-a="up" class="${up?"on":""}">ثبت‌نام</button></div>
- <form id="aF" novalidate>
+ <form id="aF" method="post" action="#" novalidate autocomplete="on">
  ${up?`<label class="fld"><span>نام و نام خانوادگی</span><input id="aN" maxlength="60" autocomplete="name" value="${esc(SU&&SU.name||"")}"></label>`:""}
- <label class="fld"><span>نام کاربری${up?" (انگلیسی، ۳ تا ۲۰ حرف)":" یا ایمیل"}</span><input id="aU" class="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="${up?20:80}" value="${esc(SU&&SU.un||"")}"></label>
- <label class="fld"><span>رمز عبور${up?" (دست‌کم ۸ حرف، با عدد و حرف)":""}</span><div class="pw"><input id="aP" type="password" class="ltr" autocomplete="${up?"new-password":"current-password"}"><button type="button" class="eye" aria-label="نمایش رمز">👁</button></div></label>
+ <label class="fld"><span>نام کاربری${up?" (انگلیسی، ۳ تا ۲۰ حرف)":" یا ایمیل"}</span><input id="aU" name="username" type="text" class="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="${up?20:80}" value="${esc(SU&&SU.un||"")}"></label>
+ <label class="fld"><span>رمز عبور${up?" (دست‌کم ۸ حرف، با عدد و حرف)":""}</span><div class="pw"><input id="aP" name="password" type="password" class="ltr" autocomplete="${up?"new-password":"current-password"}"><button type="button" class="eye" aria-label="نمایش رمز" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="e1" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="e1" cx="12" cy="12" r="3"/><path class="e2" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/></svg></button></div></label>
  ${up?`<div class="frow"><div class="fld"><span>جنسیت</span><div class="seg" id="aG"><button type="button" data-v="m" class="${SU&&SU.g==="m"?"on":""}">آقا</button><button type="button" data-v="f" class="${SU&&SU.g==="f"?"on":""}">خانم</button></div></div>
  <label class="fld"><span>شمارهٔ واتساپ (الزامی)</span><input id="aW" type="tel" class="ltr" placeholder="+98 912 000 0000" maxlength="20" autocomplete="tel" value="${esc(SU&&SU.phone||"")}"></label></div>`:""}
  <p class="err" id="aE"></p><button class="btn b-gold" type="submit" id="aS" style="width:100%">${up?"ادامه ←":"ورود"}</button></form>
  <ul class="perks"><li>♥ ملک‌های پسندیده همیشه همراه شماست</li><li>✨ پیشنهاد ملک بر اساس بودجه و هدف شما</li><li>🔔 خبر پروژهٔ جدید و تغییر قیمت</li><li>📋 پیگیری درخواست‌ها و پاسخ مشاور</li></ul>`);
  $$(".atabs button",b).forEach(x=>x.onclick=()=>{AM=x.dataset.a;acct()});
- const eye=$(".eye",b);eye.onclick=()=>{const i=$("#aP");i.type=i.type==="password"?"text":"password"};
+ const eye=$(".eye",b);eye.onclick=()=>{const i=$("#aP"),sh=i.type==="password";i.type=sh?"text":"password";eye.classList.toggle("on",sh);eye.setAttribute("aria-pressed",sh);eye.setAttribute("aria-label",sh?"پنهان کردن رمز":"نمایش رمز");i.focus()};
  let g=SU&&SU.g||"";$$("#aG button",b).forEach(x=>x.onclick=()=>{g=x.dataset.v;$$("#aG button",b).forEach(y=>y.classList.toggle("on",y===x))});
  $("#aF",b).onsubmit=async e=>{e.preventDefault();const E=$("#aE"),un=$("#aU").value.trim().toLowerCase(),pw=$("#aP").value,btn=$("#aS");
   if(SEC.locked(un)){E.textContent="تلاش‌های ناموفق زیاد بود؛ "+fa(Math.ceil(SEC.locked(un)/60))+" دقیقهٔ دیگر امتحان کنید.";return}
@@ -475,7 +475,7 @@ function acct(){if(U)return accPanel();
   btn.disabled=true;const r=DB.cloud?await DB.userLogin(un,pw):await localLogin(un,pw);btn.disabled=false;
   if(!r.ok){if(SEC.fail(un))E.textContent="به دلیل تلاش‌های ناموفق، ورود چند دقیقه قفل شد.";else E.textContent=r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":"نام کاربری یا رمز عبور درست نیست.";return}
   SEC.ok(un);const d=(r.profile&&r.profile.data)||{};U={un,...(d.user||{name:un}),alerts:d.alerts||{newp:true,price:true},since:(r.profile&&r.profile.created_at||"").slice(0,10)};FAV=[...new Set([...(d.fav||[]),...FAV])];saveUser();close();afterLogin(false);if(r.admin)adminHi(r.admin)}}
-function signStep2(){const b=drawer(`<div class="dh"><img src="img/app192.png" alt="" width="54" height="54"><div><h3>سلیقهٔ شما، ${esc(SU.name)}</h3><p class="mut sm">با این جواب‌ها ملک‌های مناسب شما را جدا می‌کنیم. هر وقت بخواهید عوضشان کنید.</p></div></div>
+function signStep2(){const b=drawer(`<div class="dh"><img src="img/app192.png" alt="" width="54" height="54"><div><h3>سلیقهٔ شما، \u2068${esc(SU.name)}\u2069</h3><p class="mut sm">با این جواب‌ها ملک‌های مناسب شما را جدا می‌کنیم. هر وقت بخواهید عوضشان کنید.</p></div></div>
  <div class="steps2"><i class="on"></i><i class="on"></i><span>قدم ۲ از ۲: چه ملکی می‌خواهید؟</span></div>
  ${prefForm(SU)}
  <p class="err" id="aE"></p><div class="row2"><button class="btn b-ghost" type="button" id="aBk">→ برگشت</button><button class="btn b-gold" type="button" id="aS">ساخت حساب ✓</button></div>`);
@@ -488,13 +488,13 @@ function signStep2(){const b=drawer(`<div class="dh"><img src="img/app192.png" a
   const r=DB.cloud?await DB.userSignup(SU.un,SU.pw,prof):await localSignup(SU.un,SU.pw,prof);btn.disabled=false;btn.textContent="ساخت حساب ✓";
   if(!r.ok){E.textContent=r.err==="taken"?"این نام کاربری قبلاً گرفته شده. برگردید و نام دیگری بنویسید.":r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":r.err==="weak"?"رمز ضعیف است.":"ثبت‌نام انجام نشد؛ اینترنت را چک کنید.";return}
   U={un:SU.un,...prof,alerts:{newp:true,price:true},since:new Date().toISOString().slice(0,10)};SU=null;AM="in";AT="sug";saveUser();afterLogin(true);accPanel()}}
-function afterLogin(isNew){$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید ${U.name}! حساب شما ساخته شد.`:`${U.name}، خوش برگشتید.`)}
+function afterLogin(isNew){$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید \u2068${U.name}\u2069! حساب شما ساخته شد.`:`\u2068${U.name}\u2069، خوش برگشتید.`)}
 async function logout(){try{if(DB.cloud)await Promise.race([DB.userLogout(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{if(DB.isAdmin&&DB.isAdmin())await Promise.race([DB.adminLogout(),new Promise(r=>setTimeout(r,2000))])}catch(e){}
  LS.set("fi_local_sess",null);LS.del?LS.del("fi_user"):LS.set("fi_user",null);U=null;FAV=[];LS.set("fi_fav",[]);AT="sug";close();const a=$("#navAdm");if(a)a.remove();
  $("#nFav").textContent="";toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform()}
 function pcard(p,m,kind){const ph=(p.img||[])[0];return `<div class="pc" data-c="${p.code}">${ph?`<img src="${esc(im(ph,"p").j)}" alt="" loading="lazy">`:'<span class="noimg">🏙</span>'}
- <div class="pcb"><div class="pct"><b class="gold">${p.code}</b>${kind==="sug"?`<span class="mt" style="--m:${m.s}%">${fa(m.s)}٪ تناسب</span>`:""}</div><div class="pcn">${esc(p.fa)}</div><div class="sm mut">${esc(p.area)} · ${p.min?"از "+money(p.min):"قیمت: استعلام"}</div>
+ <div class="pcb"><div class="pct"><b class="gold">${p.code}</b>${kind==="sug"?`<span class="mt" style="--m:${m.s}%">${fa(m.s)}٪ تناسب</span>`:""}</div><div class="pcn">${esc(p.fa)}</div><div class="sm mut"><span>${esc(p.area)}</span> · ${p.min?`<span>از</span> <bdi>${money(p.min)}</bdi>`:"<span>قیمت: استعلام</span>"}</div>
  ${kind==="sug"&&m.r.length?`<div class="why">${m.r.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>`:""}</div>
  ${kind==="fav"?`<button class="unfav" type="button" aria-label="حذف از پسندیده‌ها" data-u="${p.code}">♥</button>`:""}</div>`}
 async function accPanel(){const f=prefOf(U),pct=profPct();
@@ -562,7 +562,7 @@ function answer(q){const n=norm(q);
  if(best){if(best.a==="__RATE__")return R.irt?`نرخ امروز: هر دلار حدود <b>${grp(R.irt)} تومان</b>${R.try?` و <b>${fa(R.try.toFixed(2)).replace(".","٫")} لیر</b>`:""}. قیمت پروژه‌ها را با دکمهٔ «تومان» بالای پروژه‌ها ببینید.`:"نرخ زنده هنوز دریافت نشده؛ چند لحظه بعد دوباره بپرسید.";return best.a}
  return `این را دقیق نمی‌دانم و نمی‌خواهم حدس بزنم. مشاوران ما جواب دقیق می‌دهند: <a href="${waLink("سلام، سؤالم این است: "+q)}" target="_blank" rel="noopener">پرسیدن در واتساپ</a>`}
 function aiAdd(h,who){const d=document.createElement("div");d.className="msg "+who;d.innerHTML=h;$("#aiM").appendChild(d);$("#aiM").scrollTop=1e6;return d}
-function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" "+esc(U.name):"")+"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید.","a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید.","a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
 $("#bAi").onclick=()=>aiToggle(!$("#ai").classList.contains("on"));$("#aiX").onclick=()=>aiToggle(false);
 $("#aiS").innerHTML=(window.FIKB_SUG||[]).map(s=>`<button type="button">${s}</button>`).join("");
 $$("#aiS button").forEach(b=>b.onclick=()=>ask(b.textContent));

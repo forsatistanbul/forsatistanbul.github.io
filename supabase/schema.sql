@@ -142,3 +142,20 @@ create trigger on_owner_created after insert on auth.users for each row execute 
 insert into public.admins(uid,owner) select id,true from auth.users where lower(email)='anliayda52@gmail.com' on conflict(uid) do update set owner=true;
 insert into public.admins(uid,owner,perms) select id,false,'{leads,users,projects,reviews,settings}' from auth.users where lower(email)='kianabarnak@forsatistanbul.github.io' on conflict(uid) do nothing;
 delete from public.admins a using auth.users u where u.id=a.uid and lower(u.email)='ayda@forsatistanbul.github.io';
+
+-- ============ every account appears in the admin "users" list ============
+-- A profile row is made for every sign-up (also users created by hand in Supabase), and for older users that have none.
+create or replace function public.make_profile() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  insert into public.profiles(id,username,name)
+  values(new.id, case when new.email like '%@forsatistanbul.github.io' then split_part(new.email,'@',1) else new.email end,
+         coalesce(new.raw_user_meta_data->>'name', split_part(new.email,'@',1)))
+  on conflict do nothing;
+  return new;
+end $$;
+drop trigger if exists on_user_profile on auth.users;
+create trigger on_user_profile after insert on auth.users for each row execute function public.make_profile();
+insert into public.profiles(id,username,name)
+select u.id, case when u.email like '%@forsatistanbul.github.io' then split_part(u.email,'@',1) else u.email end, split_part(u.email,'@',1)
+from auth.users u where not exists(select 1 from public.profiles p where p.id=u.id)
+on conflict do nothing;
