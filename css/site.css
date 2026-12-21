@@ -763,3 +763,9 @@ body:has(#admDock) #pwa{bottom:140px}
 .msg.a .ai-act a{padding:7px 14px;border-radius:16px;font-size:13px;font-weight:700;text-decoration:none}
 .msg.a .ai-act .b1{background:#25d366;color:#04230f}.msg.a .ai-act .b2{border:1px solid rgba(255,255,255,.3);color:#e9fffb}
 .ai-tb{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}.ai-tb th,.ai-tb td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,.12);text-align:start;vertical-align:top}
+
+/* assistant button: warm coral with a white icon, so it stands out from the turquoise and dark site */
+#fab .ai{background:linear-gradient(145deg,#ff8a5c 0%,#ff5a36 55%,#e63e1c 100%);color:#fff;border:2.5px solid #fff;box-shadow:0 10px 28px -6px rgba(255,90,54,.75),0 2px 8px rgba(0,0,0,.35)}
+#fab .ai:before{display:none}
+#fab .ai:after{inset:-7px;border:2px solid rgba(255,122,84,.75)}
+#fab .ai svg{filter:none}
