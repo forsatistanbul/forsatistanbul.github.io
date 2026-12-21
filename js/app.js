@@ -424,7 +424,7 @@ function acct(){if(U)return accPanel();
   if(SEC.locked(un)){E.textContent="تلاش‌های ناموفق زیاد بود؛ "+fa(Math.ceil(SEC.locked(un)/60))+" دقیقهٔ دیگر امتحان کنید.";return}
   if(AM==="up"){const n=$("#aN").value.trim(),w=en($("#aW").value).trim();
    if(!UNRE.test(un)){E.textContent="نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد، نقطه یا _ باشد.";return}
-   if(/^(admin|root|support|forsat|modir|owner|ayda$)/.test(un)){E.textContent="این نام کاربری رزرو شده است.";return}
+   if(/^(admin|root|support|forsat|modir|owner|ayda$|kianabarnak$)/.test(un)){E.textContent="این نام کاربری رزرو شده است.";return}
    if(!SEC.strong(pw)){E.textContent="رمز باید دست‌کم ۸ حرف و شامل حرف و عدد باشد.";return}
    if(n.length<2){E.textContent="نامتان را بنویسید.";return}
    if(w.replace(/\D/g,"").length<9){E.textContent="شمارهٔ واتساپ را کامل و با کد کشور بنویسید.";return}
