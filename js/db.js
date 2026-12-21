@@ -119,10 +119,12 @@ async function upload(file,folder){
  await req("/storage/v1/object/media/"+path,{method:"POST",kind:"adm",raw:true,body:file,headers:{"Content-Type":file.type||"image/jpeg","x-upsert":"true","cache-control":"31536000"}});
  return C.url+"/storage/v1/object/public/media/"+path}
 async function admins(){return rpc("list_admins",{},"adm")}
+async function fails(){if(!cloud)return [];return rpc("list_fails",{},"adm")}
+async function unfail(ip){return rpc("clear_fail",{ip},"adm")}
 async function addAdmin(email,perms){return rpc("add_admin",{email:mail(email),perms},"adm")}
 async function removeAdmin(uid){return rpc("remove_admin",{uid},"adm")}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
 
 window.FIDB={cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
- adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword};
+ adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword,fails,unfail};
 })();

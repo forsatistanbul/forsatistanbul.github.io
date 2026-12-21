@@ -608,3 +608,41 @@ html[lang=ar] #menu a{font-size:14px}
 .nav.tight nav.open{display:flex;position:absolute;top:70px;inset-inline-end:12px;min-width:260px;flex-direction:column;padding:12px;border-radius:20px;background:rgba(4,18,27,.97);border:1px solid var(--line)}
 .nav.tight .act{margin-inline-start:auto}
 .nav.tight1 .act>.b-gold{display:none}
+/* ---------- similar projects ---------- */
+.sim{margin-top:22px}.sim h3{font-size:18px;margin-bottom:10px}
+.sim button{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:8px;text-align:start;transition:.25s}
+.sim button:hover{border-color:var(--line);background:rgba(44,196,182,.08)}
+.sim img,.sim .noimg{width:86px;height:64px;border-radius:12px;object-fit:cover;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.05)}
+.sim .si{display:flex;flex-direction:column;gap:2px;min-width:0}.sim .si b{font-size:14.5px}.sim small{color:var(--mut,#9fb3bf);font-size:12px}.sim em{font-style:normal;color:var(--gold2);font-size:13px;font-weight:700}.sim em i{font-style:normal;font-weight:400;color:#c7d3da}
+/* ---------- quick tour ---------- */
+#tour{position:fixed;inset:0;z-index:95;background:#000;opacity:0;transition:opacity .35s}#tour.on{opacity:1}
+#tour .ts{height:100%;max-width:min(100vw,520px);margin:0 auto;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}#tour .ts::-webkit-scrollbar{display:none}
+#tour .tsl{position:relative;height:100%;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+#tour .tsl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+#tour .tg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 26%,transparent 50%,rgba(2,14,20,.94))}
+#tour .tb{position:absolute;inset-inline:0;bottom:0;padding:22px 20px 34px;color:#fff}
+#tour .tbg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#tour .tbg span{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+#tour .tbg .code{background:var(--gold);color:#02201c;font-family:inherit;letter-spacing:.5px}#tour .tbg .cz{background:rgba(44,196,182,.3)}#tour .tbg .cl{background:rgba(255,107,74,.35)}#tour .tbg .mt{background:rgba(255,209,102,.3)}
+#tour h3{font-size:24px;line-height:1.35}#tour .tb p{opacity:.85;margin:4px 0 8px}#tour .pr{font-size:22px;color:var(--gold2)}
+#tour .ta{display:flex;gap:8px;align-items:center;margin-top:14px}
+#tour .tf{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(6px)}#tour .tf svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}#tour .tf.on svg{fill:var(--tq,#ff6b4a);stroke:var(--tq,#ff6b4a)}
+#tour .tn{position:absolute;top:22px;inset-inline-start:20px;font-size:13px;padding:4px 10px;border-radius:20px;background:rgba(0,0,0,.4)}
+#tour .tx{position:fixed;top:16px;inset-inline-end:16px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
+#tour .thint{position:fixed;bottom:10px;inset-inline:0;text-align:center;font-size:12px;color:#fff;opacity:.75;pointer-events:none;animation:th 1.6s ease-in-out infinite;transition:opacity .4s}#tour.moved .thint{opacity:0}
+@keyframes th{50%{transform:translateY(-6px)}}
+/* ---------- guide + support ---------- */
+#guide,#support{padding-top:60px;padding-bottom:60px}
+.gbox,.sup{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;padding:34px;border-radius:28px;background:linear-gradient(135deg,rgba(44,196,182,.13),rgba(255,107,74,.07));border:1px solid var(--line)}
+.sup{background:rgba(255,255,255,.03);align-items:start}
+.gbox h2,.sup h2{font-size:clamp(24px,3vw,34px);margin:8px 0 10px}
+.gl{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.gl li{padding-inline-start:28px;position:relative}.gl li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--gold2);font-weight:800}
+.gform{position:relative}.gform .gic{font-size:40px;margin-bottom:6px}
+.tkl{margin-top:18px}.tkl .tk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ssr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:14px}
+@media(max-width:900px){.gbox,.sup{grid-template-columns:1fr;padding:22px}}
+/* ---------- confetti + install bar ---------- */
+.cnf{position:fixed;inset:0;width:100%;height:100%;z-index:120;pointer-events:none}
+#pwa{position:fixed;z-index:70;bottom:22px;inset-inline-start:22px;display:flex;align-items:center;gap:12px;max-width:min(420px,calc(100vw - 24px));padding:12px 14px;border-radius:18px;background:rgba(4,18,27,.96);border:1px solid var(--line);box-shadow:0 20px 50px -20px #000;transform:translateY(140%);transition:transform .5s var(--ease)}
+#pwa.on{transform:none}#pwa img{border-radius:10px}#pwa b{display:block;font-size:14px}#pwa small{display:block;font-size:12px;color:#a9bcc6}#pwa .x{width:30px;height:30px;border-radius:50%;flex:none}
+@media(max-width:900px){#pwa{bottom:86px;inset-inline:12px;max-width:none}}

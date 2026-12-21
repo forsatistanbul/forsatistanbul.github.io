@@ -69,7 +69,7 @@ create or replace function public.add_lead(p jsonb) returns void language plpgsq
 declare v_ip text:=req_ip();
 begin
   if (select count(*) from leads l where l.ip=v_ip and t>now()-interval '1 hour')>=40 then raise exception 'rate'; end if;
-  if coalesce(p->>'src','') not in ('request','call','wa','ai') then raise exception 'bad src'; end if;
+  if coalesce(p->>'src','') not in ('request','call','wa','ai','ticket','guide') then raise exception 'bad src'; end if;
   insert into leads(src,vid,dev,text,uid,ip) values(p->>'src',left(p->>'vid',20),left(p->>'dev',20),left(p->>'text',3000),auth.uid(),v_ip);
 end $$;
 create or replace function public.add_review(p jsonb) returns void language plpgsql security definer set search_path=public as $$
@@ -87,7 +87,7 @@ end $$;
 create or replace function public.touch_profile(p jsonb) returns void language sql security definer set search_path=public as $$
   update profiles set last_seen=now() where id=auth.uid() $$;
 create or replace function public.my_leads(p jsonb) returns setof leads language sql stable security definer set search_path=public as $$
-  select id,t,src,null::text,null::text,text,st,reply,uid,null::text from leads where uid=auth.uid() and auth.uid() is not null and src in ('request','call') order by t desc limit 50 $$;
+  select id,t,src,null::text,null::text,text,st,reply,uid,null::text from leads where uid=auth.uid() and auth.uid() is not null and src in ('request','call','ticket') order by t desc limit 50 $$;
 
 -- ============ admin login protection (5 wrong tries per IP → blocked, doubling up to 1 hour) ============
 create or replace function public.admin_gate(p jsonb) returns jsonb language sql stable security definer set search_path=public as $$
@@ -115,6 +115,15 @@ create or replace function public.remove_admin(p jsonb) returns void language pl
 begin
   if not exists(select 1 from admins o where o.uid=auth.uid() and o.owner) then raise exception 'owner only'; end if;
   delete from admins where uid=(p->>'uid')::uuid and not owner;
+end $$;
+
+-- ============ owner: see and unlock IP addresses locked after wrong admin passwords ============
+create or replace function public.list_fails(p jsonb) returns table(ip text,n int,until timestamptz,at timestamptz) language sql stable security definer set search_path=public as $$
+  select f.ip,f.n,f.until,f.at from admin_fails f where exists(select 1 from admins o where o.uid=auth.uid() and o.owner) order by f.at desc limit 200 $$;
+create or replace function public.clear_fail(p jsonb) returns void language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from admins o where o.uid=auth.uid() and o.owner) then raise exception 'owner only'; end if;
+  delete from admin_fails where ip=p->>'ip';
 end $$;
 
 -- ============ photo storage ============

@@ -1,5 +1,5 @@
 /* Forsat Istanbul offline cache: pages and code are fetched fresh when online (network first), photos come from cache first. */
-const V="fi-v1",CORE=["./","index.html","css/site.css","js/app.js","js/db.js","js/cfg.js","js/sec.js","js/rates.js","js/kb.js","data/projects.js","fonts/estedad.woff2","img/app192.png"];
+const V="fi-v2",CORE=["./","index.html","css/site.css","js/i18n.js","js/app.js","js/db.js","js/cfg.js","js/sec.js","js/rates.js","js/kb.js","data/projects.js","fonts/estedad.woff2","img/app192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin||u.pathname.includes("admin"))return;
