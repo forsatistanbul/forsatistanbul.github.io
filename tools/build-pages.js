@@ -24,7 +24,7 @@ for(const p of TRD.filter(p=>!p.hide)){
   const TE=(l,x)=>{let r=T(l,x);for(const e of ["🛂 ","⏳ ","✓ "])if(r===x&&l!=="fa"){const y=T(l,e+x);if(y!==e+x)r=y.replace(e,"")}return r};
   const name=T(l,p.fa),area=T(l,p.area),gv=p.gv?TE(l,p.gv.l):"";
   const title=`${name} | ${p.code} | ${w[0]}`,desc=`${name} ${w[1]} ${area}، ${p.min?w[2]+" "+price(l,p.min):price(l,0)}. ${gv}`.replace(/،/g,l==="fa"||l==="ar"?"،":",");
-  const img=p.img&&p.img[0]?BASE+"img/p/"+p.img[0]:BASE+"img/app512.png";
+  const img=p.img&&p.img[0]?BASE+"img/p/"+p.img[0]:BASE+"img/og.jpg";
   const ld={"@context":"https://schema.org","@type":"Residence","name":name,"description":desc,"image":img,"inLanguage":hl,"address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"},...(p.min?{"offers":{"@type":"Offer","price":p.min,"priceCurrency":"USD"}}:{})};
   const go=up+(l==="fa"?"":"?lang="+l)+"#p/"+p.code,self=BASE+"p/"+p.code+"/"+(l==="fa"?"":l+"/");
   fs.writeFileSync(path.join(d,"index.html"),`<!DOCTYPE html><html lang="${hl}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
