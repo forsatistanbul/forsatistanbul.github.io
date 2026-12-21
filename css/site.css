@@ -751,3 +751,15 @@ body:has(#admDock) #pwa{bottom:140px}
 .pbook:not(.on) .cf:after{animation:none}
 .paused,.paused *,.paused *:before,.paused *:after{animation-play-state:paused!important}
 @media(max-width:900px){header.nav.solid{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(4,18,27,.97)}#mbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}#fab .ai:after{animation:none}}
+
+/* assistant answers */
+.msg.a p{margin:0 0 8px}.msg.a p:last-child{margin-bottom:0}
+.msg.a .ai-core{padding-inline-start:10px;border-inline-start:2px solid rgba(44,196,182,.5)}
+.msg.a .ai-urg{padding:8px 10px;border-radius:12px;background:rgba(255,107,74,.16);color:#ffd9ce}
+.msg.a .ai-src{display:block;margin-top:8px;font-size:12px;line-height:1.7;opacity:.75}
+.msg.a .ai-q{font-weight:700;color:var(--tq2)}.msg.a p+.ai-q,.msg.a .ai-src+.ai-q{margin-top:14px}
+.msg.a .ai-l{margin:0 0 8px;padding-inline-start:18px}.msg.a .ai-l li{margin-bottom:4px}
+.ai-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.msg.a .ai-act a{padding:7px 14px;border-radius:16px;font-size:13px;font-weight:700;text-decoration:none}
+.msg.a .ai-act .b1{background:#25d366;color:#04230f}.msg.a .ai-act .b2{border:1px solid rgba(255,255,255,.3);color:#e9fffb}
+.ai-tb{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}.ai-tb th,.ai-tb td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,.12);text-align:start;vertical-align:top}
