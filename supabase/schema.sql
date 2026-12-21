@@ -124,6 +124,17 @@ drop policy if exists m_ins on storage.objects; create policy m_ins on storage.o
 drop policy if exists m_upd on storage.objects; create policy m_upd on storage.objects for update using (bucket_id='media' and public.is_admin('projects'));
 drop policy if exists m_del on storage.objects; create policy m_del on storage.objects for delete using (bucket_id='media' and public.is_admin('projects'));
 
--- ============ make yourself the owner ============
--- 1) On the site, sign up with your own username (e.g. ayda).  2) Then run this line with that username:
--- insert into public.admins(uid,owner) select id,true from auth.users where email='ayda@forsatistanbul.github.io' on conflict(uid) do update set owner=true;
+-- ============ owner: ayda ============
+-- The user ayda@forsatistanbul.github.io (username "ayda") is made the owner automatically,
+-- whether it is created before or after this file runs. Create it in Authentication → Users → Add user (Auto Confirm on).
+-- The site's sign-up form refuses the username "ayda", so nobody else can take it.
+create or replace function public.make_owner() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if lower(new.email)='ayda@forsatistanbul.github.io' then
+    insert into public.admins(uid,owner) values(new.id,true) on conflict(uid) do update set owner=true;
+  end if;
+  return new;
+end $$;
+drop trigger if exists on_owner_created on auth.users;
+create trigger on_owner_created after insert on auth.users for each row execute function public.make_owner();
+insert into public.admins(uid,owner) select id,true from auth.users where lower(email)='ayda@forsatistanbul.github.io' on conflict(uid) do update set owner=true;
