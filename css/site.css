@@ -796,3 +796,30 @@ html.lgx-in body{overflow:hidden}html.lgx-out body{overflow:auto}
 html.lgx-out #hero{animation:lgxRise .9s .15s cubic-bezier(.22,.61,.36,1) both}
 @keyframes lgxRise{from{opacity:.3}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){html.lgx-in::after{display:none}}
+/* glass menu */
+.nav nav#menu.glass{position:relative;align-items:center;gap:2px;padding:5px;margin-inline:auto;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.25),0 14px 34px -16px rgba(0,0,0,.7)}
+#menu.glass a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;color:#d6e6ec;background:none!important;transition:color .3s}
+#menu.glass a svg{width:16px;height:16px;flex:none;opacity:.75;transition:opacity .3s,transform .3s}
+#menu.glass a:hover,#menu.glass a.cur{color:#fff}
+#menu.glass a:hover svg,#menu.glass a.cur svg{opacity:1;transform:translateY(-1px)}
+#menu.glass a.hot{color:#ffc2b2}#menu.glass a.hot.cur,#menu.glass a.hot:hover{color:#fff}
+#menu.glass .gi{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:linear-gradient(135deg,rgba(127,231,220,.30),rgba(44,196,182,.12));border:1px solid rgba(127,231,220,.38);box-shadow:0 6px 18px -8px rgba(44,196,182,.8),inset 0 1px 0 rgba(255,255,255,.25);opacity:0;transition:transform .45s cubic-bezier(.22,.61,.36,1),width .45s cubic-bezier(.22,.61,.36,1),opacity .3s;pointer-events:none}
+@media(max-width:1440px){#menu.glass a{padding:8px 10px;font-size:13.5px;gap:5px}}
+@media(max-width:1250px){#menu.glass a svg{display:none}}
+.nav.tight #menu.glass .gi{display:none}
+.nav.tight #menu.glass.open{border-radius:22px;padding:8px;gap:2px;background:rgba(6,24,34,.86)}
+.nav.tight #menu.glass.open a{padding:11px 14px;border-radius:14px;font-size:15px}
+.nav.tight #menu.glass.open a svg{display:block}
+.nav.tight #menu.glass.open a:hover,.nav.tight #menu.glass.open a.cur{background:rgba(127,231,220,.12)!important}
+.nav .brand{flex:none}.nav nav#menu.glass{flex:none}
+.nav nav#menu.glass.open{display:flex;position:absolute;top:70px;inset-inline:12px;margin:0;flex-direction:column;align-items:stretch;padding:10px;gap:2px;border-radius:22px;background:rgba(6,24,34,.9);animation:gOpen .35s cubic-bezier(.22,.61,.36,1)}
+.nav.tight nav#menu.glass.open{inset-inline-start:auto;inset-inline-end:12px;min-width:270px}
+#menu.glass.open .gi{display:none}
+#menu.glass.open a{padding:12px 14px;border-radius:14px;font-size:15px}
+#menu.glass.open a svg{display:block;width:18px;height:18px}
+#menu.glass.open a:hover,#menu.glass.open a.cur{background:rgba(127,231,220,.12)!important}
+@keyframes gOpen{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:900px){.nav nav#menu.glass:not(.open){display:none}}
+.nav nav#menu.glass.open{background:rgba(5,20,29,.97);gap:0}
+#menu.glass.open a{flex:none}
+.nav.tight1:not(.tight) #menu.glass a svg{display:none}.nav.tight1:not(.tight) #menu.glass a{padding:8px 10px}

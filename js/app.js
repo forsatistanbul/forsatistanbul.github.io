@@ -746,6 +746,16 @@ $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value
 
 /* ---------- start ---------- */
 if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("paused",!e.isIntersecting)));["#hero","#story","#map"].forEach(s=>{const el=$(s);if(el)po.observe(el)})}
+/* glass menu: sliding highlight, scroll-spy, compare + assistant shortcuts */
+(function(){const m=$("#menu");if(!m)return;const gi=m.querySelector(".gi"),L=[...m.querySelectorAll("a")];
+ const put=a=>{if(!gi)return;if(!a||!a.offsetWidth){gi.style.opacity="0";return}gi.style.opacity="1";gi.style.width=a.offsetWidth+"px";gi.style.transform=`translateX(${a.offsetLeft}px)`;L.forEach(x=>x.classList.toggle("cur",x===a))};
+ let cur=L[0];const back=()=>put(cur);L.forEach(a=>{a.addEventListener("mouseenter",()=>put(a));a.addEventListener("focus",()=>put(a))});m.addEventListener("mouseleave",back);
+ m.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const act=a.dataset.act;m.classList.remove("open");
+  if(act==="ai"){e.preventDefault();const b=$("#bAi");if(b)b.click();return}
+  if(act==="cmp"){if(CMP.length>=2){e.preventDefault();$("#cmpGo").click()}else setTimeout(()=>toast("روی دکمهٔ «مقایسه» در کارت دو یا سه پروژه بزنید."),600)}});
+ const S=[["#top",L[0]],["#about",L[1]],["#projects",L[2]],["#calc",L[4]],["#contact",L[6]]].map(([s,a])=>[document.querySelector(s==="#top"?"#hero":s),a]).filter(x=>x[0]);
+ const spy=()=>{const y=innerHeight*.35;let c=L[0],best=-1e9;S.forEach(([el,a])=>{const t=el.getBoundingClientRect().top;if(t<y&&t>best){best=t;c=a}});if(c!==cur){cur=c;put(c)}};
+ addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
 guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 if(location.hash.startsWith("#p/"))setTimeout(route,300);
