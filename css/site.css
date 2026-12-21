@@ -466,7 +466,7 @@ footer .legal{margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255
  #mbar .c{margin-top:-26px;width:58px;height:58px;border-radius:50%;background:#22c35e;color:#032612;display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(34,195,94,.7)}
  #fab{bottom:86px}
  #fab .wa{display:none}
- #ai{bottom:150px}
+ #ai{bottom:150px;height:min(600px,calc(100svh - 170px))}
  #cmpBar.on{bottom:84px}
  footer .cols{grid-template-columns:1fr}
  .box .in{padding:22px}
