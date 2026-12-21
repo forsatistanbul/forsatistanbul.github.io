@@ -21,11 +21,11 @@ const ST={new:"جدید",wip:"در حال پیگیری",done:"انجام شد"};
 /* ---------- login ---------- */
 function start(){
  if(!DB.cloud){$("#pre").hidden=false;show();return}
- if(SEC.adminOn()){show();return}
+ if(SEC.adminOn()){try{if(sessionStorage.getItem("fi_welcome")){sessionStorage.removeItem("fi_welcome");JUST=true}}catch(e){}show();return}
  $("#login").hidden=false;
  $("#lgF").onsubmit=async e=>{e.preventDefault();const E=$("#lgE");E.textContent="در حال ورود…";
   const r=await DB.adminLogin($("#lgU").value.trim(),$("#lgP").value);
-  if(r.ok){$("#login").hidden=true;show();return}
+  if(r.ok){$("#login").hidden=true;JUST=true;show();return}
   E.textContent=r.err==="blocked"?"به دلیل تلاش‌های ناموفق، ورود موقتاً بسته است.":r.err==="notadmin"?"این حساب مدیر نیست.":r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":r.err==="bad"?"نام کاربری یا رمز درست نیست."+(r.left!=null?" ("+fa(r.left)+" تلاش دیگر)":""):"خطا در اتصال: "+(r.msg||"")}}
 setInterval(()=>{if(DB.cloud&&!$("#app").hidden&&!SEC.adminOn()){toast("به دلیل ۳۰ دقیقه بی‌کاری از پنل خارج شدید.");setTimeout(()=>location.reload(),1500)}},30000);
 
@@ -39,10 +39,16 @@ async function load(){
 
 /* ---------- shell ---------- */
 const TABS=[["dash","📊 داشبورد",null],["leads","📥 درخواست‌ها","leads"],["users","👥 کاربران","users"],["proj","🏢 پروژه‌ها","projects"],["revs","⭐ نظرها","reviews"],["kb","✦ دستیار","settings"],["set","⚙️ تنظیمات","settings"],["adm","🔐 مدیران","owner"]];
-let TAB="dash";
+let TAB="dash",JUST=false;
+function meName(){if(!DB.cloud)return "مدیر عزیز";if(DB.isOwner())return "مدیر اصلی";const m=DB.adminEmail()||"";return m.endsWith("@"+((window.FI_CFG||{}).domain||"~"))?m.split("@")[0]:"مدیر عزیز"}
+function hello(){const h=new Date().getHours();return h<5?"شب بخیر":h<12?"صبح بخیر":h<17?"ظهر بخیر":h<20?"عصر بخیر":"شب بخیر"}
+function welcome(){const newL=LEADS.filter(l=>l.st==="new"&&(l.src==="request"||l.src==="call")).length,pend=REVS.filter(r=>!r.approved).length;
+ const w=document.createElement("div");w.className="wel";w.setAttribute("role","dialog");w.setAttribute("aria-label","خوش آمدید");
+ w.innerHTML=`<div class="wc"><img src="img/app192.png" alt="" width="84" height="84"><p class="wh">${hello()}</p><h2>${esc(meName())}، خوش آمدید 👋</h2><p class="ws">به پنل مدیریت <b>فرصت استانبول</b> وارد شدید.<br>${DB.isOwner()?"شما به همهٔ بخش‌ها دسترسی کامل دارید.":"دسترسی شما برای مدیریت سایت فعال است."}</p><div class="wk"><div><b>${fa(newL)}</b><span>درخواست جدید</span></div><div><b>${fa(pend)}</b><span>نظر در انتظار تأیید</span></div><div><b>${fa(P.length)}</b><span>پروژهٔ فعال</span></div></div><button class="btn b-gold" type="button">ورود به پنل</button></div>`;
+ document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));const bye=()=>{w.classList.remove("on");setTimeout(()=>w.remove(),500)};w.querySelector("button").onclick=bye;w.onclick=e=>{if(e.target===w)bye()};setTimeout(bye,9000)}
 async function show(){$("#app").hidden=false;$("#who").textContent=DB.cloud?DB.adminEmail():"پیش‌نمایش";
  $("#out").onclick=async()=>{await DB.adminLogout();location.reload()};
- $("#view").innerHTML='<p class="mut" style="padding:40px;text-align:center">در حال بارگذاری اطلاعات…</p>';await load();nav();render()}
+ $("#view").innerHTML='<p class="mut" style="padding:40px;text-align:center">در حال بارگذاری اطلاعات…</p>';await load();nav();render();if(JUST){JUST=false;welcome()}}
 function nav(){const newL=LEADS.filter(l=>l.st==="new"&&l.src!=="ai"&&l.src!=="wa").length,pend=REVS.filter(r=>!r.approved).length;
  $("#tabs").innerHTML=TABS.filter(t=>!t[2]||(t[2]==="owner"?DB.isOwner():DB.can(t[2]))).map(t=>`<button type="button" data-t="${t[0]}" class="${TAB===t[0]?"on":""}">${t[1]}${t[0]==="leads"&&newL?`<span class="n">${fa(newL)}</span>`:""}${t[0]==="revs"&&pend?`<span class="n">${fa(pend)}</span>`:""}</button>`).join("");
  $$("#tabs button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;nav();render();scrollTo(0,0)})}
@@ -56,7 +62,7 @@ function dash(v){const day=864e5,now=Date.now(),inN=(a,d,f="t")=>a.filter(x=>now
  const refs={};VIS.forEach(x=>{const r=x.ref||"مستقیم";refs[r]=(refs[r]||0)+1});
  const qs=LEADS.filter(l=>l.src==="ai").slice(0,12).map(l=>parse(l.text).q).filter(Boolean);
  const clicks={};LEADS.filter(l=>l.src==="wa").forEach(l=>{const m=(parse(l.text).msg||"").match(/TR-\d{3}/);if(m)clicks[m[0]]=(clicks[m[0]]||0)+1});
- v.innerHTML=`<div class="vh"><h1>داشبورد</h1><button class="btn b-ghost b-sm" id="rl" type="button">↻ به‌روزرسانی</button></div>
+ v.innerHTML=`<p class="greet">${hello()}، <b>${esc(meName())}</b>! خوش آمدید 🌙</p><div class="vh"><h1>داشبورد</h1><button class="btn b-ghost b-sm" id="rl" type="button">↻ به‌روزرسانی</button></div>
  <div class="kpis"><div class="kpi"><b>${fa(inN(VIS,1))}</b><span>بازدید امروز</span></div><div class="kpi"><b>${fa(inN(VIS,7))}</b><span>بازدید ۷ روز</span></div><div class="kpi"><b>${fa(real.filter(l=>l.st==="new").length)}</b><span>درخواست جدید</span></div><div class="kpi"><b>${fa(inN(real,7))}</b><span>درخواست در ۷ روز</span></div><div class="kpi"><b>${fa(USERS.length)}</b><span>کاربر ثبت‌نام‌شده</span></div><div class="kpi"><b>${fa(inN(LEADS.filter(l=>l.src==="wa"),7))}</b><span>کلیک واتساپ ۷ روز</span></div></div>
  <div class="cols2"><div class="panel"><h3>بازدید ۱۴ روز اخیر</h3><div class="bars2" style="margin-bottom:20px">${days.map(d=>`<div style="height:${d.n/mx*100}%"><b>${d.n?fa(d.n):""}</b><span>${d.l}</span></div>`).join("")}</div></div>
  <div class="panel"><h3>از کجا آمده‌اند؟ (۳۰ روز)</h3>${Object.entries(refs).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span class="ltr">${esc(k)}</span><b>${fa(n)}</b></div>`).join("")||'<p class="mut">هنوز داده‌ای نیست.</p>'}</div>
@@ -104,11 +110,41 @@ function users(v){v.innerHTML=`<div class="vh"><h1>کاربران <span class="m
 /* ---------- projects ---------- */
 const REG={sisli:"شیشلی",maslak:"ماسلاک",besiktas:"بشیکتاش و اتیلر",europe:"سایر اروپایی",asia:"بخش آسیایی",other:"سایر"};
 const imgSrc=f=>/^(https?:|data:)/.test(f)||f.includes("/")?f:"img/p/"+f;
+
+/* ---------- Google Drive (same as the Greece panel: public API key + OAuth client id kept in settings; the admin signs in to Google in a popup, read-only) ---------- */
+const GD_FOLDER="1I29Ne3iQOeiAVpcjj6QxBcc-liVxGbWb";
+const GD=()=>{const g=(KV.settings||{}).gd||{};return {key:g.key||"",client:g.client||"",folder:g.folder||GD_FOLDER}};
+const loadJS=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`)){ok();return}const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("بارگذاری گوگل انجام نشد"));document.head.appendChild(s)});
+let GTOK="",GTOKT=0;
+async function gTok(){const g=GD();if(!g.key||!g.client)throw new Error("گوگل درایو هنوز وصل نیست: در «تنظیمات ← اتصال به Google Drive» دو کلید را وارد کنید.");
+ await loadJS("https://apis.google.com/js/api.js");await loadJS("https://accounts.google.com/gsi/client");await new Promise(r=>gapi.load("picker",r));
+ if(!GTOK||Date.now()-GTOKT>50*60e3){GTOK=await new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:g.client,scope:"https://www.googleapis.com/auth/drive.readonly",callback:r=>r.error?rej(new Error(r.error)):res(r.access_token),error_callback:e=>rej(new Error(e.type==="popup_closed"?"پنجرهٔ ورود گوگل بسته شد":"ورود گوگل انجام نشد ("+(e.type||"popup")+")"))});tc.requestAccessToken()});GTOKT=Date.now()}
+ return GTOK}
+const gApi=async path=>{const r=await fetch("https://www.googleapis.com/drive/v3/"+path,{headers:{Authorization:"Bearer "+await gTok()}});if(!r.ok)throw new Error("Drive HTTP "+r.status);return r};
+const gList=async q=>{let out=[],tok="";do{const j=await (await gApi(`files?q=${encodeURIComponent(q+" and trashed=false")}&fields=nextPageToken,files(id,name,mimeType,modifiedTime)&pageSize=200&orderBy=name${tok?"&pageToken="+tok:""}`)).json();out=out.concat(j.files||[]);tok=j.nextPageToken||""}while(tok);return out};
+async function gFile(id,name,type){const b=await (await gApi(`files/${encodeURIComponent(id)}?alt=media`)).blob();return new File([b],name||"drive.jpg",{type:b.type||type||"image/jpeg"})}
+async function driveImgs(folderId,max=12){let L=await gList(`'${folderId}' in parents`);const ph=L.find(f=>f.mimeType==="application/vnd.google-apps.folder"&&/photo|عکس|image|foto/i.test(f.name));if(ph)L=await gList(`'${ph.id}' in parents`);
+ const out=[];for(const f of L.filter(f=>/^image\//.test(f.mimeType)).slice(0,max)){try{toast("دریافت عکس "+fa(out.length+1)+"…");out.push(await DB.upload(await shrink(await gFile(f.id,f.name,f.mimeType)),"projects"))}catch(e){console.warn(e)}}return out}
+/* project folders (TR-xxx) that are not on the site yet become hidden drafts with their photos; real names and addresses are never copied */
+async function driveScan(v){let folders;toast("در حال بررسی پوشهٔ پروژه‌ها در Drive…");
+ try{folders=await gList(`'${GD().folder}' in parents and mimeType='application/vnd.google-apps.folder'`)}catch(e){open(`<h3>📂 Google Drive</h3><p>${esc(e.message)}</p>`);return}
+ const have=new Set(P.map(p=>p.code)),add=[],seen=[];
+ for(const f of folders){const m=/TR-?\s*(\d{3})/i.exec(f.name||"");if(!m)continue;const c="TR-"+m[1];seen.push(c);if(have.has(c))continue;
+  toast("دریافت عکس‌های "+c+"…");let img=[];try{img=await driveImgs(f.id)}catch(e){}
+  P.push({code:c,fa:"پروژهٔ جدید "+c,area:"",reg:"sisli",stage:"build",del:"",min:0,max:0,gv:{t:"verify",l:"شرایط شهروندی در حال بررسی",x:"",s:"ارزش کارشناسی رسمی ملک باید حداقل ۴۰۰ هزار دلار باشد و ملک ۳ سال فروخته نشود.",m:400000},facts:[],desc:[["🏡",""]],u:[],img,hide:true});have.add(c);add.push(c)}
+ if(add.length){try{await saveP()}catch(e){toast("ذخیره نشد: "+e.message)}}
+ proj(v);open(`<h3>📂 نتیجهٔ بررسی Google Drive</h3><p>${add.length?`<b>${fa(add.length)}</b> پروژهٔ جدید اضافه شد: <b class="ltr">${esc(add.join("، "))}</b><br>این پروژه‌ها فعلاً <b>پنهان</b> هستند. روی هرکدام بزنید، محله، قیمت و توضیح را بنویسید، تیک «پنهان از سایت» را بردارید و «ذخیره و انتشار» را بزنید.`:"پروژهٔ جدیدی پیدا نشد. همهٔ پروژه‌های Drive از قبل روی سایت هستند."}</p><p class="mut sm">${fa(seen.length)} پوشهٔ پروژه بررسی شد. نام واقعی پروژه و سازنده روی سایت نمی‌آید؛ فقط کد.</p>`)}
+async function drivePick(){await gTok();const g=GD();
+ const docs=await new Promise(res=>{const vw=new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES).setIncludeFolders(true).setParent(g.folder).setMode(google.picker.DocsViewMode.GRID);
+  new google.picker.PickerBuilder().addView(vw).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(GTOK).setDeveloperKey(g.key).setAppId(g.client.split("-")[0]).setLocale("fa").setTitle("عکس‌های پروژه را انتخاب کنید")
+   .setCallback(d=>{if(d.action===google.picker.Action.PICKED)res(d.docs||[]);else if(d.action===google.picker.Action.CANCEL)res([])}).build().setVisible(true)});
+ const out=[];for(const d of docs){try{toast("دریافت "+(d.name||"عکس")+"…");out.push(await gFile(d.id,d.name,d.mimeType))}catch(e){toast("دریافت نشد: "+(d.name||""))}}return out}
 async function saveP(){await DB.kvSet("projects",P);KV.projects=P}
-function proj(v){v.innerHTML=`<div class="vh"><h1>پروژه‌ها</h1><div class="row-act"><button type="button" id="pn">+ پروژهٔ جدید</button><button type="button" id="ph">🎞 اسلایدهای صفحهٔ اول</button>${KV.projects?'<button type="button" id="pr">بازگشت به نسخهٔ اولیه</button>':""}</div></div>
+function proj(v){v.innerHTML=`<div class="vh"><h1>پروژه‌ها</h1><div class="row-act"><button type="button" id="pn">+ پروژهٔ جدید</button><button type="button" id="pd">📂 پروژه‌های جدید از Google Drive</button><button type="button" id="ph">🎞 اسلایدهای صفحهٔ اول</button>${KV.projects?'<button type="button" id="pr">بازگشت به نسخهٔ اولیه</button>':""}</div></div>
  <p class="mut sm" style="margin-bottom:14px">روی هر پروژه بزنید تا ویرایش کنید. نام سازنده، نشانی دقیق و شمارهٔ تلفن را در متن‌ها ننویسید؛ فقط کد و محله.</p>
  <div class="plist">${P.map((p,i)=>`<div class="pi${p.hide?" hid":""}" data-i="${i}">${(p.img||[])[0]?`<img src="${esc(imgSrc(p.img[0]))}" alt="" loading="lazy">`:""}<div><b class="gold">${esc(p.code)}</b>${p.hide?" · پنهان":""}<br>${esc(p.fa)}<br><span class="mut sm">${esc(p.area)} · ${p.min?"$"+Number(p.min).toLocaleString("en-US"):"استعلام"}</span></div></div>`).join("")}</div>`;
  $$(".pi",v).forEach(x=>x.onclick=()=>pedit(+x.dataset.i));
+ $("#pd").onclick=()=>driveScan(v);
  $("#pn").onclick=()=>{const n=Math.max(0,...P.map(p=>+String(p.code).replace(/\D/g,"")||0))+1;P.push({code:"TR-"+String(n).padStart(3,"0"),fa:"پروژهٔ جدید",area:"",reg:"sisli",stage:"build",del:"",min:0,max:0,gv:{t:"verify",l:"شرایط شهروندی در حال بررسی",x:"",s:"ارزش کارشناسی رسمی ملک باید حداقل ۴۰۰ هزار دلار باشد و ملک ۳ سال فروخته نشود.",m:400000},facts:[],desc:[["🏡",""]],u:[],img:[],hide:true});pedit(P.length-1)};
  const pr=$("#pr");if(pr)pr.onclick=async()=>{if(!confirm("همهٔ ویرایش‌های پروژه‌ها پاک شود و نسخهٔ اولیه برگردد؟"))return;await DB.kvSet("projects",null);KV.projects=null;P=JSON.parse(JSON.stringify(window.TRD));proj(v);toast("نسخهٔ اولیه برگشت.")};
  $("#ph").onclick=()=>heroEd()}
@@ -133,7 +169,7 @@ function pedit(i){const p=P[i];const b=open(`<h3>ویرایش ${esc(p.code)}</h3
  <label class="fld full"><span>ویژگی‌های کلیدی (هر خط: عنوان | مقدار)</span><textarea id="eFa">${esc(lines(p.facts))}</textarea></label>
  <label class="fld full"><span>بخش‌های توضیح (هر خط: عنوان | متن). خط اول عنوان کلی است.</span><textarea id="eDe" style="min-height:200px">${esc(lines(p.desc))}</textarea></label>
  <div class="fld full"><span>واحدها</span><div style="overflow-x:auto"><table class="tbl utbl" id="eU"></table></div><button class="chip" id="eUa" type="button" style="margin-top:8px">+ واحد</button></div>
- <div class="fld full"><span>عکس‌ها (اولی عکس کارت است)</span><div class="imgs" id="eI"></div><label class="chip" style="display:inline-block;margin-top:8px;cursor:pointer">+ افزودن عکس<input type="file" id="eIf" accept="image/*" multiple hidden></label></div>
+ <div class="fld full"><span>عکس‌ها (اولی عکس کارت است)</span><div class="imgs" id="eI"></div><label class="chip" style="display:inline-block;margin-top:8px;cursor:pointer">+ افزودن عکس<input type="file" id="eIf" accept="image/*" multiple hidden></label> <button class="chip" id="eGd" type="button" style="margin-top:8px">📁 از Google Drive</button></div>
  <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eH" ${p.hide?"checked":""}> پنهان از سایت</label>
  </div><p class="err" id="eE"></p><div class="row-act" style="margin-top:12px"><button class="btn b-gold" id="eSv" type="button">ذخیره و انتشار</button><button class="btn b-ghost" id="eDel" type="button" style="color:#ff9d93">حذف پروژه</button></div>`,"wide");
  let U=JSON.parse(JSON.stringify(p.u||[])),I=(p.img||[]).slice();
@@ -146,6 +182,7 @@ function pedit(i){const p=P[i];const b=open(`<h3>ویرایش ${esc(p.code)}</h3
   $$(".il,.ir",b).forEach(x=>x.onclick=()=>{const k=+x.closest("figure").dataset.k,j=k+(x.classList.contains("il")?-1:1);if(j<0||j>=I.length)return;[I[k],I[j]]=[I[j],I[k]];di()})};
  di();
  $("#eIf",b).onchange=async e=>{for(const f of e.target.files){if(f.size>8e6){toast("عکس "+f.name+" بیشتر از ۸ مگابایت است.");continue}try{toast("در حال بارگذاری "+f.name+"…");I.push(await DB.upload(await shrink(f),"projects"));di()}catch(er){toast("بارگذاری نشد: "+er.message)}}e.target.value=""};
+ $("#eGd",b).onclick=async()=>{let fs=[];try{fs=await drivePick()}catch(e){toast(e.message);return}for(const f of fs){try{I.push(await DB.upload(await shrink(f),"projects"));di()}catch(er){toast("بارگذاری نشد: "+er.message)}}if(fs.length)toast(fa(fs.length)+" عکس از Drive اضافه شد؛ «ذخیره و انتشار» را بزنید.")};
  $("#eSv",b).onclick=async()=>{rdU();const g=id=>$(id,b).value.trim(),num=id=>+en(g(id)).replace(/[^\d.]/g,"")||0;
   const code=g("#eC").toUpperCase();if(!/^[A-Z]{2}-\d{3}$/.test(code)){$("#eE").textContent="کد باید مثل TR-005 باشد.";return}
   if(P.some((x,k)=>k!==i&&x.code===code)){$("#eE").textContent="این کد تکراری است.";return}
@@ -195,12 +232,16 @@ function settings(v){const S={wa:"905555256752",phone:"",email:"",ig:"",tg:"",of
  <div class="panel"><h3>اعلان بالای سایت</h3><label class="fld"><span>متن (خالی = بدون اعلان)</span><textarea id="sAn">${esc(S.ann)}</textarea></label>
  <h3 style="margin-top:10px">نرخ پشتیبان</h3><p class="sm mut">سایت نرخ‌ها را خودش زنده می‌گیرد. این عددها فقط وقتی استفاده می‌شوند که منبع زنده در دسترس نباشد.</p>${f("sRi","هر دلار به تومان",S.rates.irt||"","ltr")}${f("sRt","هر دلار به لیر",S.rates.try||"","ltr")}${f("sRe","هر دلار به یورو",S.rates.eur||"","ltr")}<button class="chip" id="rLive" type="button">دریافت نرخ زنده</button></div>
  <div class="panel"><h3>هزینه‌های ماشین‌حساب</h3>${f("cV","گزارش ارزیابی رسمی (دلار)",S.costs.val,"ltr")}${f("cN","ترجمه، محضر و وکالت (دلار)",S.costs.notary,"ltr")}${f("cF","هزینهٔ اداری ثبت (لیر)",S.costs.fund,"ltr")}${f("cD","بیمهٔ زلزله DASK (لیر)",S.costs.dask,"ltr")}${f("cL","حق‌الوکاله (دلار، ۰ = نمایش نده)",S.costs.lawyer,"ltr")}</div>
+ <div class="panel"><h3>📂 اتصال به Google Drive</h3><p class="sm mut">با این دو کلید، در بخش پروژه‌ها دکمهٔ «پروژه‌های جدید از Google Drive» و در هر پروژه دکمهٔ «از Google Drive» کار می‌کند. هر دو کلید عمومی هستند و رمز نیستند.</p>${f("gC","OAuth Client ID",(S.gd||{}).client,"ltr")}${f("gK","API Key",(S.gd||{}).key,"ltr")}${f("gF","شناسهٔ پوشهٔ پروژه‌های ترکیه در Drive",(S.gd||{}).folder||GD_FOLDER,"ltr")}<button class="chip" id="gT" type="button">آزمایش اتصال</button></div>
  <div class="panel"><h3>رمز عبور مدیر</h3>${DB.cloud?`<label class="fld"><span>رمز جدید (دست‌کم ۱۰ حرف)</span><input id="pw1" type="password" class="ltr" autocomplete="new-password"></label><button class="chip" id="pwS" type="button">تغییر رمز</button>`:'<p class="mut sm">بعد از وصل شدن دیتابیس فعال می‌شود.</p>'}</div></div>`;
  $("#rLive").onclick=async()=>{const r=await window.FIRATES.read();if(r.irt)$("#sRi").value=r.irt;if(r.try)$("#sRt").value=r.try;if(r.eur)$("#sRe").value=r.eur;toast(r.irt||r.try?"نرخ زنده دریافت شد؛ برای ثبت، ذخیره را بزنید.":"منبع نرخ در دسترس نیست.")};
+ $("#gT").onclick=async()=>{const old=KV.settings;KV.settings={...(old||{}),gd:{client:$("#gC").value.trim(),key:$("#gK").value.trim(),folder:$("#gF").value.trim()||GD_FOLDER}};GTOK="";
+  try{const L=await gList(`'${GD().folder}' in parents and mimeType='application/vnd.google-apps.folder'`);toast("✅ وصل شد: "+fa(L.length)+" پوشهٔ پروژه پیدا شد. حالا «ذخیره» را بزنید.")}catch(e){toast("وصل نشد: "+e.message)}finally{KV.settings=old}};
  const pw=$("#pwS");if(pw)pw.onclick=async()=>{const p=$("#pw1").value;if(p.length<10){toast("رمز باید دست‌کم ۱۰ حرف باشد.");return}const r=await DB.adminPassword(p);toast(r.ok?"رمز عوض شد.":"تغییر نکرد: "+r.err)};
  $("#sv").onclick=async()=>{const g=id=>$(id).value.trim(),n=id=>+en(g(id)).replace(/[^\d.]/g,"")||0;
   const s={...(KV.settings||{}),wa:en(g("#sWa")).replace(/\D/g,""),phone:g("#sPh"),email:g("#sEm"),ig:g("#sIg").replace(/^@/,""),tg:g("#sTg").replace(/^@/,""),office:g("#sOf"),hours:g("#sHo"),ann:g("#sAn"),
    rates:{irt:n("#sRi"),try:n("#sRt"),eur:n("#sRe")},costs:{val:n("#cV"),notary:n("#cN"),fund:n("#cF"),dask:n("#cD"),lawyer:n("#cL")}};
+  s.gd={client:g("#gC"),key:g("#gK"),folder:(g("#gF").match(/[-\w]{20,}/)||[GD_FOLDER])[0]};
   if(s.wa.length<10){toast("شمارهٔ واتساپ کامل نیست.");return}
   try{await DB.kvSet("settings",s);KV.settings=s;toast("ذخیره شد و روی سایت اعمال شد.")}catch(e){toast("ذخیره نشد: "+e.message)}}}
 

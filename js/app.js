@@ -434,7 +434,9 @@ function acct(){if(U)return accPanel();
    U={un,...prof,alerts:{newp:true,price:true},since:new Date().toISOString().slice(0,10)};saveUser();close();afterLogin(true)}
   else{btn.disabled=true;const r=DB.cloud?await DB.userLogin(un,pw):await localLogin(un,pw);btn.disabled=false;
    if(!r.ok){if(SEC.fail(un))E.textContent="به دلیل تلاش‌های ناموفق، ورود چند دقیقه قفل شد.";else E.textContent=r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":"نام کاربری یا رمز عبور درست نیست.";return}
-   SEC.ok(un);const d=(r.profile&&r.profile.data)||{};U={un,...(d.user||{name:un}),alerts:d.alerts||{newp:true,price:true}};FAV=[...new Set([...(d.fav||[]),...FAV])];saveUser();close();afterLogin(false)}}}
+   SEC.ok(un);const d=(r.profile&&r.profile.data)||{};U={un,...(d.user||{name:un}),alerts:d.alerts||{newp:true,price:true}};FAV=[...new Set([...(d.fav||[]),...FAV])];saveUser();close();afterLogin(false);if(r.admin)adminHi(r.admin)}}}
+function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/app192.png" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
+function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";const n=$("#bFav");if(n&&n.parentNode)n.parentNode.insertBefore(a,n)}
 function afterLogin(isNew){$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید ${U.name}! حساب شما ساخته شد.`:`${U.name}، خوش برگشتید.`)}
 async function accPanel(){let reqs=null;if(DB.cloud)reqs=await DB.myRequests();
  const mine=reqs?reqs.map(r=>{let o={};try{o=JSON.parse(r.text)}catch(e){}return {t:new Date(r.t).getTime(),src:r.src,o,st:r.st,reply:r.reply}}):LS.get("fi_mine",[]).slice().reverse();
@@ -449,7 +451,7 @@ async function accPanel(){let reqs=null;if(DB.cloud)reqs=await DB.myRequests();
  <label class="fld"><span>بودجه (دلار)</span><input id="sB" class="ltr" inputmode="numeric" value="${U.bud||""}"></label>
  <label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="sA1" ${U.alerts&&U.alerts.newp?"checked":""}> خبرم کن وقتی پروژهٔ جدیدی اضافه شد</label>
  <label style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="checkbox" id="sA2" ${U.alerts&&U.alerts.price?"checked":""}> خبرم کن وقتی قیمت پروژه‌های دلخواهم تغییر کرد</label>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-gold b-sm" type="button" id="sSave">ذخیره</button><button class="btn b-ghost b-sm" type="button" id="sOut">خروج از حساب</button></div></div></div>`);
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-gold b-sm" type="button" id="sSave">ذخیره</button><button class="btn b-ghost b-sm" type="button" id="sOut">خروج از حساب</button>${DB.isAdmin&&DB.isAdmin()?'<a class="btn b-gold b-sm" href="admin.html">پنل مدیریت</a>':""}</div></div></div>`);
  $$(".atabs button",b).forEach(x=>x.onclick=()=>{$$(".atabs button",b).forEach(y=>y.classList.toggle("on",y===x));$$("[data-p]",b).forEach(p=>p.hidden=p.dataset.p!==x.dataset.t)});
  $$(".mini",b).forEach(m=>m.onclick=()=>{close();location.hash="p/"+m.dataset.c});
  $("#aNew",b).onclick=close;
@@ -492,7 +494,7 @@ function ask(q){q=q.trim();if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span c
 $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value=""};
 
 /* ---------- start ---------- */
-ptools();renderGrid();watch();story();
+ptools();renderGrid();watch();story();admLink();
 if(DB.cloud){DB.kvAll().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 if(location.hash.startsWith("#p/"))setTimeout(route,300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

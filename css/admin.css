@@ -53,3 +53,17 @@ body{background:#03101a}
 .kbi textarea,.kbi input{width:100%;padding:8px 10px;border-radius:10px;background:#08202d;border:1px solid rgba(255,255,255,.12);margin-top:6px}
 .srch{padding:9px 14px;border-radius:20px;background:#0a2331;border:1px solid rgba(255,255,255,.14);min-width:200px}
 @media (max-width:900px){#app{grid-template-columns:1fr}#side{position:static;height:auto}#tabs{flex-direction:row;overflow-x:auto}#tabs button{white-space:nowrap}.cols2,.ed{grid-template-columns:1fr}.tbl{font-size:13px}}
+
+.greet{font-size:15px;color:var(--mut);margin-bottom:6px}.greet b{color:var(--gold2)}
+.wel{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(2,11,17,.78);backdrop-filter:blur(10px);opacity:0;transition:opacity .45s}
+.wel.on{opacity:1}
+.wel .wc{width:min(440px,100%);text-align:center;padding:34px 28px 28px;border-radius:28px;background:linear-gradient(165deg,#0e3044,#061a24 75%);border:1px solid rgba(44,196,182,.35);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px rgba(44,196,182,.06);transform:translateY(24px) scale(.96);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.wel.on .wc{transform:none}
+.wel img{margin:0 auto 14px;border-radius:22px;box-shadow:0 0 40px rgba(44,196,182,.35)}
+.wel .wh{color:var(--gold2);font-weight:700;font-size:14px}
+.wel h2{font-size:26px;margin:6px 0 10px;line-height:1.5}
+.wel .ws{color:#cfe0e8;font-size:14.5px;line-height:1.9;margin-bottom:18px}
+.wel .wk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.wel .wk div{padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.wel .wk b{display:block;font-size:22px;color:var(--gold)}.wel .wk span{font-size:11.5px;color:var(--mut)}
+.wel .btn{width:100%}

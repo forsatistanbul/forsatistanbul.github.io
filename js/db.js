@@ -68,7 +68,10 @@ async function userLogin(un,pw){
  setSess("usr",j);
  let p=null;try{p=(await req("/rest/v1/profiles?select=*&id=eq."+j.user.id,{kind:"usr"}))[0]||null}catch(e){}
  if(!p){try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:(j.user.user_metadata||{}).name||un}})}catch(e){}}
- touch();return {ok:true,profile:p}}
+ let adm=null;try{adm=await readRole(j.user.id,j.access_token)}catch(e){}
+ if(adm){try{const r2=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw})});const j2=await r2.json();
+  if(r2.ok&&j2.access_token){setSess("adm",j2);const now=Date.now();SS.set("fi_adm",{tok:"sb",uid:j2.user.id,start:now,last:now});SS.set("fi_admmail",mail(un));SS.set("fi_admrole",adm);SS.set("fi_welcome",1)}}catch(e){}}
+ touch();return {ok:true,profile:p,admin:adm}}
 let saveT=null;
 function userSave(data){const uid=sess("usr")?.uid;if(!cloud||!uid)return;clearTimeout(saveT);
  saveT=setTimeout(async()=>{if(sess("usr")?.uid!==uid)return;const u=data.user||{};
@@ -121,5 +124,5 @@ async function removeAdmin(uid){return rpc("remove_admin",{uid},"adm")}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
 
 window.FIDB={cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
- adminLogin,adminLogout,can,isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword};
+ adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword};
 })();
