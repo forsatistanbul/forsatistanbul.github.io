@@ -1,0 +1,125 @@
+/* Forsat Istanbul data layer.
+   Online: its own Supabase project (js/cfg.js). Empty url = preview mode: everything stays on this device. */
+(function(){
+"use strict";
+const C=window.FI_CFG||{};
+const cloud=!!(C.url&&C.key&&location.protocol.startsWith("http"));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const mail=u=>{u=String(u).trim().toLowerCase();return u.includes("@")?u:u+"@"+(C.domain||"forsatistanbul.github.io")};
+/* sessions: admin in sessionStorage (ends with the tab), users in localStorage */
+const SK={adm:"fi_sb_adm",usr:"fi_sb_usr"};
+const store=k=>k==="adm"?SS:LS;
+const sess=k=>store(k).get(SK[k],null);
+function setSess(k,s){s?store(k).set(SK[k],{at:s.access_token,rt:s.refresh_token,exp:Date.now()+(s.expires_in||3600)*1000-60000,uid:s.user&&s.user.id}):store(k).del(SK[k])}
+const refreshing=new Map();
+async function token(kind){
+ const s=sess(kind);
+ if(!s?.uid||!s.at||(kind==="adm"&&!window.FISEC?.adminOn()))return null;
+ if(Date.now()<s.exp)return s.at;
+ if(!s.rt)return null;
+ if(refreshing.has(s.rt))return refreshing.get(s.rt);
+ const p=(async()=>{try{
+  const r=await fetch(C.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.rt})});
+  const j=await r.json();
+  if(sess(kind)?.rt!==s.rt)return null;
+  if(!r.ok||j.user?.id!==s.uid||!j.access_token){kind==="adm"?adminLogout():setSess(kind,null);return null}
+  setSess(kind,j);return j.access_token}catch(e){return null}})();
+ refreshing.set(s.rt,p);try{return await p}finally{refreshing.delete(s.rt)}
+}
+async function req(path,{method="GET",body,kind,headers={},raw}={}){
+ const h={apikey:C.key,...headers};const tk=kind?await token(kind):null;
+ if(kind&&!tk)throw Object.assign(new Error("Session unavailable"),{status:401});
+ if(tk)h.Authorization="Bearer "+tk;
+ if(body!==undefined&&!raw)h["Content-Type"]="application/json";
+ const r=await fetch(C.url+path,{method,headers:h,cache:"no-store",redirect:"error",body:raw?body:body!==undefined?JSON.stringify(body):undefined});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
+ if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||("HTTP "+r.status));e.status=r.status;throw e}
+ return j}
+const rpc=(fn,p,kind)=>req("/rest/v1/rpc/"+fn,{method:"POST",body:{p},kind});
+const push=(k,row,cap)=>{const a=LS.get(k,[]);a.push(row);LS.set(k,a.slice(-cap))};
+let nid=Date.now();
+
+/* ---------- site content (key/value) ---------- */
+async function kvAll(){if(!cloud)return LS.get("fi_kv",{});const rows=await req("/rest/v1/site_kv?select=k,v");const o={};(rows||[]).forEach(r=>o[r.k]=r.v);LS.set("fi_kvc",o);return o}
+const kvCache=()=>cloud?LS.get("fi_kvc",{}):LS.get("fi_kv",{});
+async function kvSet(k,v){if(!cloud){const o=LS.get("fi_kv",{});o[k]=v;LS.set("fi_kv",o);return}
+ await req("/rest/v1/site_kv?on_conflict=k",{method:"POST",kind:"adm",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:[{k,v,updated_at:new Date().toISOString()}]})}
+
+/* ---------- visitor writes ---------- */
+async function logVisit(p){if(cloud){try{await rpc("log_visit",p)}catch(e){}}else push("fi_visits",{id:++nid,t:new Date().toISOString(),...p},3000)}
+/* src: request | call | wa | ai | alert */
+async function addLead(p){if(cloud){const k=sess("usr")?"usr":undefined;try{await rpc("add_lead",p,k)}catch(e){if(k)await rpc("add_lead",p);else throw e}}else push("fi_leads",{id:++nid,t:new Date().toISOString(),...p,st:"new",uid:LS.get("fi_local_sess",null)},2000)}
+async function addReview(p){if(cloud)await rpc("add_review",p,sess("usr")?"usr":undefined);else push("fi_reviews",{id:++nid,t:new Date().toISOString(),...p,approved:false},500)}
+async function reviews(){if(cloud){try{return await req("/rest/v1/reviews?select=id,t,name,text,stars,project&approved=eq.true&order=t.desc&limit=40")}catch(e){return[]}}return LS.get("fi_reviews",[]).filter(r=>r.approved).reverse()}
+
+/* ---------- users ---------- */
+async function userSignup(un,pw,profile){
+ const r=await fetch(C.url+"/auth/v1/signup",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw,data:{username:un,name:profile.name}})});
+ const j=await r.json();
+ if(!r.ok){const m=(j.msg||j.message||j.error_description||"")+"";return {err:/already|registered|exists/i.test(m)?"taken":r.status===429?"rate":/password/i.test(m)?"weak":"net"}}
+ if(!j.access_token)return {err:"confirm"};
+ setSess("usr",j);
+ try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:profile.name,phone:profile.phone,gender:profile.g||null,data:{user:profile}}})}catch(e){}
+ return {ok:true}}
+async function userLogin(un,pw){
+ const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(un),password:pw})});
+ const j=await r.json();if(!r.ok)return {err:r.status===429?"rate":"bad"};
+ setSess("usr",j);
+ let p=null;try{p=(await req("/rest/v1/profiles?select=*&id=eq."+j.user.id,{kind:"usr"}))[0]||null}catch(e){}
+ if(!p){try{await req("/rest/v1/profiles",{method:"POST",kind:"usr",headers:{Prefer:"return=minimal"},body:{id:j.user.id,username:un,name:(j.user.user_metadata||{}).name||un}})}catch(e){}}
+ touch();return {ok:true,profile:p}}
+let saveT=null;
+function userSave(data){const uid=sess("usr")?.uid;if(!cloud||!uid)return;clearTimeout(saveT);
+ saveT=setTimeout(async()=>{if(sess("usr")?.uid!==uid)return;const u=data.user||{};
+  try{await req("/rest/v1/profiles?id=eq."+encodeURIComponent(uid),{method:"PATCH",kind:"usr",headers:{Prefer:"return=minimal"},body:{data,name:u.name||null,phone:u.phone||null,gender:u.g||null}})}catch(e){}},800)}
+async function touch(){if(cloud&&sess("usr")){try{await rpc("touch_profile",{},"usr")}catch(e){}}}
+async function revoke(s){if(!cloud||!s?.at)return;try{await fetch(C.url+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+s.at},keepalive:true})}catch(e){}}
+function userLogout(){const o=sess("usr");setSess("usr",null);return revoke(o)}
+async function myRequests(){if(!cloud||!sess("usr"))return null;try{const r=await rpc("my_leads",{},"usr");return Array.isArray(r)?r:null}catch(e){return null}}
+
+/* ---------- admin ---------- */
+async function adminLogin(user,pw){
+ if(!cloud)return {err:"local"};
+ try{const g=await rpc("admin_gate",{});if(g&&g.blocked)return {err:"blocked",until:g.until}}catch(e){}
+ const fail=async()=>{try{return (await rpc("admin_fail",{who:String(user).slice(0,80)}))||{}}catch(e){return {}}};
+ try{
+  const r=await fetch(C.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:C.key,"Content-Type":"application/json"},body:JSON.stringify({email:mail(user),password:pw})});
+  const j=await r.json();
+  if(!r.ok){if(r.status===429)return {err:"rate"};const f=await fail();return f.blocked?{err:"blocked",until:f.until}:{err:"bad",left:f.left}}
+  let role=null;try{role=await readRole(j.user?.id,j.access_token)}catch(e){return {err:"db",msg:e.message}}
+  if(!role){revoke({at:j.access_token});const f=await fail();return f.blocked?{err:"blocked",until:f.until}:{err:"notadmin"}}
+  setSess("adm",j);const now=Date.now();SS.set("fi_adm",{tok:"sb",uid:j.user.id,start:now,last:now});SS.set("fi_admmail",mail(user));SS.set("fi_admrole",role);
+  return {ok:true}
+ }catch(e){return {err:"net",msg:String(e.message||e)}}}
+async function readRole(uid,at){if(!uid||!at)return null;
+ const rows=await req("/rest/v1/admins?select=uid,owner,perms&uid=eq."+encodeURIComponent(uid),{headers:{Authorization:"Bearer "+at}});
+ if(!Array.isArray(rows)||rows.length!==1)return null;return {uid,owner:rows[0].owner===true,perms:Array.isArray(rows[0].perms)?rows[0].perms:[]}}
+function adminLogout(){const o=sess("adm");setSess("adm",null);SS.del("fi_admmail");SS.del("fi_admrole");window.FISEC?.adminOut();return revoke(o)}
+function role(){const o=SS.get("fi_admrole",null);return o&&o.uid===sess("adm")?.uid&&window.FISEC?.adminOn()?o:null}
+function can(p){if(!cloud)return true;const o=role();return !!o&&(o.owner||o.perms.includes(p))}
+const LOC={leads:"fi_leads",reviews:"fi_reviews",visits:"fi_visits"};
+async function list(table,{limit=1000,order="t.desc",since}={}){
+ if(!cloud){if(table==="profiles")return Object.entries(LS.get("fi_accts",{})).map(([u,v])=>({id:u,username:u,name:v.user?.name||"",phone:v.user?.phone||"",gender:v.user?.g||"",data:v,created_at:v.created||"",last_seen:v.at?new Date(v.at).toISOString():""}));
+  let a=LS.get(LOC[table],[]).slice().reverse();if(since)a=a.filter(r=>r.t>=since);return a.slice(0,limit)}
+ let q=`/rest/v1/${table}?select=*&order=${order}&limit=${limit}`;if(since)q+="&t=gte."+encodeURIComponent(since);return req(q,{kind:"adm"})}
+async function update(table,id,patch){
+ if(!cloud){LS.set(LOC[table],LS.get(LOC[table],[]).map(r=>r.id===id?{...r,...patch}:r));return}
+ return req(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",kind:"adm",headers:{Prefer:"return=minimal"},body:patch})}
+async function remove(table,id){
+ if(!cloud){if(table==="profiles"){const a=LS.get("fi_accts",{});delete a[id];LS.set("fi_accts",a);return}LS.set(LOC[table],LS.get(LOC[table],[]).filter(r=>r.id!==id));return}
+ return req(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:"DELETE",kind:"adm",headers:{Prefer:"return=minimal"}})}
+async function upload(file,folder){
+ if(!cloud)return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(file)});
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const path=(folder||"misc")+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+"."+ext;
+ await req("/storage/v1/object/media/"+path,{method:"POST",kind:"adm",raw:true,body:file,headers:{"Content-Type":file.type||"image/jpeg","x-upsert":"true","cache-control":"31536000"}});
+ return C.url+"/storage/v1/object/public/media/"+path}
+async function admins(){return rpc("list_admins",{},"adm")}
+async function addAdmin(email,perms){return rpc("add_admin",{email:mail(email),perms},"adm")}
+async function removeAdmin(uid){return rpc("remove_admin",{uid},"adm")}
+async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
+
+window.FIDB={cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
+ adminLogin,adminLogout,can,isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword};
+})();
