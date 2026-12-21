@@ -163,18 +163,19 @@ const CH=[["همه‌چیز از یک پیام شروع می‌شود","بودج
  ["و پاسپورت ترکیه","اگر ارزش ملک ۴۰۰ هزار دلار یا بیشتر باشد، پروندهٔ شهروندی برای شما، همسر و فرزندان زیر ۱۸ سال تشکیل می‌شود. با ۲۰۰ هزار دلار هم می‌شود اقامت گرفت."]];
 $("#chs").innerHTML=CH.map((c,i)=>`<div class="ch${i?"":" on"}"><div class="num">${fa("0"+(i+1))}</div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("");
 $("#prog").innerHTML=CH.map(()=>"<i><b></b></i>").join("");
-const rR=$("#rR"),rL=rR.getTotalLength();rR.style.strokeDasharray=rL;rR.style.strokeDashoffset=rL;
+const rR=$("#rR"),rG=$("#rG"),rL=rR.getTotalLength();rR.style.strokeDasharray=rL;rR.style.strokeDashoffset=rL;rG.style.strokeDasharray=rL;rG.style.strokeDashoffset=rL;
 let chI=-1;
 function story(){const s=$("#story"),r=s.getBoundingClientRect(),tot=s.offsetHeight-innerHeight;let p=Math.min(1,Math.max(0,-r.top/tot));if(r.top>innerHeight||r.bottom<0)return;
  const n=CH.length,i=Math.min(n-1,Math.floor(p*n));
  if(i!==chI){chI=i;$$("#chs .ch").forEach((c,j)=>c.classList.toggle("on",j===i))}
  $$("#prog b").forEach((b,j)=>b.style.transform=`scaleX(${Math.min(1,Math.max(0,p*n-j))})`);
- const fp=Math.min(1,p/0.4);rR.style.strokeDashoffset=rL*(1-fp);
+ const fp=Math.min(1,p/0.4);rR.style.strokeDashoffset=rL*(1-fp);rG.style.strokeDashoffset=rL*(1-fp);
  const pt=rR.getPointAtLength(rL*fp),pt2=rR.getPointAtLength(Math.min(rL,rL*fp+1));const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+90;
  $("#plane").setAttribute("transform",`translate(${pt.x} ${pt.y}) rotate(${ang})`);$("#plane").style.opacity=fp>=1?0:1;
- const home=$("#sHome"),pass=$("#sPass");home.setAttribute("opacity",i===2||i===3?1:0);home.style.transform=i===2||i===3?"scale(1)":"scale(.8)";
- pass.setAttribute("opacity",i===4?1:0);pass.style.transform=i===4?"none":"translateY(30px)";
- const st=i===4&&p>0.88;$("#stp").classList.toggle("on",st);$("#stpT").classList.toggle("on",st)}
+ const lp=Math.min(1,Math.max(0,p*n-i)),sc=$("#scene");if(sc){const vis=$("#story .vis");sc.style.setProperty("--sc",Math.min(1.15,Math.max(.5,vis.clientHeight/400)).toFixed(3));
+  $("#storySvg").classList.toggle("dim",i>=2);
+  const d=$("#deed");d.classList.toggle("on",i===2||i===3);d.classList.toggle("own",i===3);$$("#deed .dchk li").forEach((li,k)=>li.classList.toggle("ok",i>2||(i===2&&lp>.15+k*.22)));
+  const pb=$("#pbook");pb.classList.toggle("on",i===4);pb.classList.toggle("open",i===4&&lp>.18);pb.classList.toggle("stamped",i===4&&lp>.45)}}
 addEventListener("scroll",()=>requestAnimationFrame(story),{passive:true});addEventListener("resize",story);
 
 /* ---------- paths + quiz ---------- */
@@ -451,8 +452,8 @@ const UNRE=/^[a-z0-9_.]{3,20}$/;
 async function localSignup(un,pw,prof){const a=LS.get("fi_accts",{});if(a[un])return {err:"taken"};const s=SEC.salt();a[un]={s,h:await SEC.pbk(pw,s),user:prof,fav:FAV,created:new Date().toISOString().slice(0,10),at:Date.now()};LS.set("fi_accts",a);LS.set("fi_local_sess",un);return {ok:true}}
 async function localLogin(un,pw){const a=LS.get("fi_accts",{})[un];const h=a?await SEC.pbk(pw,a.s):await SEC.pbk(pw,"x");if(!a||!SEC.ctEq(h,a.h))return {err:"bad"};LS.set("fi_local_sess",un);return {ok:true,profile:{data:{user:a.user,fav:a.fav,alerts:a.alerts}}}}
 function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/app192.png" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
-function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";const n=$("#bFav");if(n&&n.parentNode)n.parentNode.insertBefore(a,n);
- if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();a.after(e)}fitNav()}
+function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";let dk=$("#admDock");if(!dk){dk=document.createElement("div");dk.id="admDock";dk.setAttribute("aria-label","ابزار مدیر");document.body.appendChild(dk)}a.innerHTML="🔐 <span>پنل مدیریت</span>";dk.appendChild(a);
+ if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();dk.appendChild(e)}fitNav()}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
 let AM="in",AT="sug",SU=null;
 const GOALS=[["pp","🛂","پاسپورت ترکیه"],["res","🏠","اقامت ترکیه"],["live","🌉","زندگی در استانبول"],["inv","📈","سرمایه‌گذاری و اجاره"]];
