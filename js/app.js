@@ -119,6 +119,9 @@ window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun(
 /* ---------- nav ---------- */
 let lastY=0;addEventListener("scroll",()=>{const y=scrollY,n=$("#nav");n.classList.toggle("solid",y>40);n.classList.toggle("hide",y>500&&y>lastY+4&&!$("#menu").classList.contains("open"));if(y<lastY-4)n.classList.remove("hide");lastY=y},{passive:true});
 $("#burger").onclick=()=>$("#menu").classList.toggle("open");
+/* header: when the links do not fit (long language, admin buttons), fold them into the menu button */
+function fitNav(){const h=$("#nav"),w=h&&h.querySelector(".wrap");if(!w)return;h.classList.remove("tight","tight1");if(innerWidth<=1050)return;const over=()=>w.scrollWidth>w.clientWidth+2;if(over()){h.classList.add("tight1");if(over())h.classList.add("tight")}}
+window.FI_FITNAV=fitNav;addEventListener("resize",fitNav);addEventListener("load",fitNav);[300,1500,4000].forEach(t=>setTimeout(fitNav,t));
 $$("#menu a").forEach(a=>a.addEventListener("click",()=>$("#menu").classList.remove("open")));
 $("#yr").textContent=fa(new Date().getFullYear());
 
@@ -446,7 +449,7 @@ async function localSignup(un,pw,prof){const a=LS.get("fi_accts",{});if(a[un])re
 async function localLogin(un,pw){const a=LS.get("fi_accts",{})[un];const h=a?await SEC.pbk(pw,a.s):await SEC.pbk(pw,"x");if(!a||!SEC.ctEq(h,a.h))return {err:"bad"};LS.set("fi_local_sess",un);return {ok:true,profile:{data:{user:a.user,fav:a.fav,alerts:a.alerts}}}}
 function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/app192.png" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
 function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";const n=$("#bFav");if(n&&n.parentNode)n.parentNode.insertBefore(a,n);
- if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();a.after(e)}}
+ if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();a.after(e)}fitNav()}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
 let AM="in",AT="sug",SU=null;
 const GOALS=[["pp","🛂","پاسپورت ترکیه"],["res","🏠","اقامت ترکیه"],["live","🌉","زندگی در استانبول"],["inv","📈","سرمایه‌گذاری و اجاره"]];

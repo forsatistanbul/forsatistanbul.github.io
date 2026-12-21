@@ -10,14 +10,17 @@ const lat=s=>s.replace(/[۰-۹]/g,d=>FD.indexOf(d)).replace(/[٠-٩]/g,d=>AD.ind
 const NUM=/[0-9۰-۹٠-٩]+(?:[٬,٫.][0-9۰-۹٠-٩]+)*/g;
 const FA=/[\u0600-\u06FF]/;
 const miss=window.FI_MISS=new Set();
+const VAL=new Set(Object.values(D));
 function T(s){
  if(L==="fa"||s==null)return s;s=String(s);
  const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),t=m[2];if(!t)return s;
  if(D[t]!=null)return m[1]+D[t]+m[3];
+ if(VAL.has(t))return s;
  const iso=[];const t2=t.replace(/\u2068([^\u2069]*)\u2069/g,(x,v)=>{iso.push(v);return "{"+String.fromCharCode(64+iso.length)+"}"});
  const nums=[];const k=t2.replace(NUM,x=>{nums.push(x);return "{"+(nums.length-1)+"}"});
  const fill=v=>v.replace(/\{(\d+)\}/g,(x,i)=>lat(nums[+i]||"")).replace(/\{([A-Z])\}/g,(x,c)=>"\u2068"+(iso[c.charCodeAt(0)-65]||"")+"\u2069");
  if((nums.length||iso.length)&&D[k]!=null)return m[1]+fill(D[k])+m[3];
+ if(VAL.has(k))return s;
  if(FA.test(t2))miss.add(k);
  return lat(s)}
 window.T=T;
