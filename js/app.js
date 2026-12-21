@@ -18,6 +18,27 @@ const KV=DB.kvCache();
 const SET={...DEF,...(KV.settings||{})};SET.rates={...DEF.rates,...(SET.rates||{})};SET.costs={...DEF.costs,...(SET.costs||{})};
 let P=(Array.isArray(KV.projects)&&KV.projects.length?KV.projects:window.TRD||[]).filter(p=>!p.hide);
 const KB=(Array.isArray(KV.kb)&&KV.kb.length?KV.kb:window.FIKB).map((e,i)=>window.FI_KB_KW&&window.FI_KB_KW[i]&&e===window.FIKB[i]?{...e,k:[...(e.k||[]),...window.FI_KB_KW[i]]}:e);
+/* ---------- live edit: admins change any fixed text of the page in place; changes are kept in site_kv "texts" ---------- */
+const EK_SEL="main h1,main h2,main h3,main h4,main p,main li,main summary,main .eyebrow,main a.btn,footer h5,footer p,footer .legal";
+const cleanHTML=h=>{const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll("*").forEach(n=>{if(!/^(B|EM|BR|STRONG)$/.test(n.nodeName))n.replaceWith(...n.childNodes)});return d.innerHTML.replace(/\u2068|\u2069/g,"").trim()};
+(function(){const cnt={};$$(EK_SEL).forEach(el=>{if(el.closest("[id=grid],[id=cform],[id=quiz],[id=calcBox],[id=chs],[id=pathCards],[id=revs],[id=faqL],[id=stats],[id=svcs],[id=cmpT],[id=distG],[id=steps2],[id=fcontact]")&&!el.closest("[data-static]"))return;
+  if(!el.textContent.trim())return;const sec=(el.closest("section[id],footer")||{}).id||"foot";const k=sec+"/"+el.nodeName.toLowerCase();cnt[k]=(cnt[k]||0)+1;el.dataset.ek=k+cnt[k];el.dataset.orig=el.innerHTML});
+ const T0=KV.texts||{};if((window.FI_LANG||"fa")==="fa")for(const k in T0){const el=document.querySelector(`[data-ek="${k}"]`);if(el&&typeof T0[k]==="string")el.innerHTML=T0[k]}})();
+let LE=null;
+function liveEdit(on){const bar=$("#lebar"),btn=$("#editB");
+ if(on===false||LE){if(LE&&Object.keys(LE.ch).length&&!confirm("تغییرهای ذخیره‌نشده از بین برود؟"))return;document.body.classList.remove("ledit");$$("[data-ek]").forEach(e=>e.removeAttribute("contenteditable"));if(bar)bar.remove();if(btn)btn.classList.remove("on");if(LE)document.removeEventListener("click",LE.block,true);LE=null;return}
+ if((window.FI_LANG||"fa")!=="fa"){toast("ویرایش زنده فقط در زبان فارسی است.");return}
+ LE={ch:{},block:e=>{if(e.target.closest("body.ledit [data-ek]")&&e.target.closest("a")){e.preventDefault()}}};document.addEventListener("click",LE.block,true);
+ document.body.classList.add("ledit");if(btn)btn.classList.add("on");
+ $$("[data-ek]").forEach(e=>{e.setAttribute("contenteditable","true");e.oninput=()=>{LE.ch[e.dataset.ek]=1;upd()}});
+ const b=document.createElement("div");b.id="lebar";b.innerHTML=`<span>✎ ویرایش زنده: روی هر متن بزنید و تغییرش دهید.</span><span class="n" id="leN"></span><button class="btn b-gold b-sm" type="button" id="leS">ذخیره و انتشار</button><button class="btn b-ghost b-sm" type="button" id="leR">برگرداندن متن‌های اصلی</button><button class="btn b-ghost b-sm" type="button" id="leX">بستن</button>`;document.body.appendChild(b);
+ const upd=()=>{const n=Object.keys(LE.ch).length;$("#leN").textContent=n?fa(n)+" تغییر":""};
+ $("#leX").onclick=()=>liveEdit(false);
+ $("#leS").onclick=async()=>{const n=Object.keys(LE.ch);if(!n.length){toast("تغییری نداده‌اید.");return}const o={...(KV.texts||{})};
+  n.forEach(k=>{const el=$(`[data-ek="${k}"]`);if(!el)return;const v=cleanHTML(el.innerHTML),orig=cleanHTML(el.dataset.orig||"");if(v===orig||!v)delete o[k];else o[k]=v});
+  try{await DB.kvSet("texts",o);KV.texts=o;LE.ch={};upd();toast("ذخیره شد و روی سایت منتشر شد ✓")}catch(e){toast("ذخیره نشد: "+(e.message||e)+" (دوباره به‌عنوان مدیر وارد شوید)")}};
+ $("#leR").onclick=async()=>{if(!confirm("همهٔ متن‌های ویرایش‌شده به متن اصلی سایت برگردد؟"))return;try{await DB.kvSet("texts",{});KV.texts={};LE.ch={};toast("متن‌های اصلی برگشت.");setTimeout(()=>location.reload(),800)}catch(e){toast("انجام نشد: "+(e.message||e))}};
+ toast("حالت ویرایش زنده روشن شد.")}
 /* language switcher */
 const LANGS=[["fa","فارسی"],["en","English"],["tr","Türkçe"],["ar","العربية"],["zh","中文"]],LANG=window.FI_LANG||"fa";
 function setLang(l){try{localStorage.setItem("fi_lang",l)}catch(e){}const u=new URL(location.href);if(l==="fa")u.searchParams.delete("lang");else u.searchParams.set("lang",l);location.href=u.toString()}
@@ -77,13 +98,22 @@ if(SET.ann){const b=document.createElement("div");b.id="ann";b.textContent=SET.a
 /* ---------- ticker: Istanbul clock + live rates ---------- */
 function ist(){return new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}
 function openNow(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Istanbul",weekday:"short",hour:"numeric",hour12:false}).formatToParts(new Date());const d=p.find(x=>x.type==="weekday").value,h=+p.find(x=>x.type==="hour").value;return d!=="Fri"&&h>=9&&h<19}
-function tick(){const items=[`<span>🕐 ساعت استانبول <b>${ist()}</b></span>`,`<span><i class="live" style="${openNow()?"":"background:#888;animation:none"}"></i>${openNow()?"مشاوران آنلاین هستند":"خارج از ساعت کاری؛ پیام بگذارید"}</span>`];
- if(R.irt)items.push(`<span>دلار آمریکا <b>${grp(R.irt)}</b> تومان${R.live?"":" (آخرین نرخ)"}</span>`);
+let TK="",TA=null;
+function tick(){const on=openNow();
+ const items=[`<span>🕐 ساعت استانبول <b class="clk">${ist()}</b></span>`,`<span><i class="live" style="${on?"":"background:#888;animation:none"}"></i>${on?"مشاوران آنلاین هستند":"خارج از ساعت کاری؛ پیام بگذارید"}</span>`];
+ if(R.irt)items.push(`<span>دلار آمریکا <b>${grp(R.irt)}</b> ${R.live?"تومان":"تومان (آخرین نرخ)"}</span>`);
  if(R.try)items.push(`<span>هر دلار <b>${fa(R.try.toFixed(2)).replace(".","٫")}</b> لیر ترکیه</span>`);
  if(R.irt&&R.try)items.push(`<span>هر لیر <b>${grp(R.irt/R.try)}</b> تومان</span>`);
  items.push(`<span>حد شهروندی ترکیه <b>۴۰۰ هزار دلار</b></span>`);
- const h=items.join("");$("#tickIn").innerHTML=h+h+h}
-tick();setInterval(tick,30000);
+ const key=items.slice(1).join("")+on;
+ if(key===TK){$$("#tickIn .clk").forEach(c=>c.textContent=ist());return}
+ TK=key;const h=`<span class="grp">${items.join("")}</span>`,box=$("#tickIn");box.innerHTML=h+h+h;
+ /* move by exactly one copy so the loop never jumps; same speed whatever the length */
+ requestAnimationFrame(()=>{const g=box.querySelector(".grp");if(!g)return;const w=g.getBoundingClientRect().width+34,dir=document.documentElement.dir==="rtl"?1:-1;
+  const t=TA&&TA.currentTime||0;if(TA)TA.cancel();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  TA=box.animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${dir*w}px,0,0)`}],{duration:w*28,iterations:Infinity});TA.currentTime=t%(w*28)})}
+tick();setInterval(tick,15000);addEventListener("resize",()=>{TK="";tick()});
 window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun()});
 
 /* ---------- nav ---------- */
@@ -415,7 +445,8 @@ const UNRE=/^[a-z0-9_.]{3,20}$/;
 async function localSignup(un,pw,prof){const a=LS.get("fi_accts",{});if(a[un])return {err:"taken"};const s=SEC.salt();a[un]={s,h:await SEC.pbk(pw,s),user:prof,fav:FAV,created:new Date().toISOString().slice(0,10),at:Date.now()};LS.set("fi_accts",a);LS.set("fi_local_sess",un);return {ok:true}}
 async function localLogin(un,pw){const a=LS.get("fi_accts",{})[un];const h=a?await SEC.pbk(pw,a.s):await SEC.pbk(pw,"x");if(!a||!SEC.ctEq(h,a.h))return {err:"bad"};LS.set("fi_local_sess",un);return {ok:true,profile:{data:{user:a.user,fav:a.fav,alerts:a.alerts}}}}
 function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/app192.png" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
-function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";const n=$("#bFav");if(n&&n.parentNode)n.parentNode.insertBefore(a,n)}
+function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";const n=$("#bFav");if(n&&n.parentNode)n.parentNode.insertBefore(a,n);
+ if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();a.after(e)}}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
 let AM="in",AT="sug",SU=null;
 const GOALS=[["pp","🛂","پاسپورت ترکیه"],["res","🏠","اقامت ترکیه"],["live","🌉","زندگی در استانبول"],["inv","📈","سرمایه‌گذاری و اجاره"]];
@@ -488,11 +519,11 @@ function signStep2(){const b=drawer(`<div class="dh"><img src="img/app192.png" a
   const r=DB.cloud?await DB.userSignup(SU.un,SU.pw,prof):await localSignup(SU.un,SU.pw,prof);btn.disabled=false;btn.textContent="ساخت حساب ✓";
   if(!r.ok){E.textContent=r.err==="taken"?"این نام کاربری قبلاً گرفته شده. برگردید و نام دیگری بنویسید.":r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":r.err==="weak"?"رمز ضعیف است.":"ثبت‌نام انجام نشد؛ اینترنت را چک کنید.";return}
   U={un:SU.un,...prof,alerts:{newp:true,price:true},since:new Date().toISOString().slice(0,10)};SU=null;AM="in";AT="sug";saveUser();afterLogin(true);accPanel()}}
-function afterLogin(isNew){$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید \u2068${U.name}\u2069! حساب شما ساخته شد.`:`\u2068${U.name}\u2069، خوش برگشتید.`)}
+function afterLogin(isNew){accLabel();$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید \u2068${U.name}\u2069! حساب شما ساخته شد.`:`\u2068${U.name}\u2069، خوش برگشتید.`)}
 async function logout(){try{if(DB.cloud)await Promise.race([DB.userLogout(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{if(DB.isAdmin&&DB.isAdmin())await Promise.race([DB.adminLogout(),new Promise(r=>setTimeout(r,2000))])}catch(e){}
  LS.set("fi_local_sess",null);LS.del?LS.del("fi_user"):LS.set("fi_user",null);U=null;FAV=[];LS.set("fi_fav",[]);AT="sug";close();const a=$("#navAdm");if(a)a.remove();
- $("#nFav").textContent="";toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform()}
+ $("#nFav").textContent="";accLabel();const eb=$("#editB");if(eb){liveEdit(false);eb.remove()}toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform()}
 function pcard(p,m,kind){const ph=(p.img||[])[0];return `<div class="pc" data-c="${p.code}">${ph?`<img src="${esc(im(ph,"p").j)}" alt="" loading="lazy">`:'<span class="noimg">🏙</span>'}
  <div class="pcb"><div class="pct"><b class="gold">${p.code}</b>${kind==="sug"?`<span class="mt" style="--m:${m.s}%">${fa(m.s)}٪ تناسب</span>`:""}</div><div class="pcn">${esc(p.fa)}</div><div class="sm mut"><span>${esc(p.area)}</span> · ${p.min?`<span>از</span> <bdi>${money(p.min)}</bdi>`:"<span>قیمت: استعلام</span>"}</div>
  ${kind==="sug"&&m.r.length?`<div class="why">${m.r.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>`:""}</div>
@@ -504,7 +535,7 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
  const b=drawer(`<div class="ph-card"><div class="av">${esc((U.name||"؟").trim().slice(0,1))}</div><div class="pinfo"><h3>${esc(U.name)}</h3><span class="mut sm ltr">@${esc(U.un)}</span>
   <div class="pbar"><i style="width:${pct}%"></i></div><span class="sm mut">${pct<100?`پروفایل شما ${fa(pct)}٪ کامل است`:"پروفایل شما کامل است ✓"}</span></div>
   <button class="btn b-ghost b-sm out" type="button" id="aOut">خروج ⎋</button></div>
-  ${adm?'<a class="btn b-gold admgo" href="admin.html">🔐 ورود به پنل مدیریت</a>':""}
+  ${adm?'<div class="admrow"><a class="btn b-gold b-sm" href="admin.html">🔐 پنل مدیریت</a>'+(DB.can("settings")?'<button class="btn b-ghost b-sm" type="button" id="aLE">✎ ویرایش زنده</button>':"")+'</div>':""}
   <div class="ptags">${U.bud?`<span>💵 ${budLabel(U.bud)}</span>`:""}${f.goals.map(g=>{const x=GOALS.find(y=>y[0]===g);return x?`<span>${x[1]} ${x[2]}</span>`:""}).join("")}${f.rooms.length?`<span>🛏 ${f.rooms.map(r=>(ROOMS.find(x=>x[0]===r)||[0,""])[1]).join("، ")}</span>`:""}${f.side!=="any"?`<span>📍 ${(SIDES.find(x=>x[0]===f.side)||[0,""])[1]}</span>`:""}<button type="button" class="ped" id="aEd">✎ تغییر سلیقه</button></div>
   <div class="ptabs">${tabs.map(t=>`<button type="button" data-t="${t[0]}" class="${AT===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>
   <div id="aBody"></div>`);
@@ -530,10 +561,12 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
   const go=$("#aGo",b);if(go)go.onclick=()=>{close();location.hash="projects"};
   const cm=$("#aCmp",b);if(cm)cm.onclick=()=>{close();ONLYFAV=true;FLT="all";ptools();renderGrid();location.hash="projects"}};
  $$(".ptabs button",b).forEach(x=>x.onclick=()=>{AT=x.dataset.t;show()});
- $("#aOut",b).onclick=logout;
+ $("#aOut",b).onclick=logout;const le=$("#aLE",b);if(le)le.onclick=()=>{close();setTimeout(()=>liveEdit(true),250)};
  $("#aEd",b).onclick=()=>{const e=drawer(`<div class="dh"><div><h3>سلیقهٔ شما</h3><p class="mut sm">پیشنهادها بر همین اساس چیده می‌شوند.</p></div></div>${prefForm(U)}<div class="row2"><button class="btn b-ghost" type="button" id="pBk">→ برگشت</button><button class="btn b-gold" type="button" id="pSv">ذخیره ✓</button></div>`);
   bindChips(e);$("#pBk",e).onclick=accPanel;$("#pSv",e).onclick=()=>{const pr=readPref(e);U.bud=pr.bud||U.bud;U.pref=pr.pref;U.goal=pr.pref.goals[0]||U.goal;saveUser();AT="sug";toast("سلیقهٔ شما ذخیره شد ✓");ptools();renderGrid();accPanel()}};
  show()}
+function accLabel(){const b=$("#bAcc"),l=$("#accL");if(!b||!l)return;if(U){b.classList.add("in");l.textContent=(U.name||U.un||"").trim().split(/\s+/)[0]||"حساب من";b.setAttribute("aria-label","حساب من")}else{b.classList.remove("in");l.textContent="ورود";b.setAttribute("aria-label","ورود یا ثبت‌نام")}}
+accLabel();
 $("#bAcc").onclick=acct;$("#mAcc").onclick=acct;
 
 

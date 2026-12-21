@@ -32,7 +32,9 @@ img{max-width:100%;display:block}
 
 /* ---------- top bar ---------- */
 #tick{position:fixed;top:0;inset-inline:0;z-index:60;height:34px;background:#020b11;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);display:flex;align-items:center;overflow:hidden}
-#tick .in{display:flex;gap:34px;white-space:nowrap;padding-inline:18px;animation:marq 38s linear infinite}
+#tick .in{display:flex;gap:34px;white-space:nowrap;padding-inline:18px;will-change:transform}
+#tick .grp{display:flex;gap:34px;flex:none}
+#tick .clk{font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2em;text-align:center}
 #tick b{color:var(--ink);font-weight:700}
 #tick .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:6px;box-shadow:0 0 0 0 rgba(60,207,145,.6);animation:pulse 2s infinite}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(50%)}}
@@ -558,3 +560,42 @@ html[dir=ltr] .box.drw{transform:translateX(40px)}
  #fab .ai:after{inset:-3px;animation:none;opacity:.5}
 }
 .lsw,.flang,#flang{display:none!important}
+/* left-to-right languages and long labels */
+html[dir=ltr] .pm .gal .nv{transform:translateY(-50%) scaleX(-1)}
+.brand span{white-space:nowrap}
+#menu a{white-space:nowrap}
+html[dir=ltr] #menu{gap:18px}
+html[lang=en] #menu a,html[lang=tr] #menu a{font-size:14px}
+@media(max-width:1280px){html[dir=ltr] #menu a{font-size:13px}}
+@media(max-width:680px){#hero .scrollcue{display:none}#hero .dots{bottom:auto;top:96px;inset-inline-end:16px}#hero .cta .btn{flex:1 1 100%}}
+
+/* login pill in the header (like the Greece site) */
+.accb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:22px;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#02201c;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px -8px rgba(44,196,182,.8)}
+.accb svg{width:18px;height:18px}
+.accb.in{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(44,196,182,.4);box-shadow:none}
+.accb .av0{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#02201c;font-size:12px;font-weight:900}
+@media(max-width:680px){.accb{height:36px;padding:0 11px;font-size:12.5px}#accL{max-width:70px;overflow:hidden;text-overflow:ellipsis}}
+.editb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,107,74,.55);color:#ffb3a3;font-weight:800;font-size:12.5px;white-space:nowrap}
+.editb.on{background:var(--tq);color:#2a0a03;border-color:var(--tq)}
+/* about */
+#about .about{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+#about h2{font-size:clamp(26px,3.2vw,40px);line-height:1.4;margin:8px 0 14px}
+#about .lead2{font-size:17px;color:#d7e6ee;margin-bottom:12px}
+#about p{color:var(--mut);line-height:2}
+#about .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#about .ab-v{display:grid;gap:12px}
+#about .val{display:flex;gap:14px;padding:18px;border-radius:20px;background:linear-gradient(160deg,#0d2c3d,#06171f);border:1px solid rgba(255,255,255,.07)}
+#about .val b{font-size:26px;width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:rgba(44,196,182,.12)}
+#about .val h4{font-size:16px;margin-bottom:4px}#about .val p{font-size:14px;line-height:1.8;margin:0}
+@media(max-width:900px){#about .about{grid-template-columns:1fr;gap:22px}}
+@media(max-width:680px){#mbar a,#mbar button{min-width:0;flex:1}}
+/* live edit */
+body.ledit [data-ek]{outline:1.5px dashed rgba(255,107,74,.55);outline-offset:3px;cursor:text;border-radius:4px}
+body.ledit [data-ek]:hover{outline-color:var(--tq);background:rgba(255,107,74,.06)}
+body.ledit [data-ek]:focus{outline:2px solid var(--tq);background:rgba(255,107,74,.1)}
+#lebar{position:fixed;z-index:120;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:20px;background:#0b2533;border:1px solid var(--tq);box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:13.5px;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+#lebar .n{color:var(--tq2);font-weight:800}
+@media(max-width:680px){#lebar{bottom:84px}}
+@media(max-width:900px){.admlink,.editb{display:none!important}}
+@media(max-width:680px){#hero .dots{top:104px}}
+.admrow{display:flex;gap:8px;margin-bottom:12px}.admrow>*{flex:1}
