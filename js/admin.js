@@ -42,7 +42,7 @@ const TABS=[["dash","📊 داشبورد",null],["leads","📥 درخواست‌
 let TAB="dash";
 async function show(){$("#app").hidden=false;$("#who").textContent=DB.cloud?DB.adminEmail():"پیش‌نمایش";
  $("#out").onclick=async()=>{await DB.adminLogout();location.reload()};
- await load();nav();render()}
+ $("#view").innerHTML='<p class="mut" style="padding:40px;text-align:center">در حال بارگذاری اطلاعات…</p>';await load();nav();render()}
 function nav(){const newL=LEADS.filter(l=>l.st==="new"&&l.src!=="ai"&&l.src!=="wa").length,pend=REVS.filter(r=>!r.approved).length;
  $("#tabs").innerHTML=TABS.filter(t=>!t[2]||(t[2]==="owner"?DB.isOwner():DB.can(t[2]))).map(t=>`<button type="button" data-t="${t[0]}" class="${TAB===t[0]?"on":""}">${t[1]}${t[0]==="leads"&&newL?`<span class="n">${fa(newL)}</span>`:""}${t[0]==="revs"&&pend?`<span class="n">${fa(pend)}</span>`:""}</button>`).join("");
  $$("#tabs button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;nav();render();scrollTo(0,0)})}
