@@ -769,3 +769,6 @@ body:has(#admDock) #pwa{bottom:140px}
 #fab .ai:before{display:none}
 #fab .ai:after{inset:-7px;border:2px solid rgba(255,122,84,.75)}
 #fab .ai svg{filter:none}
+header.nav{transition:background .35s,border-color .35s,transform .45s cubic-bezier(.22,.61,.36,1);will-change:transform;border-bottom:1px solid transparent}
+header.nav.solid{border-bottom-color:var(--line)}
+#tick .in{transition:opacity .25s}

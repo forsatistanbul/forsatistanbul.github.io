@@ -107,21 +107,35 @@ function tick(){const on=openNow();
  items.push(`<span>حد شهروندی ترکیه <b>۴۰۰ هزار دلار</b></span>`);
  const key=items.slice(1).join("")+on;
  if(key===TK){$$("#tickIn .clk").forEach(c=>c.textContent=ist());return}
- TK=key;const h=`<span class="grp">${items.join("")}</span>`,box=$("#tickIn");box.innerHTML=h+h+h;
- /* move by exactly one copy so the loop never jumps; same speed whatever the length */
- requestAnimationFrame(()=>{const g=box.querySelector(".grp");if(!g)return;const w=g.getBoundingClientRect().width+34,dir=document.documentElement.dir==="rtl"?1:-1;
-  const t=TA&&TA.currentTime||0;if(TA)TA.cancel();
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  TA=box.animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${dir*w}px,0,0)`}],{duration:w*28,iterations:Infinity});TA.currentTime=t%(w*28)})}
-tick();setInterval(tick,15000);addEventListener("resize",()=>{TK="";tick()});
+ const first=!TK;TK=key;TH=`<span class="grp">${items.join("")}</span>`;
+ if(first){tickFill();return}
+ /* new rates change the text: swap it behind a short fade instead of a visible jump */
+ const box=$("#tickIn");box.style.opacity="0";setTimeout(()=>{tickFill();box.style.opacity=""},260)}
+/* The strip always holds enough copies to cover the whole screen plus one, and moves by exactly one copy, so no gap or jump can appear. */
+let TH="",TN=0,TW=0;const TRO=window.ResizeObserver?new ResizeObserver(()=>tickRun()):null;
+function tickFill(){const box=$("#tickIn");box.innerHTML=TH+TH;TN=2;TW=0;if(TRO){TRO.disconnect();TRO.observe(box.firstElementChild)}requestAnimationFrame(tickRun)}
+function tickRun(){const box=$("#tickIn"),g=box.children;if(g.length<2)return;
+ const w=Math.abs(g[1].getBoundingClientRect().left-g[0].getBoundingClientRect().left);if(w<50)return;
+ const need=Math.ceil((innerWidth+40)/w)+1;if(need>TN){const c=[...Array(need-TN)].map(()=>g[0].cloneNode(true));box.append(...c);TN=need}
+ if(Math.abs(w-TW)<.5&&TA)return;
+ const dir=document.documentElement.dir==="rtl"?1:-1,px=TA&&TA.currentTime?TA.currentTime/28:0;TW=w;if(TA)TA.cancel();TA=null;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ TA=box.animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${dir*w}px,0,0)`}],{duration:w*28,iterations:Infinity});TA.currentTime=(px%w)*28}
+tick();setInterval(tick,15000);addEventListener("resize",tickRun);
 window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun()});
 
 /* ---------- nav ---------- */
-let lastY=0;addEventListener("scroll",()=>{const y=scrollY,n=$("#nav");n.classList.toggle("solid",y>40);n.classList.toggle("hide",y>500&&y>lastY+4&&!$("#menu").classList.contains("open"));if(y<lastY-4)n.classList.remove("hide");lastY=y},{passive:true});
+let lastY=scrollY,acc=0,hTick=0;const hdr=()=>{hTick=0;const y=Math.max(0,scrollY),n=$("#nav");if(!n)return;const d=y-lastY;lastY=y;n.classList.toggle("solid",y>40);
+ const lock=$("#menu").classList.contains("open")||($("#nav nav")&&$("#nav nav").classList.contains("open"));
+ if(y<160||lock){acc=0;n.classList.remove("hide");return}
+ if(Math.abs(d)>300){acc=0;return}
+ acc=(d>0)===(acc>0)?acc+d:d;
+ if(acc>90)n.classList.add("hide");else if(acc<-70)n.classList.remove("hide")};
+addEventListener("scroll",()=>{if(!hTick)hTick=requestAnimationFrame(hdr)},{passive:true});
 $("#burger").onclick=()=>$("#menu").classList.toggle("open");
 /* header: when the links do not fit (long language, admin buttons), fold them into the menu button */
 function fitNav(){const h=$("#nav"),w=h&&h.querySelector(".wrap");if(!w)return;h.classList.remove("tight","tight1");if(innerWidth<=1050)return;const over=()=>w.scrollWidth>w.clientWidth+2;if(over()){h.classList.add("tight1");if(over())h.classList.add("tight")}}
-window.FI_FITNAV=fitNav;addEventListener("resize",fitNav);addEventListener("load",fitNav);[300,1500,4000].forEach(t=>setTimeout(fitNav,t));
+window.FI_FITNAV=fitNav;let fnW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==fnW){fnW=innerWidth;fitNav()}});if(document.fonts)document.fonts.ready.then(fitNav);addEventListener("load",fitNav);[300,1500,4000].forEach(t=>setTimeout(fitNav,t));
 $$("#menu a").forEach(a=>a.addEventListener("click",()=>$("#menu").classList.remove("open")));
 $("#yr").textContent=fa(new Date().getFullYear());
 
