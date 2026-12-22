@@ -843,3 +843,9 @@ html.lgx-out #hero{animation:lgxRise .9s .15s cubic-bezier(.22,.61,.36,1) both}
 #fab .ai svg [fill="#e63e1c"],#fab .ai svg [fill="#16a89c"]{fill:#7fe7dc}
 #fab .ai:after{border-color:rgba(168,155,255,.7)}
 #fab .ai .lbl{border-color:rgba(168,155,255,.45);color:#e2ddff}
+/* AI button: Turkish crimson with a gold ring (passport red, logo gold) */
+#fab .ai{background:radial-gradient(110% 110% at 30% 22%,#e2475a 0%,#c4182f 48%,#8e0f22 100%);color:#fff;border:2px solid #e9cf9a;box-shadow:0 12px 30px -8px rgba(196,24,47,.75),0 0 0 4px rgba(233,207,154,.14),0 2px 8px rgba(0,0,0,.4)}
+#fab .ai svg [fill="#e63e1c"],#fab .ai svg [fill="#16a89c"]{fill:#e9cf9a}
+#fab .ai:after{border-color:rgba(233,207,154,.6)}
+#fab .ai .lbl{border-color:rgba(233,207,154,.45);color:#f6e7c8}
+#fab .wa{border-color:#e9cf9a;box-shadow:0 12px 30px -8px rgba(34,184,132,.6),0 0 0 4px rgba(233,207,154,.12),0 2px 8px rgba(0,0,0,.35)}
