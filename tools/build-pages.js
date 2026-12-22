@@ -97,6 +97,37 @@ info("knowledge",{h1:"مرکز دانش ملک و اقامت ترکیه",title:"
  `<ul>${GUIDES.map(a=>`<li><h2><a href="../${a.slug}/">${esc(a.h1)}</a></h2><p>${esc(a.desc)}</p></li>`).join("")}</ul><p><a href="../faq/">سؤالات پرتکرار</a></p>
 <h2>این مطالب چطور نوشته می‌شوند</h2><ul><li>منبع عددهای حقوقی و مالیاتی و تاریخ بررسی، در هر صفحه آمده است.</li><li>اگر موضوعی فقط در خبرها آمده و اطلاعیهٔ رسمی آن را ندیده‌ایم، همین را می‌نویسیم.</li><li>محدودیت‌ها و ریسک‌ها هم نوشته می‌شود و هیچ اقامت، تابعیت یا سودی تضمین نمی‌شود.</li></ul>`,
  {"@type":"CollectionPage","@id":BASE+"knowledge/#page","url":BASE+"knowledge/","name":"مرکز دانش ملک و اقامت ترکیه","inLanguage":"fa","hasPart":GUIDES.map(a=>({"@id":BASE+a.slug+"/#article"}))},[KN]);
+/* section pages (services/, projects/, residency/, districts/): the same content as the site's own pages, readable without JavaScript, in five languages; a visitor is sent on to the live page */
+{const APP=fs.readFileSync(path.join(root,"js/app.js"),"utf8");
+ const grab=n=>{const m=APP.match(new RegExp("const "+n+"=(\\[[\\s\\S]*?\\]);\\n"));if(!m)throw Error("section data not found: "+n);const ic=()=>"";return eval(m[1])};
+ const SVG2=grab("SVG2"),PATHS=grab("PATHS"),STEPS=grab("STEPS"),DIST=grab("DIST");
+ const NAV={fa:["خدمات ما","پروژه‌ها","اقامت و پاسپورت","محله‌ها","سؤالات پرتکرار","رفتن به سایت"],en:["Our services","Projects","Residence and passport","Districts","Questions and answers","Go to the website"],tr:["Hizmetlerimiz","Projeler","Oturum ve pasaport","Semtler","Sorular ve cevaplar","Siteye git"],ar:["خدماتنا","المشاريع","الإقامة والجواز","الأحياء","أسئلة وأجوبة","الانتقال إلى الموقع"],zh:["我们的服务","项目","居留与护照","区域","常见问题","前往网站"]};
+ const PGS=[
+  ["services","services",{fa:["خدمات فرصت استانبول؛ خرید ملک، اقامت و پاسپورت ترکیه","از انتخاب پروژه و بررسی حقوقی تا انتقال سند، شهروندی، اقامت، حساب بانکی، اجاره و فروش دوباره."],en:["Forsat Istanbul services: property, residence and Turkish citizenship","From choosing a project and the legal check to the title deed, citizenship, residence, bank account, rental and resale."],tr:["Forsat Istanbul hizmetleri: mülk, oturum ve Türk vatandaşlığı","Proje seçimi ve hukuki incelemeden tapuya, vatandaşlığa, oturuma, banka hesabına, kiraya ve yeniden satışa."],ar:["خدمات فرصة إسطنبول: العقار والإقامة والجنسية التركية","من اختيار المشروع والفحص القانوني إلى السند والجنسية والإقامة والحساب البنكي والإيجار وإعادة البيع."],zh:["Forsat Istanbul 服务：购房、居留与土耳其国籍","从选择项目、法律审核到产权过户、入籍、居留、银行账户、出租与转售。"]},
+   l=>SVG2.map(([g,,L])=>`<h2>${esc(T(l,g))}</h2>${L.map(([,t,d])=>`<h3>${esc(T(l,t))}</h3><p>${esc(T(l,d))}</p>`).join("")}`).join("\n")],
+  ["projects","projects",{fa:["پروژه‌های فرصت استانبول؛ آپارتمان برای خرید در استانبول","پروژه‌های بررسی‌شده در استانبول با قیمت شروع و شرایط شهروندی ترکیه."],en:["Forsat Istanbul projects: apartments to buy in Istanbul","Vetted projects in Istanbul with starting prices and Turkish citizenship terms."],tr:["Forsat Istanbul projeleri: İstanbul'da satılık daireler","İstanbul'da başlangıç fiyatları ve vatandaşlık şartlarıyla incelenmiş projeler."],ar:["مشاريع فرصة إسطنبول: شقق للشراء في إسطنبول","مشاريع مدروسة في إسطنبول مع أسعار البدء وشروط الجنسية التركية."],zh:["Forsat Istanbul 项目：伊斯坦布尔在售公寓","伊斯坦布尔经审核的项目，含起价与土耳其入籍条件。"]},
+   (l,up)=>`<ul>${SHOWN.map(p=>`<li><h2><a href="${up}p/${p.code}/${l==="fa"?"":l+"/"}">${esc(p.code)} · ${esc(T(l,p.fa))}</a></h2><p>${esc(T(l,p.area))} · ${esc(price(l,p.min))}${p.gv?" · "+esc(T(l,p.gv.l)):""}</p></li>`).join("")}</ul>`],
+  ["residency","paths",{fa:["اقامت و پاسپورت ترکیه؛ مسیرها و مراحل خرید","شهروندی ترکیه با خرید ملک از ۴۰۰ هزار دلار، اقامت ملکی، اقامت سرمایه‌گذاری و مراحل خرید قدم‌به‌قدم."],en:["Turkish residence and passport: routes and buying steps","Turkish citizenship by property from $400,000, property residence, investment residence and the buying steps."],tr:["Türkiye oturum ve pasaport: yollar ve satın alma adımları","400.000 dolardan mülkle vatandaşlık, mülk oturumu, yatırım oturumu ve satın alma adımları."],ar:["الإقامة والجواز التركي: المسارات ومراحل الشراء","الجنسية التركية بشراء عقار من 400 ألف دولار، والإقامة العقارية، وإقامة الاستثمار، ومراحل الشراء."],zh:["土耳其居留与护照：途径与购房步骤","购买40万美元起房产入籍、购房居留、投资居留及购房步骤。"]},
+   l=>PATHS.map(p=>`<h2>${esc(T(l,p.t))}</h2><p><b>${esc(T(l,p.amt))}</b> · ${esc(T(l,p.sub))}</p><ul>${p.li.map(x=>`<li>${esc(T(l,x))}</li>`).join("")}</ul>`).join("\n")+`<h2>${esc(T(l,"مراحل خرید"))}</h2><ol>${STEPS.map(s=>`<li><b>${esc(T(l,s[1]))}</b>: ${esc(T(l,s[2]))}</li>`).join("")}</ol>`],
+  ["districts","districts",{fa:["محله‌های استانبول برای خرید ملک","شیشلی، ماسلاک، بشیکتاش، کادیکوی، آتاشهیر و غرب استانبول؛ ویژگی هر محله برای زندگی و سرمایه‌گذاری."],en:["Istanbul districts for buying property","Şişli, Maslak, Beşiktaş, Kadıköy, Ataşehir and western Istanbul: what each district offers for living and investment."],tr:["Mülk almak için İstanbul semtleri","Şişli, Maslak, Beşiktaş, Kadıköy, Ataşehir ve Batı İstanbul: yaşam ve yatırım için her semtin özellikleri."],ar:["أحياء إسطنبول لشراء العقار","شيشلي وماسلاك وبشكتاش وكاديكوي وأتاشهير وغرب إسطنبول: ما يقدمه كل حي للسكن والاستثمار."],zh:["伊斯坦布尔购房区域","希什利、马斯拉克、贝西克塔斯、卡德柯伊、阿塔谢希尔及伊斯坦布尔西部：各区居住与投资特点。"]},
+   l=>DIST.map(d=>`<h2>${esc(T(l,d[1]))} (${esc(d[4])})</h2><p>${esc(T(l,d[2]))}</p><p class="m">${d[3].map(x=>esc(T(l,x))).join(" · ")}</p>`).join("\n")]];
+ for(const [slug,hash,M,body] of PGS){const alt=LANGS.map(([l])=>[l,BASE+slug+"/"+(l==="fa"?"":l+"/")]);
+  for(const [l,dir,hl] of LANGS){const d=path.join(root,slug,l==="fa"?"":l);fs.mkdirSync(d,{recursive:true});const up=l==="fa"?"../":"../../",[h1,desc]=M[l],w=W[l],n=NAV[l],self=alt.find(a=>a[0]===l)[1],title=h1+" | "+w[0];
+   const go=up+(l==="fa"?"":"?lang="+l)+"#"+hash,sec=s=>`${up}${s}/${l==="fa"?"":l+"/"}`;
+   const ld={"@context":"https://schema.org","@type":"WebPage","url":self,"name":title,"description":desc,"inLanguage":hl,"isPartOf":{"@type":"WebSite","url":BASE,"name":"Forsat Istanbul"},"publisher":{"@type":"RealEstateAgent","@id":BASE+"#org","name":"Forsat Istanbul","url":BASE}};
+   fs.writeFileSync(path.join(d,"index.html"),`<!DOCTYPE html><html lang="${hl}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${self}">
+${alt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)[2]}" href="${u}">`).join("")}<link rel="alternate" hreflang="x-default" href="${alt[0][1]}">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${BASE}img/og.jpg"><meta property="og:url" content="${self}">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script><link rel="icon" href="${up}img/icon64.png">
+${CSS(up)}<style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
+<body><main><nav><a href="${up}${l==="fa"?"":"?lang="+l}">${esc(w[0])}</a><a href="${sec("services")}">${esc(n[0])}</a><a href="${sec("projects")}">${esc(n[1])}</a><a href="${sec("residency")}">${esc(n[2])}</a><a href="${sec("districts")}">${esc(n[3])}</a><a href="${up}faq/${l==="fa"?"":l+"/"}">${esc(n[4])}</a></nav>
+<h1>${esc(h1)}</h1><p>${esc(desc)}</p>
+${body(l,up)}
+<p><a class="btn" href="${go}">${esc(n[5])}</a></p>
+<nav>${LANGS.map(([x])=>x===l?"":`<a href="${up}${slug}/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav>
+<script>location.replace(${JSON.stringify(go)})</script></main></body></html>`)}
+  urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}}
 fs.writeFileSync(path.join(root,"llms.txt"),`# Forsat Istanbul (فرصت استانبول)
 
 > Persian-speaking team in Istanbul that helps buyers with property in Istanbul, Turkish citizenship by property purchase and Turkish residence, from the first consultation to the title deed and after-sales follow-up. The website is available in Persian, English, Turkish, Arabic and Chinese.
@@ -111,6 +142,7 @@ fs.writeFileSync(path.join(root,"llms.txt"),`# Forsat Istanbul (فرصت است�
 
 - [Home](${BASE}?lang=en): projects, citizenship and residence paths, cost, instalment and rental-yield calculators, district guide
 - [Questions and answers](${BASE}faq/en/)
+- [Our services](${BASE}services/en/), [projects](${BASE}projects/en/), [residence and passport routes](${BASE}residency/en/), [Istanbul districts](${BASE}districts/en/)
 - [About](${BASE}about/) and [contact](${BASE}contact/) (in Persian)
 - [Sitemap](${BASE}sitemap.xml)
 
