@@ -1036,3 +1036,16 @@ html.light .path .ico,html.light .step .c,html.light .svc i,html.light #about .v
 /* keep Persian/Arabic pages right-to-left whatever the browser does to the dir attribute */
 html.lang-fa body,html.lang-ar body{direction:rtl}
 html.lang-en body,html.lang-tr body,html.lang-zh body{direction:ltr}
+/* phone: WhatsApp lives under the assistant button, not in the bottom bar */
+@media(max-width:900px){
+ #mbar .c,#mWa{display:none!important}
+ #mbar{background:#04121b;justify-content:space-around}
+ html.light #mbar{background:#fbf7f0}
+ #fab{bottom:calc(84px + env(safe-area-inset-bottom));gap:10px}
+ #fab .wa{display:grid!important;width:48px!important;height:48px!important}#fab .wa svg{width:24px;height:24px}
+ #hero .cnt{padding-bottom:200px}
+}
+@media(max-width:900px) and (max-height:760px){#hero h1{font-size:clamp(28px,8vw,40px)}#hero .lead{font-size:14.5px;line-height:1.9}#hero .cnt{padding-top:90px;padding-bottom:190px}#hero .cta .btn{padding-block:12px}}
+@media(max-width:440px){.nav .wrap{padding-inline:0}}
+@media(max-width:900px) and (max-height:620px){body.attop #fab .ai,body.attop #fab .wa{transform:scale(0);opacity:0;pointer-events:none}#fab .wa{transition:transform .35s cubic-bezier(.22,.61,.36,1),opacity .3s}#hero .cnt{padding-top:108px;padding-bottom:90px}}
+@media(max-width:900px) and (max-height:620px){#hero{min-height:0}}
