@@ -10,6 +10,7 @@ const grp=n=>fa(Math.round(n).toLocaleString("en-US")).replace(/,/g,"٬");
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DB=window.FIDB,SEC=window.FISEC;
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const lite=()=>document.documentElement.classList.contains("lite"); /* weak device, see <head> of index.html */
 
 /* ---------- settings (admin can change them in the panel) ---------- */
 const DEF={wa:"905555256752",phone:"",email:"",ig:"",tg:"",office:"استانبول، ترکیه",hours:"شنبه تا پنجشنبه، ۹ تا ۱۹ به وقت استانبول",ann:"",
@@ -45,7 +46,7 @@ const LGX={fa:["سلام","فارسی"],en:["Hello","English"],tr:["Merhaba","T�
 function setLang(l,ev){try{localStorage.setItem("fi_lang",l);sessionStorage.setItem("fi_lgx",l)}catch(e){}const u=new URL(location.href);if(l==="fa")u.searchParams.delete("lang");else u.searchParams.set("lang",l);
  const go=()=>{location.href=u.toString()};if(matchMedia("(prefers-reduced-motion: reduce)").matches)return go();
  const o=document.createElement("div");o.id="lgx";o.setAttribute("translate","no");const x=ev&&ev.clientX||innerWidth/2,y=ev&&ev.clientY||60;o.style.setProperty("--x",x+"px");o.style.setProperty("--y",y+"px");
- const g=LGX[l]||["",""];o.innerHTML=`<div class="c"><img src="img/app192.png" alt=""><b lang="${l}" dir="${l==="fa"||l==="ar"?"rtl":"ltr"}">${g[0]}</b><small>${g[1]}</small><i></i></div>`;document.body.appendChild(o);
+ const g=LGX[l]||["",""];o.innerHTML=`<div class="c"><img src="img/logo192.webp" alt=""><b lang="${l}" dir="${l==="fa"||l==="ar"?"rtl":"ltr"}">${g[0]}</b><small>${g[1]}</small><i></i></div>`;document.body.appendChild(o);
  requestAnimationFrame(()=>o.classList.add("on"));setTimeout(go,820)}
 /* arriving after a language change: open the curtain once the page is translated */
 if(document.documentElement.classList.contains("lgx-in")){let l="";try{l=sessionStorage.getItem("fi_lgx")||"";sessionStorage.removeItem("fi_lgx")}catch(e){}
@@ -152,22 +153,29 @@ $("#yr").textContent=fa(new Date().getFullYear());
 const H=(SET.hero&&SET.hero.length?SET.hero:window.TRD_HERO||[]).filter(h=>P.some(p=>p.code===h[0]));
 const HM=window.TRD_HERO_M||[];
 const im=(f,dir)=>{if(/^(https?:|data:)/.test(f))return {j:f,w:null};if(f.includes("/"))return {j:f,w:/^img\/.*\.jpe?g$/i.test(f)?f.replace(/\.jpe?g$/i,".webp"):null};return {j:"img/"+dir+"/"+f,w:"img/"+dir+"/"+f.replace(/\.jpe?g$/i,".webp")}};
-function pic(f,dir,alt,cls="",lazy=true,mob){const a=im(f,dir);let s="";if(mob){const m=im(mob,"hm");if(m.w)s+=`<source media="(max-width:680px)" srcset="${m.w}" type="image/webp">`;s+=`<source media="(max-width:680px)" srcset="${m.j}">`}if(a.w)s+=`<source srcset="${a.w}" type="image/webp">`;
+/* w = about how many CSS px wide a project photo is drawn; it then also offers the small copies img/w4 (400 px) and img/w7 (720 px) */
+const small=(f,w)=>{const n=f.replace(/\.jpe?g$/i,".webp");return `img/w4/${n} 400w, img/w7/${n} 720w, img/p/${n} 1600w`};
+function pic(f,dir,alt,cls="",lazy=true,mob,w=0){const a=im(f,dir);let s="";if(mob){const m=im(mob,"hm");if(m.w)s+=`<source media="(max-width:680px)" srcset="${m.w}" type="image/webp">`;s+=`<source media="(max-width:680px)" srcset="${m.j}">`}if(a.w)s+=dir==="p"&&w&&/^[\w.-]+$/.test(f)?`<source srcset="${small(f)}" sizes="${w}px" type="image/webp">`:`<source srcset="${a.w}" type="image/webp">`;
  return `<picture>${s}<img class="${cls}" src="${a.j}" alt="${esc(alt)}" ${lazy?'loading="lazy"':""} decoding="async"></picture>`}
-let HI=0,hT=0;
-(function(){const w=$("#slides");w.innerHTML=H.map((h,i)=>{const p=P.find(x=>x.code===h[0]);const m=HM.find(x=>x[0]===h[0]);return `<div class="sl${i?"":" on"}">${pic(h[1],"h",p?p.fa:"",i?"":"",i>0,m&&m[1])}</div>`}).join("");
+let HI=0,hT=0,HP=[];/* HP: each slide's picture; it is put on the page only when the slide before it is showing */
+function heroPic(i){const s=$$("#slides .sl")[i];if(s&&HP[i]){s.innerHTML=HP[i];HP[i]=""}return s&&s.querySelector("img")}
+(function(){const w=$("#slides");HP=H.map(h=>{const p=P.find(x=>x.code===h[0]);const m=HM.find(x=>x[0]===h[0]);return pic(h[1],"h",p?p.fa:"","",false,m&&m[1])});
+ w.innerHTML=H.map((h,i)=>`<div class="sl${i?"":" on"}"></div>`).join("");heroPic(0);
  $("#dots").innerHTML=H.map((_,i)=>`<button type="button" aria-label="اسلاید ${fa(i+1)}"${i?"":' class="on"'}></button>`).join("");
  $$("#dots button").forEach((b,i)=>b.onclick=()=>heroShow(i));
  const h1=$("#h1");const parts=h1.innerHTML.replace(/<\/em>\s*([،,.:!؟?]+)/,(m,c)=>"\u200d"+c+"</em>").split(/(<em>.*?<\/em>)/);let k=0;
  h1.innerHTML=parts.map(seg=>{if(seg.startsWith("<em>")){return seg.replace(/<em>(.*?)<\/em>/,(m,t)=>t.split(" ").map(w=>{const m=w.match(/^(.*?)\u200d(.+)$/);return `<span class="w"><span style="transition-delay:${(k++)*.07}s"><em>${m?m[1]:w}</em>${m?m[2]:""}</span></span>`}).join(" "))}
   return seg.split(" ").filter(Boolean).map(w=>`<span class="w"><span style="transition-delay:${(k++)*.07}s">${w}</span></span>`).join(" ")}).join(" ")})();
-function heroShow(i){if(!H.length)return;HI=(i+H.length)%H.length;$$("#slides .sl").forEach((s,j)=>s.classList.toggle("on",j===HI));$$("#dots button").forEach((b,j)=>b.classList.toggle("on",j===HI));
+function heroShow(i){if(!H.length)return;HI=(i+H.length)%H.length;heroPic(HI);setTimeout(()=>heroPic((HI+1)%H.length),2000);$$("#slides .sl").forEach((s,j)=>s.classList.toggle("on",j===HI));$$("#dots button").forEach((b,j)=>b.classList.toggle("on",j===HI));
  const p=P.find(x=>x.code===H[HI][0]),c=$("#heroCard");if(p){c.href="#p/"+p.code;c.querySelector(".code").textContent=p.code+" · "+p.area;c.querySelector("h4").textContent=p.fa;c.querySelector(".pr").innerHTML=p.min?`از <b>${money(p.min)}</b>`:"قیمت: استعلام";
-  const b=c.querySelector(".bar i");b.style.transition="none";b.style.width="0";void b.offsetWidth;b.style.transition="width 7s linear";b.style.width="100%"}
- clearTimeout(hT);hT=setTimeout(()=>heroShow(HI+1),7000)}
+  const b=c.querySelector(".bar i");if(lite())b.style.transform="scaleX(1)";else{b.style.transition="none";b.style.transform="scaleX(0)";void b.offsetWidth;b.style.transition="transform 7s linear";b.style.transform="scaleX(1)"}}
+ clearTimeout(hT);hT=setTimeout(heroNext,7000)}
+/* next slide only while the slideshow can be seen and the photo has arrived (waits up to 3 more seconds on a slow line) */
+let hW=0;function heroNext(){const wait=()=>{hT=setTimeout(heroNext,1000)};if(document.hidden||$("#hero").classList.contains("paused"))return wait();
+ const g=heroPic((HI+1)%H.length);if(g&&!g.complete&&hW++<3)return wait();hW=0;heroShow(HI+1)}
 function heroGo(){$("#hero").classList.add("go");heroShow(0)}
 /* gentle parallax on the hero content */
-addEventListener("scroll",()=>{const y=scrollY;if(y<innerHeight&&!reduce){$("#hero .cnt").style.transform=`translateY(${y*.25}px)`;$("#hero .cnt").style.opacity=1-y/innerHeight*1.1}},{passive:true});
+{const c=$("#hero .cnt");addEventListener("scroll",()=>{const y=scrollY;if(y<innerHeight&&!reduce&&!lite()){c.style.transform=`translateY(${y*.25}px)`;c.style.opacity=1-y/innerHeight*1.1}else if(c.style.opacity!==""&&y<innerHeight){c.style.transform="";c.style.opacity=""}},{passive:true})}
 
 /* ---------- stats (count up) ---------- */
 const minP=Math.min(...P.filter(p=>p.min).map(p=>p.min));
@@ -187,19 +195,20 @@ const CH=[["همه‌چیز از یک پیام شروع می‌شود","بودج
 $("#chs").innerHTML=CH.map((c,i)=>`<div class="ch${i?"":" on"}"><div class="num">${fa("0"+(i+1))}</div><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join("");
 $("#prog").innerHTML=CH.map(()=>"<i><b></b></i>").join("");
 const rR=$("#rR"),rG=$("#rG"),rL=rR.getTotalLength();rR.style.strokeDasharray=rL;rR.style.strokeDashoffset=rL;rG.style.strokeDasharray=rL;rG.style.strokeDashoffset=rL;
-let chI=-1;
-function story(){const s=$("#story"),r=s.getBoundingClientRect(),tot=s.offsetHeight-innerHeight;let p=Math.min(1,Math.max(0,-r.top/tot));if(r.top>innerHeight||r.bottom<0)return;
+let chI=-1,scV="";const S_=$("#story"),SV=$("#story .vis"),SP=$$("#prog b"),SPl=$("#plane"),SD=$$("#deed .dchk li");
+/* runs on every scroll step while the story is on screen: sizes are read first, and only what changed is written */
+function story(){const r=S_.getBoundingClientRect(),tot=r.height-innerHeight;if(r.top>innerHeight||r.bottom<0)return;let p=Math.min(1,Math.max(0,-r.top/tot));const sv=SV?Math.min(1.15,Math.max(.5,SV.clientHeight/400)).toFixed(3):"";
  const n=CH.length,i=Math.min(n-1,Math.floor(p*n));
  if(i!==chI){chI=i;$$("#chs .ch").forEach((c,j)=>c.classList.toggle("on",j===i))}
- $$("#prog b").forEach((b,j)=>b.style.transform=`scaleX(${Math.min(1,Math.max(0,p*n-j))})`);
- const fp=Math.min(1,p/0.4);rR.style.strokeDashoffset=rL*(1-fp);rG.style.strokeDashoffset=rL*(1-fp);
+ SP.forEach((b,j)=>{const v=`scaleX(${Math.min(1,Math.max(0,p*n-j))})`;if(b._v!==v)b.style.transform=b._v=v});
+ const fp=Math.min(1,p/0.4);if(fp!==story.fp){story.fp=fp;rR.style.strokeDashoffset=rL*(1-fp);rG.style.strokeDashoffset=rL*(1-fp);
  const pt=rR.getPointAtLength(rL*fp),pt2=rR.getPointAtLength(Math.min(rL,rL*fp+1));const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI+90;
- $("#plane").setAttribute("transform",`translate(${pt.x} ${pt.y}) rotate(${ang})`);$("#plane").style.opacity=fp>=1?0:1;
- const lp=Math.min(1,Math.max(0,p*n-i)),sc=$("#scene");if(sc){const vis=$("#story .vis");sc.style.setProperty("--sc",Math.min(1.15,Math.max(.5,vis.clientHeight/400)).toFixed(3));
+ SPl.setAttribute("transform",`translate(${pt.x} ${pt.y}) rotate(${ang})`);SPl.style.opacity=fp>=1?0:1}
+ const lp=Math.min(1,Math.max(0,p*n-i)),sc=$("#scene");if(sc){if(sv!==scV)sc.style.setProperty("--sc",scV=sv);
   $("#storySvg").classList.toggle("dim",i>=2);
-  const d=$("#deed");d.classList.toggle("on",i===2||i===3);d.classList.toggle("own",i===3);$$("#deed .dchk li").forEach((li,k)=>li.classList.toggle("ok",i>2||(i===2&&lp>.15+k*.22)));
+  const d=$("#deed");d.classList.toggle("on",i===2||i===3);d.classList.toggle("own",i===3);SD.forEach((li,k)=>li.classList.toggle("ok",i>2||(i===2&&lp>.15+k*.22)));
   const pb=$("#pbook");pb.classList.toggle("on",i===4);pb.classList.toggle("open",i===4&&lp>.18);pb.classList.toggle("stamped",i===4&&lp>.45)}}
-addEventListener("scroll",()=>requestAnimationFrame(story),{passive:true});addEventListener("resize",story);
+let stT=0;addEventListener("scroll",()=>{if(!stT)stT=requestAnimationFrame(()=>{stT=0;story()})},{passive:true});addEventListener("resize",story);
 
 /* ---------- paths + quiz ---------- */
 const PATHS=[
@@ -248,7 +257,7 @@ function list(){let a=P.slice();
  return a}
 const heart='<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg>';
 function card(p){const img=(p.img||[])[0]||"";return `<article class="card rv" data-c="${p.code}" tabindex="0" aria-label="${esc(p.fa)}">
- <div class="ph">${img?pic(img,"p",p.fa):""}<div class="bdg">${czOk(p)?'<span class="cz">مناسب شهروندی</span>':""}${p.plan?'<span class="cl">اقساطی</span>':""}${p.stage?`<span>${ST[p.stage]||""}</span>`:""}</div>
+ <div class="ph">${img?pic(img,"p",p.fa,"",true,null,340):""}<div class="bdg">${czOk(p)?'<span class="cz">مناسب شهروندی</span>':""}${p.plan?'<span class="cl">اقساطی</span>':""}${p.stage?`<span>${ST[p.stage]||""}</span>`:""}</div>
  <button class="fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button>
  <div class="ov"><span class="code">${p.code}</span><span class="imgs">📷 ${fa((p.img||[]).length)}</span></div></div>
  <div class="bd"><h3>${esc(p.fa)}</h3><div class="loc">📍 ${esc(p.area)}</div>
@@ -260,9 +269,9 @@ function renderGrid(){const a=list(),g=$("#grid");
  $$(".card",g).forEach(c=>{const code=c.dataset.c;
   c.addEventListener("click",e=>{if(e.target.closest(".fav")){favToggle(code,e.target.closest(".fav"));return}if(e.target.closest(".cmp")){cmpToggle(code);return}if(e.target.closest(".aib")){aiProject(code);return}location.hash="p/"+code});
   c.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===c)location.hash="p/"+code});
-  if(!reduce&&matchMedia("(hover:hover)").matches){c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-4px)`});c.addEventListener("mouseleave",()=>c.style.transform="")}
+  if(!reduce&&!lite()&&matchMedia("(hover:hover)").matches){c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-4px)`});c.addEventListener("mouseleave",()=>c.style.transform="")}
   /* show the other photos while hovering */
-  let hv=0;const p=P.find(x=>x.code===code);c.addEventListener("mouseenter",()=>{if(!p||(p.img||[]).length<2)return;let k=0;hv=setInterval(()=>{k=(k+1)%p.img.length;const i=c.querySelector(".ph img"),s=c.querySelector(".ph source[type='image/webp']");const a=im(p.img[k],"p");if(s&&a.w)s.srcset=a.w;i.src=a.j},1300)});
+  let hv=0;const p=P.find(x=>x.code===code);c.addEventListener("mouseenter",()=>{if(!p||(p.img||[]).length<2)return;let k=0;hv=setInterval(()=>{k=(k+1)%p.img.length;const i=c.querySelector(".ph img"),s=c.querySelector(".ph source[type='image/webp']");const a=im(p.img[k],"p");if(s&&a.w)s.srcset=/^[\w.-]+$/.test(p.img[k])?small(p.img[k]):a.w;i.src=a.j},1300)});
   c.addEventListener("mouseleave",()=>clearInterval(hv))});
  watch();if(MAP)drawMap()}
 function favToggle(code,btn){const i=FAV.indexOf(code);if(i>=0)FAV.splice(i,1);else{FAV.push(code);toast("به علاقه‌مندی‌ها اضافه شد ♥"+(U?"":" (برای نگه‌داشتن در همهٔ دستگاه‌ها وارد حساب شوید)"))}
@@ -289,7 +298,7 @@ function cmpToggle(code){const i=CMP.indexOf(code);if(i>=0)CMP.splice(i,1);else{
 $("#cmpClr").onclick=()=>{[...CMP].forEach(cmpToggle)};
 $("#cmpGo").onclick=()=>{if(CMP.length<2){toast("دست‌کم ۲ پروژه انتخاب کنید.");return}const a=CMP.map(c=>P.find(p=>p.code===c)).filter(Boolean);
  const row=(t,f)=>`<tr><th>${t}</th>${a.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`;
- open(`<div class="in"><h3>مقایسهٔ پروژه‌ها</h3><div style="overflow-x:auto;margin-top:14px"><table class="ctab"><tr><th></th>${a.map(p=>`<td>${(p.img||[])[0]?pic(p.img[0],"p",p.fa):""}<b class="gold">${p.code}</b></td>`).join("")}</tr>
+ open(`<div class="in"><h3>مقایسهٔ پروژه‌ها</h3><div style="overflow-x:auto;margin-top:14px"><table class="ctab"><tr><th></th>${a.map(p=>`<td>${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<b class="gold">${p.code}</b></td>`).join("")}</tr>
  ${row("نام",p=>esc(p.fa))}${row("محله",p=>esc(p.area))}${row("شروع قیمت",p=>money(p.min))}${row("بیشترین قیمت",p=>p.max?money(p.max):"—")}${row("شهروندی",p=>czOk(p)?"✓ "+esc(p.gv.l):"نیاز به بررسی")}${row("وضعیت",p=>ST[p.stage]||"—")}${row("تحویل",p=>esc(p.del||"—"))}${row("پرداخت",p=>p.plan?`${fa(p.plan.dp)}٪ پیش‌پرداخت، ${fa(p.plan.n)} قسط`:"نقدی / استعلام")}
  ${row("ویژگی‌ها",p=>(p.facts||[]).map(f=>esc(f[0])+": "+esc(f[1])).join("<br>"))}${row("",p=>`<a class="btn b-gold b-sm" href="#p/${p.code}">جزئیات</a>`)}</table></div></div>`,"wide")};
 
@@ -298,9 +307,9 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  const imgs=p.img||[];let gi=0;
  const units=(p.u||[]).length?`<h3 style="margin-top:8px">واحدهای موجود</h3><div style="overflow-x:auto"><table class="units"><tr><th>نوع</th><th>خواب</th><th>متراژ</th><th>طبقه</th><th>قیمت</th><th>وضعیت</th></tr>${p.u.map(u=>`<tr><td>${esc(u[0])}</td><td>${u[1]!=null?fa(u[1]):"—"}</td><td>${u[2]?fa(String(u[2]).replace(".","٫"))+" متر":"—"}</td><td>${esc(u[5]||"—")}</td><td><b>${money(u[3],CUR,false)}</b></td><td class="st-${u[4]}">${{av:"موجود",rs:"رزرو",ng:"فروخته شد"}[u[4]]||""}</td></tr>`).join("")}</table></div>`:"";
  const wt=`سلام، دربارهٔ پروژهٔ ${p.code} (${p.fa}) اطلاعات بیشتری می‌خواهم.`;
- const b=open(`<div class="pm"><div class="gal">${imgs.map((f,i)=>{const a=im(f,"p");return `<img src="${a.j}" alt="${esc(p.fa)} ${fa(i+1)}" class="${i?"":"on"}" ${i?'loading="lazy"':""}>`}).join("")}
+ const b=open(`<div class="pm"><div class="gal">${imgs.map((f,i)=>{const a=im(f,"p"),s=a.w||a.j;/* photos after the first are fetched only when their turn is near (show) */return `<img ${i?"data-s":"src"}="${s}"${a.w?` data-j="${a.j}"`:""} alt="${esc(p.fa)} ${fa(i+1)}" class="${i?"":"on"}" decoding="async">`}).join("")}
  ${imgs.length>1?'<button class="nv pv" type="button" aria-label="قبلی">›</button><button class="nv nx" type="button" aria-label="بعدی">‹</button>':""}<span class="cnt">${fa(1)} / ${fa(imgs.length)}</span></div>
- ${imgs.length>1?`<div class="thumbs">${imgs.map((f,i)=>`<img src="${im(f,"p").j}" alt="" class="${i?"":"on"}" data-i="${i}" loading="lazy">`).join("")}</div>`:""}
+ ${imgs.length>1?`<div class="thumbs">${imgs.map((f,i)=>`<img src="${/^[\w.-]+$/.test(f)?"img/w4/"+f.replace(/\.jpe?g$/i,".webp"):im(f,"p").j}" data-j="${im(f,"p").j}" alt="" class="${i?"":"on"}" data-i="${i}" loading="lazy" decoding="async">`).join("")}</div>`:""}
  <div class="in"><div class="grid2"><div>
  <div class="hd"><div><span class="eyebrow">${p.code} · ${esc(p.area)}</span><h2>${esc(p.fa)}</h2></div><button class="ib fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button></div>
  <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
@@ -314,7 +323,8 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  <div class="act"><a class="btn b-wa" href="${waLink(wt)}" target="_blank" rel="noopener">واتساپ دربارهٔ ${p.code}</a><button class="btn b-gold" type="button" id="pmCall">درخواست تماس</button>
  ${p.min?`<button class="btn b-ghost b-sm" type="button" id="pmCalc">محاسبهٔ هزینهٔ کامل</button>`:""}<button class="btn b-ghost b-sm" type="button" id="pmCmp">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button><button class="btn b-ghost b-sm" type="button" id="pmShare">اشتراک‌گذاری</button></div></div>
  </div></div></div></div></div>`,"wide");
- const show=i=>{gi=(i+imgs.length)%imgs.length;$$(".gal img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));$$(".thumbs img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));const c=$(".gal .cnt",b);if(c)c.textContent=fa(gi+1)+" / "+fa(imgs.length)};
+ const G=$$(".gal img",b),load=i=>{const x=G[(i+imgs.length)%imgs.length];if(x&&x.dataset.s){x.src=x.dataset.s;x.dataset.s=""}};if(imgs.length>1)setTimeout(()=>load(1),800);
+ const show=i=>{gi=(i+imgs.length)%imgs.length;load(gi);load(gi+1);$$(".gal img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));$$(".thumbs img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));const c=$(".gal .cnt",b);if(c)c.textContent=fa(gi+1)+" / "+fa(imgs.length)};
  const pv=$(".pv",b),nx=$(".nx",b);if(pv){pv.onclick=()=>show(gi-1);nx.onclick=()=>show(gi+1)}
  $$(".thumbs img",b).forEach(t=>t.onclick=()=>show(+t.dataset.i));
  let sx=0;const g=$(".gal",b);g.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});g.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(gi+(d>0?1:-1))});
@@ -477,7 +487,7 @@ cform();
 const UNRE=/^[a-z0-9_.]{3,20}$/;
 async function localSignup(un,pw,prof){const a=LS.get("fi_accts",{});if(a[un])return {err:"taken"};const s=SEC.salt();a[un]={s,h:await SEC.pbk(pw,s),user:prof,fav:FAV,created:new Date().toISOString().slice(0,10),at:Date.now()};LS.set("fi_accts",a);LS.set("fi_local_sess",un);return {ok:true}}
 async function localLogin(un,pw){const a=LS.get("fi_accts",{})[un];const h=a?await SEC.pbk(pw,a.s):await SEC.pbk(pw,"x");if(!a||!SEC.ctEq(h,a.h))return {err:"bad"};LS.set("fi_local_sess",un);return {ok:true,profile:{data:{user:a.user,fav:a.fav,alerts:a.alerts}}}}
-function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/app192.png" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
+function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/logo192.webp" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
 function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";let dk=$("#admDock");if(!dk){dk=document.createElement("div");dk.id="admDock";dk.setAttribute("aria-label","ابزار مدیر");document.body.appendChild(dk)}a.innerHTML="🔐 <span>پنل مدیریت</span>";dk.appendChild(a);
  if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();dk.appendChild(e)}fitNav()}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
@@ -513,7 +523,7 @@ function drawer(h){const b=open(`<div class="drw-in">${h}</div>`,"drw");return b
 function acct(){if(U)return accPanel();
  if(AM==="up2"&&SU)return signStep2();
  const up=AM==="up";
- const b=drawer(`<div class="dh"><img src="img/app192.png" alt="" width="54" height="54"><div><h3>${up?"ساخت حساب در فرصت استانبول":"ورود به حساب"}</h3><p class="mut sm">${up?"دو قدم کوتاه؛ بعد ملک‌هایی را می‌بینید که با سلیقه و بودجهٔ شما جور است.":"پسندیده‌ها، پیشنهادهای مخصوص شما و پیگیری درخواست‌ها، در همهٔ دستگاه‌ها."}</p></div></div>
+ const b=drawer(`<div class="dh"><img src="img/logo192.webp" alt="" width="54" height="54"><div><h3>${up?"ساخت حساب در فرصت استانبول":"ورود به حساب"}</h3><p class="mut sm">${up?"دو قدم کوتاه؛ بعد ملک‌هایی را می‌بینید که با سلیقه و بودجهٔ شما جور است.":"پسندیده‌ها، پیشنهادهای مخصوص شما و پیگیری درخواست‌ها، در همهٔ دستگاه‌ها."}</p></div></div>
  ${up?'<div class="steps2"><i class="on"></i><i></i><span>قدم ۱ از ۲: مشخصات شما</span></div>':""}
  <div class="atabs"><button type="button" data-a="in" class="${!up?"on":""}">ورود</button><button type="button" data-a="up" class="${up?"on":""}">ثبت‌نام</button></div>
  <form id="aF" method="post" action="#" novalidate autocomplete="on">
@@ -539,7 +549,7 @@ function acct(){if(U)return accPanel();
   btn.disabled=true;const r=DB.cloud?await DB.userLogin(un,pw):await localLogin(un,pw);btn.disabled=false;
   if(!r.ok){if(SEC.fail(un))E.textContent="به دلیل تلاش‌های ناموفق، ورود چند دقیقه قفل شد.";else E.textContent=r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":"نام کاربری یا رمز عبور درست نیست.";return}
   SEC.ok(un);const d=(r.profile&&r.profile.data)||{};U={un,...(d.user||{name:un}),alerts:d.alerts||{newp:true,price:true},since:(r.profile&&r.profile.created_at||"").slice(0,10)};FAV=[...new Set([...(d.fav||[]),...FAV])];saveUser();close();afterLogin(false);if(r.admin)adminHi(r.admin)}}
-function signStep2(){const b=drawer(`<div class="dh"><img src="img/app192.png" alt="" width="54" height="54"><div><h3>سلیقهٔ شما، \u2068${esc(SU.name)}\u2069</h3><p class="mut sm">با این جواب‌ها ملک‌های مناسب شما را جدا می‌کنیم. هر وقت بخواهید عوضشان کنید.</p></div></div>
+function signStep2(){const b=drawer(`<div class="dh"><img src="img/logo192.webp" alt="" width="54" height="54"><div><h3>سلیقهٔ شما، \u2068${esc(SU.name)}\u2069</h3><p class="mut sm">با این جواب‌ها ملک‌های مناسب شما را جدا می‌کنیم. هر وقت بخواهید عوضشان کنید.</p></div></div>
  <div class="steps2"><i class="on"></i><i class="on"></i><span>قدم ۲ از ۲: چه ملکی می‌خواهید؟</span></div>
  ${prefForm(SU)}
  <p class="err" id="aE"></p><div class="row2"><button class="btn b-ghost" type="button" id="aBk">→ برگشت</button><button class="btn b-gold" type="button" id="aS">ساخت حساب ✓</button></div>`);
@@ -694,7 +704,7 @@ var BIP=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent),STANDALONE=
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;setTimeout(pwaBar,20000)});
 function pwaBar(){if(STANDALONE||LS.get("fi_pwa_no",0)>Date.now()||$("#pwa"))return;if(!BIP&&!IOS)return;
  const d=document.createElement("div");d.id="pwa";d.setAttribute("role","status");
- d.innerHTML=`<img src="img/app192.png" alt="" width="40" height="40"><div><b>اپ فرصت استانبول</b><small>${BIP?"نصب روی گوشی یا کامپیوتر، بدون فروشگاه":"در Safari دکمهٔ اشتراک‌گذاری و بعد «Add to Home Screen» را بزنید"}</small></div>${BIP?'<button class="btn b-gold b-sm" type="button" id="pwaI">نصب</button>':""}<button class="x" type="button" aria-label="بستن">✕</button>`;
+ d.innerHTML=`<img src="img/logo192.webp" alt="" width="40" height="40"><div><b>اپ فرصت استانبول</b><small>${BIP?"نصب روی گوشی یا کامپیوتر، بدون فروشگاه":"در Safari دکمهٔ اشتراک‌گذاری و بعد «Add to Home Screen» را بزنید"}</small></div>${BIP?'<button class="btn b-gold b-sm" type="button" id="pwaI">نصب</button>':""}<button class="x" type="button" aria-label="بستن">✕</button>`;
  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
  d.querySelector(".x").onclick=()=>{LS.set("fi_pwa_no",Date.now()+14*864e5);d.remove()};
  const i=$("#pwaI");if(i)i.onclick=pwaInstall}
@@ -732,7 +742,7 @@ function aiAdd(h,who){const d=document.createElement("div");d.className="msg "+w
 /* The Persian assistant (js/ai.js + js/ai-data.js) is loaded the first time it is opened. The small list in kb.js stays as a backup and serves the other languages. */
 let AI2=null,aiP=null;
 const aiRoot=(()=>{const s=document.querySelector('script[src*="js/app.js"]');return s?s.src.replace(/js\/app\.js.*$/,""):""})();
-const aiJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiRoot+src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const aiJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiRoot+src+(window.FI_V&&FI_V[src]?"?v="+FI_V[src]:"");s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js")).then(()=>{const base=new Set(window.FIKB.map(e=>e.a));
  AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
@@ -777,9 +787,9 @@ if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.fo
   if(act==="cmp"){if(CMP.length>=2){e.preventDefault();$("#cmpGo").click()}else setTimeout(()=>toast("روی دکمهٔ «مقایسه» در کارت دو یا سه پروژه بزنید."),600)}});
  const S=[["#top",L[0]],["#about",L[1]],["#projects",L[2]],["#calc",L[4]],["#contact",L[5]]].map(([s,a])=>[document.querySelector(s==="#top"?"#hero":s),a]).filter(x=>x[0]);
  const spy=()=>{const y=innerHeight*.35;let c=L[0],best=-1e9;S.forEach(([el,a])=>{const t=el.getBoundingClientRect().top;if(t<y&&t>best){best=t;c=a}});if(c!==cur){cur=c;put(c)}};
- addEventListener("scroll",()=>requestAnimationFrame(spy),{passive:true});addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
+ let sT=0;addEventListener("scroll",()=>{if(!sT)sT=setTimeout(()=>{sT=0;spy()},120)},{passive:true});addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
 guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
-if(DB.cloud){DB.kvAll().then(o=>{if(JSON.stringify(o)!==JSON.stringify(KV)){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
+if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 if(location.hash.startsWith("#p/"))setTimeout(route,300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
