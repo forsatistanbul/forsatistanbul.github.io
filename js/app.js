@@ -76,6 +76,17 @@ const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
 /* ---------- user (local + online) ---------- */
 let U=LS.get("fi_user",null);           /* {un,name,g,phone,bud,goal,alerts} */
 let FAV=LS.get("fi_fav",[]),CMP=[];
+/* one person's details never stay for the next person on the same browser:
+   personal data kept on this device belongs to the account named in fi_owner ("" = nobody signed in) */
+const PERSONAL=["fi_fav","fi_mine","fi_tk","fi_ss","fi_seen","fi_cp2"];
+function wipePersonal(keepFav){PERSONAL.forEach(k=>{if(keepFav&&k==="fi_fav")return;try{localStorage.removeItem(k)}catch(e){}});
+ try{Object.keys(localStorage).filter(k=>k.startsWith("fi_pdone_")).forEach(k=>localStorage.removeItem(k))}catch(e){}if(!keepFav)FAV=[]}
+(function(){const o=LS.get("fi_owner",null);
+ if(U&&DB.cloud&&!DB.hasUserSess()){U=null;try{localStorage.removeItem("fi_user")}catch(e){}}   /* online session ended (expired or signed out elsewhere) */
+ if(U&&!DB.cloud&&LS.get("fi_local_sess",null)!==U.un){U=null;try{localStorage.removeItem("fi_user")}catch(e){}}
+ const now=U&&U.un||"";if(o===null){LS.set("fi_owner",now);return}if(o!==now){wipePersonal();LS.set("fi_owner",now)}})();
+/* signed in or out in another tab: start again from the stored state */
+addEventListener("storage",e=>{if(e.key==="fi_user"||e.key==="fi_owner")location.reload()});
 function saveUser(){setTimeout(profCheck,0);LS.set("fi_user",U);LS.set("fi_fav",FAV);if(U&&DB.cloud)DB.userSave({user:{name:U.name,g:U.g,phone:U.phone,bud:U.bud,goal:U.goal,pref:U.pref||null},fav:FAV,alerts:U.alerts||{}});
  if(U&&!DB.cloud){const a=LS.get("fi_accts",{});if(a[U.un]){a[U.un]={...a[U.un],user:{name:U.name,g:U.g,phone:U.phone,bud:U.bud,goal:U.goal,pref:U.pref||null},fav:FAV,alerts:U.alerts||{},at:Date.now()};LS.set("fi_accts",a)}}}
 
@@ -500,15 +511,15 @@ const sc=document.createElement("script");sc.type="application/ld+json";sc.textC
 {const q=$("#fFaq"),l=window.FI_LANG||"fa";if(q&&l!=="fa")q.href="faq/"+l+"/";if(l!=="fa")$$(".faO").forEach(x=>x.remove())} /* static FAQ page in the same language */
 
 /* ---------- reviews: only real ones, published at once (the panel can hide or delete). Stars are chosen by the reviewer; nothing is pre-filled. ---------- */
-var REVS=[],RVP="";
+var REVS=[],RVP="",RVBACK=false;
 const STAR1='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
 const starN=v=>{v=Number(v);return Number.isInteger(v)&&v>=1&&v<=5?v:0};
 const starRow=v=>{const n=starN(v);return n?`<span class="rvst" role="img" aria-label="${fa(n)} از ۵ ستاره">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}">${STAR1}</i>`).join("")}</span>`:""};
 const revAvg=l=>{const s=l.map(r=>starN(r.stars)).filter(Boolean);return s.length?{n:s.length,avg:s.reduce((x,y)=>x+y,0)/s.length,c:[5,4,3,2,1].map(k=>s.filter(v=>v===k).length)}:null};
 const avgTxt=v=>fa(v.toFixed(1)).replace(".","٫");
-const revDate=t=>{try{return new Intl.DateTimeFormat((window.FI_LOC||"fa-IR")+"-u-ca-gregory",{year:"numeric",month:"long"}).format(new Date(t))}catch(e){return ""}};
+
 function revCard(r,withP){const nm=String(r.name||"").trim()||"مشتری";
- return `<figure class="rev"><div class="rvh"><span class="rvav" aria-hidden="true">${esc(nm.charAt(0))}</span><span class="rvwho"><b dir="auto">${esc(nm)}</b>${r.t?`<small>${revDate(r.t)}</small>`:""}</span>${starRow(r.stars)}</div>
+ return `<figure class="rev"><div class="rvh"><span class="rvav" aria-hidden="true">${esc(nm.charAt(0))}</span><span class="rvwho"><b dir="auto">${esc(nm)}</b></span>${starRow(r.stars)}</div>
  <blockquote dir="auto">${esc(r.text)}</blockquote>${withP&&r.project&&P.some(p=>p.code===r.project&&!p.hide)?`<a class="rvp" href="#p/${esc(r.project)}"><span class="ltr">${esc(r.project)}</span></a>`:""}</figure>`}
 function revSum(l,big){const v=revAvg(l);if(!v)return "";
  return `<div class="rvsum${big?" big":""}"><div class="rvsa"><b>${avgTxt(v.avg)}</b>${starRow(Math.round(v.avg))}<small>${fa(v.n)} امتیاز</small></div>${big?`<div class="rvbars">${v.c.map((c,k)=>`<div><span>${fa(5-k)}</span><i><em style="width:${Math.round(c/v.n*100)}%"></em></i><small>${fa(c)}</small></div>`).join("")}</div>`:""}</div>`}
@@ -521,9 +532,12 @@ function revs(){const el=$("#revs");if(!el)return;
 function cardStars(){$$("[data-rvc]").forEach(x=>x.parentNode.removeChild(x));const by={};REVS.forEach(r=>{if(r.project)(by[r.project]=by[r.project]||[]).push(r)});
  for(const c in by){const v=revAvg(by[c]);if(!v)continue;$$(`.card[data-c="${c}"] .loc`).forEach(b=>b.insertAdjacentHTML("afterend",`<span class="rvc" data-rvc title="${fa(v.n)} امتیاز">${STAR1}<b>${avgTxt(v.avg)}</b><small>(${fa(v.n)})</small></span>`))}}
 function revForm(){const f=$("#rvBox");if(!f)return;
+ if(!U){f.innerHTML=`<div class="rvform rvgate"><span class="rvgi" aria-hidden="true">${STAR1}</span><h3>نظر و امتیاز شما</h3><p class="mut">برای ثبت نظر و امتیاز، وارد حساب خود شوید یا در یک دقیقه ثبت‌نام کنید. نام شما از حسابتان کنار نظر می‌آید.</p>
+  <div class="rvgo"><button class="btn b-gold" type="button" data-rvacc="up">ثبت‌نام</button><button class="btn b-ghost" type="button" data-rvacc="in">ورود</button></div></div>`;
+  $$("[data-rvacc]",f).forEach(b=>b.onclick=()=>{AM=b.dataset.rvacc;RVBACK=true;acct()});return}
  f.innerHTML=`<form id="rvF" class="rvform" novalidate><h3>نظر و امتیاز شما</h3>
  <fieldset class="rvpick" id="rvS"><legend>امتیاز شما</legend><div>${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-label="${fa(i)} از ۵ ستاره" aria-pressed="false">${STAR1}</button>`).join("")}</div><small id="rvSL" class="mut">روی ستاره‌ها بزنید</small></fieldset>
- <div class="rvrow"><label class="fld"><span>نام (نمایش داده می‌شود)</span><input type="text" id="rvN" maxlength="40" autocomplete="name" value="${esc(U?U.name||"":"")}"></label>
+ <div class="rvrow"><div class="fld rvme"><span>نام شما کنار نظر</span><b dir="auto">${esc(U.name||U.un)}</b></div>
  <label class="fld"><span>دربارهٔ کدام پروژه؟ (اختیاری)</span><select id="rvP"><option value="">نظر کلی دربارهٔ فرصت استانبول</option>${P.filter(p=>!p.hide).map(p=>`<option value="${p.code}"${p.code===RVP?" selected":""}>${p.code} · ${esc(p.fa)}</option>`).join("")}</select></label></div>
  <label class="fld"><span>متن نظر</span><textarea id="rvT" maxlength="800" rows="4" required placeholder="تجربه یا نظرتان را بنویسید…"></textarea></label>
  <p class="err" id="rvE" role="alert"></p><div class="rvgo"><button class="btn b-gold" type="submit">ارسال نظر</button><small class="mut">نظر شما همان لحظه روی سایت منتشر می‌شود.</small></div></form>`;
@@ -533,9 +547,9 @@ function revForm(){const f=$("#rvBox");if(!f)return;
  $("#rvF").onsubmit=async e=>{e.preventDefault();const t=$("#rvT").value.trim(),E=$("#rvE");E.textContent="";
   if(!st){E.textContent="لطفاً امتیاز را با ستاره‌ها انتخاب کنید.";return}if(t.length<10){E.textContent="لطفاً دست‌کم چند کلمه بنویسید.";return}
   const btn=$("#rvF button[type=submit]");btn.disabled=true;
-  try{await DB.addReview({name:$("#rvN").value.trim().replace(/[<>]/g,"").slice(0,40)||"بدون نام",text:t.slice(0,800),stars:st,project:$("#rvP").value});
+  try{await DB.addReview({name:String(U.name||U.un).replace(/[<>]/g,"").slice(0,40),text:t.slice(0,800),stars:st,project:$("#rvP").value});
    $("#rvT").value="";st=0;paint(0);$("#rvSL").textContent="روی ستاره‌ها بزنید";toast("ممنون! نظر شما روی سایت نشست.");await revLoad();revs();$("#revs").scrollIntoView({behavior:"smooth",block:"nearest"})}
-  catch(er){E.textContent=String(er&&er.message||"").includes("rate")?"امروز بیش از حد مجاز نظر فرستاده‌اید؛ فردا دوباره امتحان کنید.":"ارسال نشد؛ دوباره امتحان کنید."}finally{btn.disabled=false}}}
+  catch(er){const m=String(er&&er.message||"");E.textContent=m.includes("rate")?"امروز بیش از حد مجاز نظر فرستاده‌اید؛ فردا دوباره امتحان کنید.":m.includes("auth")?"نشست شما تمام شده است؛ لطفاً دوباره وارد شوید.":m.includes("stars")?"لطفاً امتیاز را با ستاره‌ها انتخاب کنید.":"ارسال نشد؛ دوباره امتحان کنید."}finally{btn.disabled=false}}}
 /* reviews inside a project window */
 function pmRevs(p,b){const el=$("#pmRev",b);if(!el)return;const l=REVS.filter(r=>r.project===p.code);
  el.innerHTML=`<h3>نظرها دربارهٔ این پروژه <span class="ltr">${p.code}</span></h3>${revSum(l)}${l.length?`<div class="revs pmr">${l.slice(0,6).map(r=>revCard(r,false)).join("")}</div>`:`<p class="mut sm">هنوز نظری برای این پروژه ثبت نشده.</p>`}<button class="btn b-ghost b-sm" type="button" id="pmRw">نظر و امتیاز شما دربارهٔ این پروژه</button>`;
@@ -590,7 +604,23 @@ cform();
 const UNRE=/^[a-z0-9_.]{3,20}$/;
 async function localSignup(un,pw,prof){const a=LS.get("fi_accts",{});if(a[un])return {err:"taken"};const s=SEC.salt();a[un]={s,h:await SEC.pbk(pw,s),user:prof,fav:FAV,created:new Date().toISOString().slice(0,10),at:Date.now()};LS.set("fi_accts",a);LS.set("fi_local_sess",un);return {ok:true}}
 async function localLogin(un,pw){const a=LS.get("fi_accts",{})[un];const h=a?await SEC.pbk(pw,a.s):await SEC.pbk(pw,"x");if(!a||!SEC.ctEq(h,a.h))return {err:"bad"};LS.set("fi_local_sess",un);return {ok:true,profile:{data:{user:a.user,fav:a.fav,alerts:a.alerts}}}}
-function adminHi(a){open(`<div class="in" style="text-align:center"><img src="img/logo192.webp" alt="" width="76" height="76" style="margin:0 auto 12px;border-radius:20px;box-shadow:0 0 40px rgba(44,196,182,.35)"><h3 style="font-size:24px;margin-bottom:8px">مدیر عزیز، خوش آمدید 👋</h3><p class="mut" style="margin-bottom:18px">${a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد."}<br>برای دیدن درخواست‌ها، کاربران، پروژه‌ها و تنظیمات وارد پنل مدیریت شوید.</p><a class="btn b-gold" href="admin.html" style="width:100%">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" id="ahStay" style="width:100%;margin-top:8px">فعلاً در سایت می‌مانم</button></div>`);$("#ahStay").onclick=close;admLink()}
+/* welcome after signing in: its own layer (not the window system, so closing the sign-in window cannot take it away).
+   Clients: closes by itself after a few seconds or with a tap. Admins: stays until they choose the panel or the site. */
+function welcome(kind,a){const old=$("#welc");if(old)old.parentNode.removeChild(old);
+ const nm=U?(U.name||U.un):"",adm=kind==="admin",isNew=kind==="new";
+ const w=document.createElement("div");w.id="welc";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");w.setAttribute("aria-labelledby","welcT");
+ w.innerHTML=`<div class="wc"><button class="wx" type="button" aria-label="بستن">✕</button><div class="wlogo"><img src="img/logo192.webp" alt="" width="84" height="84"><i aria-hidden="true"></i></div>
+ <small class="weye">${adm?"پنل مدیریت فرصت استانبول":isNew?"حساب شما ساخته شد":"خوش برگشتید"}</small>
+ <h2 id="welcT"><span>خوش آمدید</span><b dir="auto">${esc(nm)}</b></h2>
+ <p>${adm?(a&&a.owner?"شما مدیر اصلی فرصت استانبول هستید و به همهٔ بخش‌ها دسترسی دارید.":"حساب شما دسترسی مدیریت دارد.")+" درخواست‌ها، کاربران، نظرها، پروژه‌ها و تنظیمات در پنل مدیریت است.":isNew?"از این به بعد علاقه‌مندی‌ها، درخواست‌ها و نظرهای شما در حسابتان می‌ماند.":"علاقه‌مندی‌ها و درخواست‌های شما آماده است."}</p>
+ <div class="wbtn">${adm?`<a class="btn b-gold" href="admin.html">ورود به پنل مدیریت</a><button class="btn b-ghost" type="button" data-wc>فعلاً در سایت می‌مانم</button>`:`<button class="btn b-gold" type="button" data-wgo="projects">دیدن پروژه‌ها</button><button class="btn b-ghost" type="button" data-wacc>حساب من</button>`}</div>
+ ${adm?"":`<span class="wbar" aria-hidden="true"></span>`}</div>`;
+ document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add("on"));
+ let tm=0;const shut=()=>{clearTimeout(tm);w.classList.remove("on");setTimeout(()=>w.parentNode&&w.parentNode.removeChild(w),420);document.removeEventListener("keydown",key)};
+ const key=e=>{if(e.key==="Escape")shut()};document.addEventListener("keydown",key);
+ w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".wx,[data-wc]"))shut();const g=e.target.closest("[data-wgo]");if(g){shut();goPage(g.dataset.wgo)}if(e.target.closest("[data-wacc]")){shut();setTimeout(acct,200)}});
+ if(!adm)tm=setTimeout(shut,5200);const f=w.querySelector(adm?".btn":".wx");f&&f.focus({preventScroll:true});if(adm)admLink()}
+function adminHi(a){welcome("admin",a)}
 function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";let dk=$("#admDock");if(!dk){dk=document.createElement("div");dk.id="admDock";dk.setAttribute("aria-label","ابزار مدیر");document.body.appendChild(dk)}a.innerHTML="🔐 <span>پنل مدیریت</span>";dk.appendChild(a);
  if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();dk.appendChild(e)}fitNav()}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
@@ -651,7 +681,11 @@ function acct(){if(U)return accPanel();
    SU={un,pw,name:n,g,phone:w,bud:SU&&SU.bud||0,pref:SU&&SU.pref};AM="up2";acct();return}
   btn.disabled=true;const r=DB.cloud?await DB.userLogin(un,pw):await localLogin(un,pw);btn.disabled=false;
   if(!r.ok){if(SEC.fail(un))E.textContent="به دلیل تلاش‌های ناموفق، ورود چند دقیقه قفل شد.";else E.textContent=r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":"نام کاربری یا رمز عبور درست نیست.";return}
-  SEC.ok(un);const d=(r.profile&&r.profile.data)||{};U={un,...(d.user||{name:un}),alerts:d.alerts||{newp:true,price:true},since:(r.profile&&r.profile.created_at||"").slice(0,10)};FAV=[...new Set([...(d.fav||[]),...FAV])];saveUser();close();afterLogin(false);if(r.admin)adminHi(r.admin)}}
+  SEC.ok(un);const pr=r.profile||{},d=pr.data||{},du=d.user||{},prev=LS.get("fi_owner","");
+  if(prev&&prev!==un)wipePersonal();else if(!prev)wipePersonal(true);   /* someone else's data goes; this visitor's own favourites (made before signing in) stay */
+  U={...du,un,name:(pr.name||du.name||un).trim(),phone:pr.phone||du.phone||"",alerts:d.alerts||{newp:true,price:true},since:(pr.created_at||"").slice(0,10)};
+  FAV=[...new Set([...(d.fav||[]),...(prev?[]:FAV)])];LS.set("fi_owner",un);if(!r.admin&&DB.isAdmin&&DB.isAdmin())try{DB.adminLogout()}catch(e){}
+  saveUser();close();afterLogin(false);if(r.admin)adminHi(r.admin)}}
 function signStep2(){const b=drawer(`<div class="dh"><img src="img/logo192.webp" alt="" width="54" height="54"><div><h3>سلیقهٔ شما، \u2068${esc(SU.name)}\u2069</h3><p class="mut sm">با این جواب‌ها ملک‌های مناسب شما را جدا می‌کنیم. هر وقت بخواهید عوضشان کنید.</p></div></div>
  <div class="steps2"><i class="on"></i><i class="on"></i><span>قدم ۲ از ۲: چه ملکی می‌خواهید؟</span></div>
  ${prefForm(SU)}
@@ -665,11 +699,13 @@ function signStep2(){const b=drawer(`<div class="dh"><img src="img/logo192.webp"
   const r=DB.cloud?await DB.userSignup(SU.un,SU.pw,prof):await localSignup(SU.un,SU.pw,prof);btn.disabled=false;btn.textContent="ساخت حساب ✓";
   if(!r.ok){E.textContent=r.err==="taken"?"این نام کاربری قبلاً گرفته شده. برگردید و نام دیگری بنویسید.":r.err==="rate"?"تلاش زیاد؛ کمی بعد امتحان کنید.":r.err==="weak"?"رمز ضعیف است.":"ثبت‌نام انجام نشد؛ اینترنت را چک کنید.";return}
   U={un:SU.un,...prof,alerts:{newp:true,price:true},since:new Date().toISOString().slice(0,10)};SU=null;AM="in";AT="sug";saveUser();afterLogin(true);accPanel()}}
-function afterLogin(isNew){accLabel();$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();toast(isNew?`خوش آمدید \u2068${U.name}\u2069! حساب شما ساخته شد.`:`\u2068${U.name}\u2069، خوش برگشتید.`)}
+/* forms that show the visitor's name are drawn again for the account that is signed in now */
+function formsFresh(){try{revForm()}catch(e){}try{support()}catch(e){}try{bell()}catch(e){}}
+function afterLogin(isNew){LS.set("fi_owner",U?U.un:"");formsFresh();if(RVBACK){RVBACK=false;setTimeout(()=>goPage("reviews"),300);setTimeout(()=>{const f=$("#rvBox");f&&f.scrollIntoView({behavior:"smooth",block:"center"})},900)}accLabel();$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();(SEC&&SEC.adminOn&&SEC.adminOn()?0:welcome(isNew?"new":"back"))}
 async function logout(){try{if(DB.cloud)await Promise.race([DB.userLogout(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{if(DB.isAdmin&&DB.isAdmin())await Promise.race([DB.adminLogout(),new Promise(r=>setTimeout(r,2000))])}catch(e){}
- LS.set("fi_local_sess",null);LS.del?LS.del("fi_user"):LS.set("fi_user",null);U=null;FAV=[];LS.set("fi_fav",[]);AT="sug";close();const a=$("#navAdm");if(a)a.remove();
- $("#nFav").textContent="";accLabel();const eb=$("#editB");if(eb){liveEdit(false);eb.remove()}toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform()}
+ LS.set("fi_local_sess",null);try{localStorage.removeItem("fi_user")}catch(e){}U=null;wipePersonal();LS.set("fi_owner","");AT="sug";close();const a=$("#navAdm");if(a)a.remove();
+ $("#nFav").textContent="";accLabel();const eb=$("#editB");if(eb){liveEdit(false);eb.remove()}toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform();formsFresh()}
 function pcard(p,m,kind){const ph=(p.img||[])[0];return `<div class="pc" data-c="${p.code}">${ph?`<img src="${esc(im(ph,"p").j)}" alt="" loading="lazy">`:'<span class="noimg">🏙</span>'}
  <div class="pcb"><div class="pct"><b class="gold">${p.code}</b>${kind==="sug"?`<span class="mt" style="--m:${m.s}%">${fa(m.s)}٪ تناسب</span>`:""}</div><div class="pcn">${esc(p.fa)}</div><div class="sm mut"><span>${esc(p.area)}</span> · ${p.min?`<span>از</span> <bdi>${money(p.min)}</bdi>`:"<span>قیمت: استعلام</span>"}</div>
  ${kind==="sug"&&m.r.length?`<div class="mwhy">${m.r.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>`:""}</div>
@@ -946,3 +982,13 @@ if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return
 pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
+/* floating assistant and WhatsApp buttons: they slide away while reading down the page and come back on scrolling up,
+   at the top and at the very end of the page; small movements are ignored; not while the assistant is open */
+(function(){const f=document.getElementById("fab");if(!f)return;let last=scrollY,acc=0,hid=false,raf=0;
+ const set=h=>{if(h===hid)return;hid=h;f.classList.toggle("fhid",h)};
+ addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=scrollY,d=y-last;last=y;
+  if(f.classList.contains("open")||document.body.classList.contains("lock")){set(false);acc=0;return}
+  const end=y+innerHeight>=document.documentElement.scrollHeight-40;
+  if(y<140||end){set(false);acc=0;return}
+  if(d>0===acc>0)acc+=d;else acc=d;
+  if(acc>48)set(true);else if(acc<-36)set(false)})},{passive:true})})();

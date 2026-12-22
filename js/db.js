@@ -122,9 +122,11 @@ async function admins(){return rpc("list_admins",{},"adm")}
 async function fails(){if(!cloud)return [];return rpc("list_fails",{},"adm")}
 async function unfail(ip){return rpc("clear_fail",{ip},"adm")}
 async function addAdmin(email,perms){return rpc("add_admin",{email:mail(email),perms},"adm")}
+/* delete a user completely (needs update 4 of forsat-schema.sql); before that, only the profile row is removed. Their reviews stay. */
+async function deleteUser(id){if(!cloud)return remove("profiles",id);try{return await req("/rest/v1/rpc/delete_user",{method:"POST",body:{target:id},kind:"adm"})}catch(e){if(e&&(e.status===404||/PGRST202|function/i.test(String(e.message||""))))return remove("profiles",id);throw e}}
 async function removeAdmin(uid){return rpc("remove_admin",{uid},"adm")}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
 
-window.FIDB={cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
+window.FIDB={deleteUser,cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
  adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword,fails,unfail};
 })();

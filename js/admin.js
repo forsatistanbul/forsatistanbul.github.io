@@ -110,7 +110,7 @@ function users(v){v.innerHTML=`<div class="vh"><h1>کاربران <span class="m
   $("#ut").innerHTML=`<tr><th>نام</th><th>نام کاربری</th><th>واتساپ</th><th>جنسیت</th><th>بودجه</th><th>علاقه‌مندی‌ها</th><th>عضویت</th><th>آخرین بازدید</th><th></th></tr>`+a.map(u=>{const d=u.data||{},us=d.user||{};const ph=u.phone||us.phone||"";
    return `<tr data-id="${esc(u.id)}"><td>${esc(u.name||us.name||"")}</td><td class="ltr">${esc(u.username||"")}</td><td class="ltr">${esc(ph)}</td><td>${{m:"آقا",f:"خانم"}[u.gender||us.g]||"—"}</td><td>${us.bud?"$"+Number(us.bud).toLocaleString("en-US"):"—"}</td><td>${(d.fav||[]).map(esc).join("، ")||"—"}</td><td class="sm">${u.created_at?dt(u.created_at).split("،")[0]:""}</td><td class="sm">${u.last_seen?dt(u.last_seen):""}</td>
    <td><div class="row-act">${ph?`<a href="https://wa.me/${waNum(ph)}" target="_blank" rel="noopener">واتساپ</a>`:""}<button class="d" type="button">حذف</button></div></td></tr>`}).join("")||'<tr><td colspan="9" class="mut">هنوز کاربری ثبت‌نام نکرده.</td></tr>';
-  $$("#ut .d").forEach(b=>b.onclick=async()=>{const id=b.closest("tr").dataset.id;if(!confirm("اطلاعات این کاربر حذف شود؟"))return;try{await DB.remove("profiles",id);USERS=USERS.filter(u=>String(u.id)!==id);draw(q)}catch(e){toast("حذف نشد: "+e.message)}})};
+  $$("#ut .d").forEach(b=>b.onclick=async()=>{const id=b.closest("tr").dataset.id;if(!confirm("اطلاعات این کاربر حذف شود؟"))return;try{await (DB.deleteUser?DB.deleteUser(id):DB.remove("profiles",id));USERS=USERS.filter(u=>String(u.id)!==id);draw(q)}catch(e){toast("حذف نشد: "+e.message)}})};
  draw("");$("#uq").oninput=e=>draw(e.target.value.trim().toLowerCase())}
 
 /* ---------- projects ---------- */

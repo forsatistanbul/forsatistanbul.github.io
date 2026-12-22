@@ -1146,6 +1146,61 @@ html[dir=rtl] .rvpick>div{direction:rtl}
 html.light .rvst svg{fill:rgba(11,36,51,.16)}html.light .rvst i.on svg{fill:#c9932f}html.light .rvbars em{background:#c9932f}html.light .rvpick button svg{stroke:#b9832a}html.light .rvpick button.on svg{fill:#d4a44c}html.light .rvc svg{fill:#c9932f}html.light .pmrev{border-top-color:rgba(11,36,51,.1)}html.light .rvform{border-color:rgba(11,36,51,.09)}
 
 .rvsa small{font-size:14px!important;font-weight:600}html.light .rvp{background:rgba(15,125,116,.1);color:#0f7d74}.rvp{color:#2cc4b6}.rev blockquote[dir=auto]{text-align:start}
+
+#fab{transition:transform .38s var(--ease,ease),opacity .3s}
+#fab.fhid{transform:translateY(160%);opacity:0;pointer-events:none}
+
+/* one look for every message box: deep navy glass, white text, turquoise edge; the same in day and night so it is always readable */
+#toast{background:rgba(7,28,41,.96)!important;color:#f4efe4!important;border:1px solid rgba(44,196,182,.45)!important;box-shadow:0 18px 50px -18px rgba(0,0,0,.55)!important;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:700;padding:13px 22px;max-width:min(92vw,520px);text-align:center;line-height:1.7}
+#toast:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2cc4b6;box-shadow:0 0 0 4px rgba(44,196,182,.2);margin-inline-end:10px;vertical-align:middle}
+/* welcome after signing in */
+#welc{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:20px;background:rgba(2,10,16,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
+#welc.on{opacity:1}
+#welc .wc{position:relative;width:min(440px,100%);padding:34px 28px 28px;border-radius:28px;text-align:center;color:#f4efe4;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 0%,rgba(44,196,182,.22),transparent 60%),linear-gradient(160deg,#0c2b3b,#061923);border:1px solid rgba(44,196,182,.35);
+ box-shadow:0 40px 90px -30px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(18px) scale(.96);transition:transform .55s cubic-bezier(.2,.9,.2,1.15)}
+#welc.on .wc{transform:none}
+#welc .wx{position:absolute;top:14px;inset-inline-end:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);color:#f4efe4;border:1px solid rgba(255,255,255,.14);font-size:15px;cursor:pointer}
+#welc .wlogo{position:relative;width:96px;height:96px;margin:0 auto 14px;display:grid;place-items:center}
+#welc .wlogo img{border-radius:24px;box-shadow:0 0 0 3px rgba(212,164,76,.75),0 12px 40px rgba(44,196,182,.35)}
+#welc .wlogo i{position:absolute;inset:-8px;border-radius:30px;border:1.5px solid rgba(44,196,182,.5);animation:wcRing 2.6s ease-out infinite}
+@keyframes wcRing{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+#welc .weye{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#9ff3e8;padding:5px 14px;border-radius:20px;background:rgba(44,196,182,.12);border:1px solid rgba(44,196,182,.3)}
+#welc h2{margin:14px 0 10px;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+#welc h2 span{font-size:17px;font-weight:700;color:#cfe0e6}
+#welc h2 b{font-size:clamp(26px,7vw,34px);font-weight:900;background:linear-gradient(90deg,#ffffff,#9ff3e8 55%,#e6c27a);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+#welc p{margin:0 0 20px;font-size:14.5px;line-height:1.9;color:#cfdbe2}
+#welc .wbtn{display:grid;gap:10px}
+#welc .wbtn .btn{width:100%;justify-content:center}
+#welc .b-ghost{background:rgba(255,255,255,.07)!important;color:#f4efe4!important;border:1px solid rgba(255,255,255,.18)!important}
+#welc .wbar{position:absolute;bottom:0;inset-inline-start:0;height:3px;width:100%;background:linear-gradient(90deg,#2cc4b6,#e6c27a);transform-origin:left;animation:wcBar 5.2s linear forwards}
+html[dir=rtl] #welc .wbar{transform-origin:right}
+@keyframes wcBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#welc .wlogo i{animation:none}#welc .wc{transition:none}}
+html.lite #welc,html.lite #toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* review sign-in prompt */
+.rvgate{text-align:center}.rvgate .rvgo{justify-content:center}.rvgate p{max-width:460px;margin:0 auto 16px}
+.rvgi{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(212,164,76,.14);margin-bottom:6px}.rvgi svg{width:26px;height:26px;fill:#d4a44c}
+.rvme b{display:block;padding:12px 14px;border-radius:14px;background:rgba(44,196,182,.08);border:1px dashed rgba(44,196,182,.35)}
+/* typed text is always readable, also when the browser fills a field in */
+input,select,textarea{color:inherit}
+input::placeholder,textarea::placeholder{color:currentColor;opacity:.5}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:#f4efe4;-webkit-box-shadow:0 0 0 1000px #0b2433 inset;caret-color:#f4efe4;transition:background-color 9999s}
+html.light input:-webkit-autofill,html.light input:-webkit-autofill:hover,html.light input:-webkit-autofill:focus,html.light textarea:-webkit-autofill,html.light select:-webkit-autofill{-webkit-text-fill-color:#0b2433;-webkit-box-shadow:0 0 0 1000px #eef8f6 inset;caret-color:#0b2433}
+select option{color:#0b2433;background:#fff}
+
+/* contrast fixes found by the automatic check (day mode) */
+html.light .facts{color:#4b5d6b}
+.b-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#22b3a4)}
+html.light td .gold,html.light b.gold,html.light a.brand small{color:#0b7a73}
+html.light .path .tag{color:#9c3217}
+html.light #menu.glass a.hot,html.light #menu.glass a.hot span{color:#a3271a}
+html.light main>section:not(#story):not(#hero) .eyebrow{color:#0a6e67}
+html.light .cur button.on{color:#075a54}
+
+html.light .b-gold,html.light .accb{background:linear-gradient(135deg,#119488,#0a6e67)!important;color:#fff!important}
+html.light .path .tag{color:#9c2a1d}
 /* ===== day mode (generated by tools/light.py) ===== */
 html.light #tick{background:#efe7da}
 html.light header.nav.solid{background:rgba(255,252,246,0.82)}

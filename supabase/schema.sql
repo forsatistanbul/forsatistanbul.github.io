@@ -1,4 +1,4 @@
--- Forsat Istanbul database (Supabase): the whole database in one file (includes updates 2 and 3).
+-- Forsat Istanbul database (Supabase): the whole database in one file (includes updates 2, 3 and 4).
 -- Run in: Supabase → SQL Editor → New query → paste all → Run.
 -- Safe to run again and again: it only creates what is missing and replaces functions and policies.
 -- It never deletes or resets users, admins, reviews, requests, visits or settings.
@@ -87,11 +87,107 @@ begin
   if coalesce(p->>'src','') not in ('request','call','wa','ai','ticket','guide') then raise exception 'bad src'; end if;
   insert into leads(src,vid,dev,text,uid,ip) values(p->>'src',left(p->>'vid',20),left(p->>'dev',20),left(p->>'text',3000),auth.uid(),v_ip);
 end $$;
-create or replace function public.add_review(p jsonb) returns void language plpgsql security definer set search_path=public as $$
+-- update 4: swear words in reviews and names are masked (f***), the review itself is kept. Ordinary words are left alone:
+-- only whole words (or a stem with its endings) are matched, after undoing the usual tricks (spaces or dots between letters,
+-- repeated letters, half-spaces, Arabic letter forms, digits for letters).
+create or replace function public.rv_norm(w text,fold boolean) returns text language sql immutable as $$
+  select regexp_replace(
+    case when fold then translate(translate(x,'çşğıöüâîû','csgiouaiu'),'013457@$','oieastas') else x end,
+    '(.)\1+','\1','g')
+  from (select regexp_replace(translate(lower(w),'يكةأإآؤۀئىٱ','یکهاااوهییا'),'[ًٌٍَُِّْـ‌‍‎‏]','','g') x) s
+$$;
+create or replace function public.rv_bad(n text,raw text) returns boolean language plpgsql immutable as $$
+declare
+  -- exact words (an ending such as -ha, -i, -s, -ler is allowed after them)
+  ex text[]:=array['جنده','جندگی','مادرجنده','ننهجنده','جاکش','جاکشی','کسکش','کصکش','کسخل','کصخل','کسشر','کصشر','کسشعر','کصشعر','کسننه','کصننه','کصکلک','کسکلک','کسده','کصده','خارکسده','خارکصده','خوارکسده','خوارکصده','کسامک','کصامک',
+    'کیر','کیری','کیرم','کیرت','کیرخر','کیرمو','کونی','کونکش','کونده','کونیه','حرومزاده','حرامزاده','بیناموس','بیشرف','گوه','گهخور','گوهخور','رید','ریدم','ریدی','رینی','لاشی','قرمساق','دیوث','دیوس','پفیوز','ننتو','پدرسگ','پدرسوخته','تخمی','تخمسگ','سگپدر','بیپدر','بیپدرمادر','الدنگ',
+    'شرموطه','عرص','منیوک','زب','طیز','قحبه','خول','متناک','کسختک','کسخت',
+    'jende','jendeh','jendegi','madarjende','madarjendeh','nanejende','jakesh','jaakesh','kaskesh','koskesh','kosekesh','koskhol','kosshe','koskholi','kosnane','kiram','kiri','kiret','kirkhar','kirmo','kooni','kuni','koonkesh','haroomzade','haramzade','haromzade','binamoos','binamus','bisharaf','gooh','gooz','ridam','ridi','lashi','ghoromsagh','dayus','dayoos','pofyooz','pedarsag','pedarsookhte','tokhmi','sharmouta','sharmuta','manyok','kahba',
+    'fuck','fucker','fuckers','fucking','fuckin','fucked','motherfucker','mf','wtf','stfu','shit','bullshit','shitty','bitch','bitches','bastard','asshole','cunt','whore','slut','wanker','twat','retard','faggot','fag','dickhead','douchebag','jackass','scumbag',
+    'amk','aq','amq','aminakoyim','aminakoyayim','aminakoydugum','amcik','orospu','orosbu','siktir','sikerim','sikeyim','siktim','yarrak','yarak','yarram','ibne','kahpe','pezevenk','gavat','serefsiz','pust','dalyarak','gotveren'];
+  -- stems that may start a longer word (four letters or more)
+  st text[]:=array['fuck','motherf','bullsh','bitch','asshol','cunt','whore','slut','wank','faggot','orospu','siktir','sikerim','sikey','yarrak','pezeven','serefsiz','aminako','amcik','gotver','dalyar',
+    'جنده','مادرجند','جاکش','کسکش','کصکش','کسخل','کصخل','کسشر','کصشر','کسشعر','کصشعر','حرومزاد','حرامزاد','بیناموس','قرمساق','شرموط','منیوک','متناک','قحبه','کیرخر','کونکش',
+    'jende','madarjend','jakesh','kaskesh','koskesh','koskhol','haroomzad','haramzad','binamoo','ghoromsag','sharmout'];
+  -- checked before folding, so that ordinary words they would fold into stay untouched (göt → got, piç → pic)
+  rw text[]:=array['sik','sikik','göt','götü','götün','götveren','piç','piçler','şerefsiz','puşt'];
+  sfx text[]:=array['','ها','های','هایی','ای','ی','یی','ه','ا','ان','ات','ت','ش','م','تون','شون','مون','s','es','ed','er','ers','y','ler','lar','i','e','a','in','un','u','ı'];
+  x text; s text;
 begin
-  if (select count(*) from reviews r where r.ip=req_ip() and t>now()-interval '1 day')>=5 then raise exception 'rate'; end if;
-  insert into reviews(name,text,stars,project,uid,ip,approved) values(left(p->>'name',40),left(p->>'text',800),greatest(1,least(5,coalesce((p->>'stars')::int,5))),left(p->>'project',12),auth.uid(),req_ip(),true);
+  if n is null or n='' then return false; end if;
+  if rv_norm(raw,false)=any(select rv_norm(r,false) from unnest(rw) r) then return true; end if;
+  if n=any(select rv_norm(q,true) from unnest(ex) q) then return true; end if;
+  foreach s in array sfx loop
+    if s<>'' and right(n,char_length(s))=s and char_length(n)-char_length(s)>=2 then
+      x:=left(n,char_length(n)-char_length(s));
+      if x=any(select rv_norm(q,true) from unnest(ex) q) then return true; end if;
+    end if;
+  end loop;
+  foreach s in array st loop
+    if char_length(rv_norm(s,true))>=4 and left(n,char_length(rv_norm(s,true)))=rv_norm(s,true) then return true; end if;
+  end loop;
+  return false;
 end $$;
+create or replace function public.rv_clean(t text) returns text language plpgsql immutable as $$
+declare
+  sep text:='[][[:space:].,!?؟،؛:;"''(){}«»_*/\\|~^+=<>#%&…٬٫-]';
+  tok text[]:='{}'; isw boolean[]:='{}'; m text[]; i int; j int; k int; run text; w text; out text:='';
+  zh text[]:=array['傻逼','煞笔','傻b','操你','肏','他妈的','你妈的','婊子','贱人','王八蛋','狗日','屌','鸡巴','尼玛','草泥马','去死吧','滚蛋','混蛋','妈逼','傻屌'];
+begin
+  if t is null then return null; end if;
+  for m in select regexp_matches(t,'('||sep||'+)|((?:(?!'||sep||').)+)','g') loop
+    if m[1] is not null then tok:=tok||m[1]; isw:=isw||false; else tok:=tok||m[2]; isw:=isw||true; end if;
+  end loop;
+  -- whole words
+  for i in 1..coalesce(array_length(tok,1),0) loop
+    if isw[i] and rv_bad(rv_norm(tok[i],true),tok[i]) then tok[i]:=left(tok[i],1)||repeat('*',greatest(2,char_length(tok[i])-1)); isw[i]:=false; end if;
+  end loop;
+  -- letters split by spaces or dots ("f u c k", "ک.ی.ر"): join runs of single letters
+  i:=1;
+  while i<=coalesce(array_length(tok,1),0) loop
+    if isw[i] and char_length(tok[i])=1 then
+      j:=i; run:=tok[i];
+      while j+2<=array_length(tok,1) and not isw[j+1] and char_length(tok[j+1])<=2 and position(E'\n' in tok[j+1])=0 and isw[j+2] and char_length(tok[j+2])=1 loop
+        j:=j+2; run:=run||tok[j];
+      end loop;
+      if j>i and rv_bad(rv_norm(run,true),run) then
+        for k in i..j loop if isw[k] then tok[k]:='*'; end if; end loop;
+        tok[i]:=left(run,1);
+      end if;
+      i:=j+1;
+    else i:=i+1; end if;
+  end loop;
+  for i in 1..coalesce(array_length(tok,1),0) loop out:=out||tok[i]; end loop;
+  -- Chinese has no spaces between words: mask the known phrases wherever they are
+  foreach w in array zh loop out:=replace(out,w,repeat('*',char_length(w))); end loop;
+  return out;
+end $$;
+-- update 4 (22 Dec): only signed-in visitors can review; the name comes from their account, the stars must be chosen (1 to 5)
+create or replace function public.add_review(p jsonb) returns void language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_name text; v_st int; v_txt text:=trim(coalesce(p->>'text',''));
+begin
+  if v_uid is null then raise exception 'auth'; end if;
+  select coalesce(nullif(trim(pr.name),''),pr.username) into v_name from profiles pr where pr.id=v_uid;
+  if v_name is null then raise exception 'auth'; end if;
+  if coalesce(p->>'stars','') !~ '^[1-5]$' then raise exception 'stars'; end if;
+  v_st:=(p->>'stars')::int;
+  if length(v_txt)<3 then raise exception 'text'; end if;
+  if (select count(*) from reviews r where (r.uid=v_uid or r.ip=req_ip()) and r.t>now()-interval '1 day')>=5 then raise exception 'rate'; end if;
+  insert into reviews(name,text,stars,project,uid,ip,approved) values(left(rv_clean(v_name),40),left(rv_clean(v_txt),800),v_st,left(p->>'project',12),v_uid,req_ip(),true);
+end $$;
+-- update 4: deleting a user in the panel removes the account itself (it can no longer sign in);
+-- their reviews and requests stay on the site with the name they had (uid becomes empty). Admins cannot be deleted this way.
+create or replace function public.delete_user(target uuid) returns void language plpgsql security definer set search_path=public,auth as $$
+begin
+  if not is_admin('users') then raise exception 'denied'; end if;
+  if exists(select 1 from admins a where a.uid=target) then raise exception 'admin'; end if;
+  update reviews set uid=null where uid=target;
+  update leads set uid=null where uid=target;
+  delete from profiles where id=target;
+  delete from auth.users where id=target;
+end $$;
+revoke all on function public.delete_user(uuid) from public, anon;
+grant execute on function public.delete_user(uuid) to authenticated;
 create or replace function public.log_visit(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 begin
   if (select count(*) from visits v where v.ip=req_ip() and t>now()-interval '1 hour')>=60 then return; end if;
