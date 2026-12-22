@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
+<style>html.i18w body{visibility:hidden}</style>
 <script>/* weak phone/computer or very slow line → html.lite: the same page, without blurs and endless motion (rules at "lite" in the CSS).
    Known at once from the device, otherwise measured during the first scroll and remembered for a week. ?lite=1 / ?lite=0 to test. */
 (function(){var D=document.documentElement,N=navigator,C=N.connection||{},K="fi_lite",v=null,q=/[?&]lite=([01])/.exec(location.search);
@@ -14,11 +15,13 @@ addEventListener("load",function(){setTimeout(function(){addEventListener("scrol
   if(t-t0<2000)return requestAnimationFrame(f);
   if(n<50||bad>5){D.classList.add("lite");try{localStorage.setItem(K,JSON.stringify({t:Date.now()}))}catch(e){}}})
 },{passive:true,once:true})},3000)})})();</script>
-<script>/* files loaded later by the scripts, with the hash of each file (filled in by tools/stamp.js) */window.FI_V={"js/ai-data.js":"1cd6776f05","js/ai.js":"d99e49329a","js/map.js":"bb3c2f3c6c","data/map-ist.js":"9b9ff34250","css/map.css":"5467d62601","lang/ar.js":"a0ad2df91a","lang/en.js":"88d0844a76","lang/tr.js":"023c7abf96","lang/zh.js":"bcee944bfb"}</script>
+<script>/* files loaded later by the scripts, with the hash of each file (filled in by tools/stamp.js) */window.FI_V={"js/ai-data.js":"1cd6776f05","js/ai.js":"d99e49329a","js/map.js":"bb3c2f3c6c","data/map-ist.js":"9b9ff34250","css/map.css":"5467d62601","lang/ar.js":"7f5898a5e1","lang/en.js":"88d0844a76","lang/tr.js":"023c7abf96","lang/zh.js":"bcee944bfb"}</script>
 <script>/* a .webp or small copy that is missing: use the .jpg */addEventListener("error",function(e){var t=e.target,p=t&&t.tagName==="IMG"&&t.parentNode,j;if(!p)return;if(j=t.dataset.j){t.dataset.j="";t.src=j;return}if(p.nodeName==="PICTURE"&&p.querySelector("source"))p.querySelectorAll("source").forEach(function(s){s.remove()})},true)</script>
 <script>try{if(localStorage.getItem("fi_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
 <script>try{if(sessionStorage.getItem("fi_lgx"))document.documentElement.classList.add("lgx-in")}catch(e){}</script>
-<script>/* language: ?lang= or the visitor's last choice; Persian is the default */(function(){var A=["fa","en","tr","ar","zh"],q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1],L=q;if(A.indexOf(L)<0){try{L=localStorage.getItem("fi_lang")}catch(e){}}if(A.indexOf(L)<0)L="fa";try{localStorage.setItem("fi_lang",L)}catch(e){}window.FI_LANG=L;window.FI_LOC={fa:"fa-IR",en:"en-GB",tr:"tr-TR",ar:"ar-EG",zh:"zh-CN"}[L];var h=document.documentElement;h.lang=L;h.dir=(L==="fa"||L==="ar")?"rtl":"ltr";h.className+=" lang-"+L;if(L!=="fa")document.write('<script src="lang/'+L+'.js?v='+(FI_V["lang/"+L+".js"]||"")+'"><\/script>')})();</script>
+<script>/* language: the address decides. /en/ /tr/ /ar/ /zh/ (copies of this page made by tools/lang-home.js), the main address is Persian.
+   An old ?lang=xx link moves to its language address. */(function(){var A=["fa","en","tr","ar","zh"],p=(location.pathname.match(/^\/(en|tr|ar|zh)\//)||[])[1],q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1],L=p||"fa";
+if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"");location.replace("/"+q+"/"+s+location.hash);return}try{localStorage.setItem("fi_lang",L)}catch(e){}window.FI_LANG=L;window.FI_LOC={fa:"fa-IR",en:"en-GB",tr:"tr-TR",ar:"ar-EG",zh:"zh-CN"}[L];var h=document.documentElement;h.lang=L;h.dir=(L==="fa"||L==="ar")?"rtl":"ltr";h.className+=" lang-"+L+(L!=="fa"?" i18w":"");if(L!=="fa")setTimeout(function(){h.classList.remove("i18w")},3000);if(L!=="fa")document.write('<script src="lang/'+L+'.js?v='+(FI_V["lang/"+L+".js"]||"")+'"><\/script>')})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* a phone asking for the computer version (Safari "Request Desktop Website", Chrome "Desktop site") says it is a computer but keeps the phone width: give the page a computer width */(function(){var N=navigator,s=screen;if(/Macintosh|X11; Linux|Windows NT/.test(N.userAgent)&&N.maxTouchPoints>1&&Math.min(s.width,s.height)<600){var D=document.documentElement,m=document.querySelector("meta[name=viewport]");if(m)m.content="width=1280";D.classList.add("desk");D.style.webkitTextSizeAdjust=D.style.textSizeAdjust="100%"}})()</script>
 <title>فرصت استانبول | خرید ملک، اقامت و پاسپورت ترکیه</title>
 <meta name="claude:search" content="Persian-language real estate website for Istanbul property, Turkish citizenship and residence. Visitors browse coded projects, use a cost and installment calculator, take a path-finder quiz, chat with an offline assistant and request a consultation. Dark Bosphorus-night look with turquoise and coral, animated skyline intro and scroll story.">
@@ -27,8 +30,8 @@ addEventListener("load",function(){setTimeout(function(){addEventListener("scrol
 <link rel="icon" href="img/icon64.png">
 <link rel="apple-touch-icon" href="img/apple180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="canonical" id="canon" href="https://forsatistanbul.github.io/"><script>if(FI_LANG!=="fa")document.getElementById("canon").href+="?lang="+FI_LANG</script>
-<link rel="alternate" hreflang="fa-IR" href="https://forsatistanbul.github.io/"><link rel="alternate" hreflang="en" href="https://forsatistanbul.github.io/?lang=en"><link rel="alternate" hreflang="tr" href="https://forsatistanbul.github.io/?lang=tr"><link rel="alternate" hreflang="ar" href="https://forsatistanbul.github.io/?lang=ar"><link rel="alternate" hreflang="zh-Hans" href="https://forsatistanbul.github.io/?lang=zh"><link rel="alternate" hreflang="x-default" href="https://forsatistanbul.github.io/">
+<link rel="canonical" id="canon" href="https://forsatistanbul.github.io/">
+<link rel="alternate" hreflang="fa-IR" href="https://forsatistanbul.github.io/"><link rel="alternate" hreflang="en" href="https://forsatistanbul.github.io/en/"><link rel="alternate" hreflang="tr" href="https://forsatistanbul.github.io/tr/"><link rel="alternate" hreflang="ar" href="https://forsatistanbul.github.io/ar/"><link rel="alternate" hreflang="zh-Hans" href="https://forsatistanbul.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://forsatistanbul.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="فرصت استانبول | خانه‌ای میان دو قاره">
 <meta property="og:description" content="پروژه‌های منتخب استانبول، شهروندی و اقامت ترکیه، شفاف و قدم‌به‌قدم.">
@@ -305,7 +308,7 @@ addEventListener("load",function(){setTimeout(function(){addEventListener("scrol
 <script src="js/rates.js?v=28ab6d7f7f"></script>
 <script src="data/projects.js?v=c9cfa2b664"></script>
 <script src="js/kb.js?v=71abefae46"></script>
-<script src="js/i18n.js?v=f1a8c713d9"></script>
-<script src="js/app.js?v=89943d0488"></script>
+<script src="js/i18n.js?v=f1a8c713d9"></script><script>document.documentElement.classList.remove("i18w")</script>
+<script src="js/app.js?v=9075b67419"></script>
 </body>
 </html>

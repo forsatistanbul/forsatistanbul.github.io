@@ -10,3 +10,4 @@ for(const p of ["index.html","admin.html"]){const f=path.join(root,p),t=fs.readF
   .replace(/window\.FI_V=\{[^}]*\}/,()=>"window.FI_V="+JSON.stringify(Object.fromEntries(later.map(x=>[x,h(x)]))));
  if(n!==t)fs.writeFileSync(f,n)}
 console.log("stamped")
+require("./lang-home.js");

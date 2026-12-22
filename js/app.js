@@ -43,7 +43,8 @@ function liveEdit(on){const bar=$("#lebar"),btn=$("#editB");
 /* language switcher */
 const LANGS=[["fa","فارسی"],["en","English"],["tr","Türkçe"],["ar","العربية"],["zh","中文"]],LANG=window.FI_LANG||"fa";
 const LGX={fa:["سلام","فارسی"],en:["Hello","English"],tr:["Merhaba","Türkçe"],ar:["مرحباً","العربية"],zh:["你好","中文"]};
-function setLang(l,ev){try{localStorage.setItem("fi_lang",l);sessionStorage.setItem("fi_lgx",l)}catch(e){}const u=new URL(location.href);if(l==="fa")u.searchParams.delete("lang");else u.searchParams.set("lang",l);
+if(document.querySelector("base"))document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest('a[href^="#"]');if(!x||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||x.target)return;e.preventDefault();const h=x.getAttribute("href");if(h.length>1&&location.hash!==h)location.hash=h;else if(h.length>1)dispatchEvent(new HashChangeEvent("hashchange"))});
+function setLang(l,ev){try{localStorage.setItem("fi_lang",l);sessionStorage.setItem("fi_lgx",l)}catch(e){}const u=new URL(location.href);u.searchParams.delete("lang");u.pathname=l==="fa"?"/":"/"+l+"/";
  const go=()=>{location.href=u.toString()};if(matchMedia("(prefers-reduced-motion: reduce)").matches)return go();
  const o=document.createElement("div");o.id="lgx";o.setAttribute("translate","no");const x=ev&&ev.clientX||innerWidth/2,y=ev&&ev.clientY||60;o.style.setProperty("--x",x+"px");o.style.setProperty("--y",y+"px");
  const g=LGX[l]||["",""];o.innerHTML=`<div class="c"><img src="img/logo192.webp" alt=""><b lang="${l}" dir="${l==="fa"||l==="ar"?"rtl":"ltr"}">${g[0]}</b><small>${g[1]}</small><i></i></div>`;document.body.appendChild(o);
@@ -695,7 +696,7 @@ function similar(p){const a=P.filter(x=>!x.hide&&x.code!==p.code).map(x=>{let s=
   return {x,s,r}}).filter(o=>o.s>=2).sort((a,b)=>b.s-a.s).slice(0,3);
  if(!a.length)return "";
  return `<div class="sim"><h3>پروژه‌های مشابه</h3>${a.map(({x,r})=>`<button type="button" data-c="${x.code}">${(x.img||[])[0]?`<img src="${esc(im(x.img[0],"p").j)}" alt="" loading="lazy">`:'<span class="noimg">🏙</span>'}<span class="si"><b>${esc(x.fa)}</b><small><bdi>${x.code}</bdi>${r.slice(0,2).map(t=>` · <span>${t}</span>`).join("")}</small><em>${x.min?`<i>از</i> ${money(x.min)}`:"استعلام قیمت"}</em></span></button>`).join("")}</div>`}
-function pUrl(c){const l=window.FI_LANG||"fa";return (window.TRD||[]).some(p=>p.code===c&&!p.hide)?location.origin+"/p/"+c+"/"+(l==="fa"?"":l+"/"):location.origin+location.pathname+(l==="fa"?"":"?lang="+l)+"#p/"+c}
+function pUrl(c){const l=window.FI_LANG||"fa";return (window.TRD||[]).some(p=>p.code===c&&!p.hide)?location.origin+"/p/"+c+"/"+(l==="fa"?"":l+"/"):location.origin+"/"+(l==="fa"?"":l+"/")+"#p/"+c}
 
 /* ---------- saved-search alerts: save the filters, get a bell notice when a NEW project matches ---------- */
 var FLAB={cz:"مناسب شهروندی",inst:"اقساطی",u800:"زیر ۸۰۰ هزار دلار",d27:"تحویل تا ۲۰۲۷",you:"پیشنهاد برای شما"};
