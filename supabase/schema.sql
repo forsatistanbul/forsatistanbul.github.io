@@ -1,5 +1,7 @@
--- Forsat Istanbul database (Supabase). Run once in: Supabase → SQL Editor → New query → paste all → Run.
--- Safe to run again: it only creates what is missing and replaces functions/policies.
+-- Forsat Istanbul database (Supabase): the whole database in one file (includes updates 2 and 3).
+-- Run in: Supabase → SQL Editor → New query → paste all → Run.
+-- Safe to run again and again: it only creates what is missing and replaces functions and policies.
+-- It never deletes or resets users, admins, reviews, requests, visits or settings.
 
 -- ============ tables ============
 create table if not exists public.profiles(
@@ -23,6 +25,19 @@ create table if not exists public.visits(
   vid text, dev text, ref text, page text, w int, lang text, ip text);
 create table if not exists public.site_kv(k text primary key, v jsonb, updated_at timestamptz default now());
 create table if not exists public.admin_fails(ip text primary key, n int not null default 0, until timestamptz, at timestamptz default now());
+-- columns that older copies of these tables may lack (nothing happens if they exist)
+alter table public.profiles add column if not exists username text, add column if not exists name text, add column if not exists phone text, add column if not exists gender text,
+  add column if not exists data jsonb not null default '{}'::jsonb, add column if not exists created_at timestamptz not null default now(), add column if not exists last_seen timestamptz;
+alter table public.admins add column if not exists owner boolean not null default false, add column if not exists perms text[] not null default '{}';
+alter table public.leads add column if not exists vid text, add column if not exists dev text, add column if not exists text text, add column if not exists st text not null default 'new',
+  add column if not exists reply text, add column if not exists uid uuid references auth.users on delete set null, add column if not exists ip text;
+alter table public.reviews add column if not exists project text, add column if not exists approved boolean not null default true,
+  add column if not exists uid uuid references auth.users on delete set null, add column if not exists ip text;
+alter table public.visits add column if not exists ref text, add column if not exists page text, add column if not exists w int, add column if not exists lang text, add column if not exists ip text;
+alter table public.site_kv add column if not exists updated_at timestamptz default now();
+alter table public.admin_fails add column if not exists until timestamptz, add column if not exists at timestamptz default now();
+-- update 3: new reviews appear on the site at once (the admin panel can still hide one); existing reviews keep their state
+alter table public.reviews alter column approved set default true;
 create index if not exists leads_t on public.leads(t desc);
 create index if not exists leads_uid on public.leads(uid);
 create index if not exists visits_t on public.visits(t desc);
@@ -150,7 +165,6 @@ drop trigger if exists on_owner_created on auth.users;
 create trigger on_owner_created after insert on auth.users for each row execute function public.make_owner();
 insert into public.admins(uid,owner) select id,true from auth.users where lower(email)='anliayda52@gmail.com' on conflict(uid) do update set owner=true;
 insert into public.admins(uid,owner,perms) select id,false,'{leads,users,projects,reviews,settings}' from auth.users where lower(email)='kianabarnak@forsatistanbul.github.io' on conflict(uid) do nothing;
-delete from public.admins a using auth.users u where u.id=a.uid and lower(u.email)='ayda@forsatistanbul.github.io';
 
 -- ============ every account appears in the admin "users" list ============
 -- A profile row is made for every sign-up (also users created by hand in Supabase), and for older users that have none.
