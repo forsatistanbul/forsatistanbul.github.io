@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <base href="/">
-<style>html.i18w body{visibility:hidden}</style>
+<style>html.i18w body{visibility:hidden}
+
+/* links keep the site's colours even when the browser recolours links */
+html body a:is(:link,:visited){color:var(--lk,inherit)}
+</style>
 <script>/* weak phone/computer or very slow line → html.lite: the same page, without blurs and endless motion (rules at "lite" in the CSS).
    Known at once from the device, otherwise measured during the first scroll and remembered for a week. ?lite=1 / ?lite=0 to test. */
 (function(){var D=document.documentElement,N=navigator,C=N.connection||{},K="fi_lite",v=null,q=/[?&]lite=([01])/.exec(location.search);
@@ -16,7 +20,7 @@ addEventListener("load",function(){setTimeout(function(){addEventListener("scrol
   if(t-t0<2000)return requestAnimationFrame(f);
   if(n<50||bad>5){D.classList.add("lite");try{localStorage.setItem(K,JSON.stringify({t:Date.now()}))}catch(e){}}})
 },{passive:true,once:true})},3000)})})();</script>
-<script>/* files loaded later by the scripts, with the hash of each file (filled in by tools/stamp.js) */window.FI_V={"js/ai-data.js":"1cd6776f05","js/ai.js":"d99e49329a","js/map.js":"bb3c2f3c6c","data/map-ist.js":"9b9ff34250","css/map.css":"5467d62601","lang/ar.js":"b89ad0cad2","lang/en.js":"188c2f1b29","lang/tr.js":"4e5b6eec33","lang/zh.js":"0add7143a9"}</script>
+<script>/* files loaded later by the scripts, with the hash of each file (filled in by tools/stamp.js) */window.FI_V={"js/ai-data.js":"ce0351a775","js/ai.js":"0ab1c5d4fd","js/map.js":"b9052c8867","data/map-ist.js":"9b9ff34250","css/map.css":"7eaebf8030","lang/ar.js":"43ea17f8e5","lang/en.js":"517b08563d","lang/tr.js":"176c483a28","lang/zh.js":"1c42e3f254"}</script>
 <script>/* a .webp or small copy that is missing: use the .jpg */addEventListener("error",function(e){var t=e.target,p=t&&t.tagName==="IMG"&&t.parentNode,j;if(!p)return;if(j=t.dataset.j){t.dataset.j="";t.src=j;return}if(p.nodeName==="PICTURE"&&p.querySelector("source"))p.querySelectorAll("source").forEach(function(s){s.remove()})},true)</script>
 <script>try{if(localStorage.getItem("fi_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
 <script>try{if(sessionStorage.getItem("fi_lgx"))document.documentElement.classList.add("lgx-in")}catch(e){}</script>
@@ -41,9 +45,17 @@ if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a
 <link rel="preload" href="img/hm/TR-001_m01.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width:680px)">
 <link rel="preload" href="img/h/TR-001_0.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width:681px)">
 <link rel="preload" href="fonts/estedad.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=22d70bddb1">
+<link rel="stylesheet" href="css/site.css?v=04714e54d5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://forsatistanbul.github.io/#org","url":"https://forsatistanbul.github.io/","logo":"https://forsatistanbul.github.io/img/app512.png","image":"https://forsatistanbul.github.io/img/og.jpg","telephone":"+905555256752","knowsAbout":["Turkish citizenship by property purchase","Property in Istanbul","Turkish residence permit","خرید ملک در استانبول","شهروندی ترکیه با خرید ملک"],"name":"Forsat Istanbul","alternateName":"فرصت استانبول","description":"Istanbul property, Turkish citizenship and residence for Persian-speaking buyers","areaServed":"Istanbul, Türkiye","knowsLanguage":["fa","en","tr","ar","zh"]}</script>
-<style>html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}</style><style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
+<style>html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}
+
+/* links keep the site's colours even when the browser recolours links */
+html body a:is(:link,:visited){color:var(--lk,inherit)}
+</style><style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}
+
+/* links keep the site's colours even when the browser recolours links */
+html body a:is(:link,:visited){color:var(--lk,inherit)}
+</style></head>
 <body class="lock">
 
 <div id="intro" aria-hidden="true">
@@ -271,7 +283,7 @@ if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a
   <div class="cols">
    <div><a class="flogo" href="#top" aria-label="فرصت استانبول"><img src="img/logo-full.webp" alt="لوگوی فرصت استانبول" width="150" height="150" loading="lazy"></a><p style="margin-top:12px">خرید ملک، شهروندی و اقامت ترکیه برای فارسی‌زبانان. فقط از مسیرهای قانونی.</p></div>
    <div><h5>دسترسی سریع</h5><a href="#services">خدمات ما</a><a href="#projects">پروژه‌ها</a><a href="#compare">مقایسهٔ پروژه‌ها</a><a href="#reviews">نظرات مشتریان</a><a href="#paths">اقامت و پاسپورت</a><a href="#calc">ماشین‌حساب هزینه</a><a href="#districts">محله‌ها و نقشه</a></div>
-   <div><h5>راهنما</h5><a href="#steps">مراحل خرید</a><a href="faq/" id="fFaq">سؤالات پرتکرار</a><a href="#about">درباره ما</a><a href="#reviews">نظر مشتریان</a><a href="knowledge/" class="faO">مرکز دانش</a><a href="#guide">راهنمای رایگان</a><a href="#contact">تماس با ما</a></div>
+   <div><h5>راهنما</h5><a href="#steps">مراحل خرید</a><a href="faq/" id="fFaq">سؤالات پرتکرار</a><a href="#about">درباره ما</a><a href="knowledge/" class="faO">مرکز دانش</a><a href="#guide">راهنمای رایگان</a><a href="#contact">تماس با ما</a></div>
    <div id="fcontact"><h5>ارتباط</h5></div>
    <div class="flang"><h5>زبان</h5><div id="flang"></div></div>
   </div>
@@ -309,8 +321,8 @@ if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a
 <script src="js/db.js?v=45cad47e1a"></script>
 <script src="js/rates.js?v=28ab6d7f7f"></script>
 <script src="data/projects.js?v=c9cfa2b664"></script>
-<script src="js/kb.js?v=71abefae46"></script>
+<script src="js/kb.js?v=f93e6b10f4"></script>
 <script src="js/i18n.js?v=f1a8c713d9"></script><script>document.documentElement.classList.remove("i18w")</script>
-<script src="js/app.js?v=dd4fbd8bf5"></script>
+<script src="js/app.js?v=c4d4e511aa"></script>
 </body>
 </html>

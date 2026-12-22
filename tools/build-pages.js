@@ -4,6 +4,7 @@
    assistants) and sitemap.xml with the language versions linked together.
    Run after changing data/projects.js, lang/*.js or the FAQ in js/app.js:  node tools/build-pages.js  */
 const fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
+const {lockHtml}=require("./lock-colors.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&typeof d==="string"?lockHtml(d):d,...r);
 global.window={};require(path.join(root,"data/projects.js"));const TRD=window.TRD;
 const BASE="https://forsatistanbul.github.io/";
 const LANGS=[["fa","rtl","fa-IR"],["en","ltr","en"],["tr","ltr","tr"],["ar","rtl","ar"],["zh","ltr","zh-Hans"]];

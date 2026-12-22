@@ -312,7 +312,7 @@ function mapSVG(pins){const W=900,H=640,lo=[28.895,29.205],la=[41.205,40.955];
  const gh=[[41.011,28.983],[41.017,28.977],[41.024,28.968],[41.033,28.957],[41.042,28.948],[41.05,28.94],[41.058,28.934],[41.066,28.932]];
  const bos=wb.map((p,i)=>[(p[0]+eb[i][0])/2,(p[1]+eb[i][1])/2]);
  const br=[[[41.045,29.01],[41.045,29.038]],[[41.091,29.047],[41.091,29.068]]];
- const D=[["شیشلی",41.06,28.987],["بشیکتاش",41.043,29.006],["ماسلاک",41.112,29.02],["اتیلر",41.082,29.03],["سارییر",41.168,29.045],["بیوک‌دره",41.157,29.03],["کاغیتهانه",41.085,28.975],["اسکودار",41.025,29.035],["کادیکوی",40.99,29.04],["آتاشهیر",40.99,29.12],["اومرانیه",41.03,29.11],["بیکوز",41.135,29.1],["فاتح",41.012,28.95]];
+ const D=[["شیشلی",41.06,28.987],["بشیکتاش",41.043,29.006],["ماسلاک",41.112,29.02],["اتیلر",41.082,29.03],["ساری‌یر",41.168,29.045],["بیوک‌دره",41.157,29.03],["کاغذخانه",41.085,28.975],["اسکودار",41.025,29.035],["کادیکوی",40.99,29.04],["آتاشهیر",40.99,29.12],["عمرانیه",41.03,29.11],["بیکوز",41.135,29.1],["فاتح",41.012,28.95]];
  const PP=(pins||[]).filter(p=>p.ll).map(p=>({p,x:X(p.ll[1]),y:Y(p.ll[0])})).sort((a,b)=>a.y-b.y),placed=[];
  PP.forEach(q=>{let cy=q.y-31;for(const s of [0,1,2,3]){const ty=[q.y-31,q.y+31,q.y-62,q.y+62][s],tx=q.x;if(!placed.some(r=>Math.abs(r.x-tx)<84&&Math.abs(r.y-ty)<30)){cy=ty;break}}q.cy=cy;placed.push({x:q.x,y:cy})});
  const pinsH=PP.map(({p,x,y,cy})=>`<g class="pin" data-c="${p.code}" tabindex="0" role="link" aria-label="${p.code}">${Math.abs(cy-y)>31?`<path class="lk" d="M${x} ${y}L${x} ${cy}"/>`:""}<circle class="p2" cx="${x}" cy="${y}" r="9"/><circle class="p1" cx="${x}" cy="${y}" r="7"/><circle class="p0" cx="${x}" cy="${y}" r="2.6"/><g class="chip"><rect x="${x-38}" y="${cy-13.5}" width="76" height="27" rx="13.5"/><text x="${x}" y="${cy+5}" text-anchor="middle">${p.code}</text></g></g>`).join("");
@@ -558,14 +558,18 @@ revLoad().then(()=>{revs();revForm()});
 $("#bRev").onclick=()=>{const f=$("#rvBox");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const s=$("#rvS button");s&&s.focus({preventScroll:true})},500)}};
 
 /* ---------- contact ---------- */
+const OFFICE_DEF="استانبول، ترکیه";
+/* offices shown on the site: Tehran (same address as the Greece site); a Turkey office appears when the admin setting "office" holds a real address */
+function offices(){const o=[["دفتر تهران","شهرک غرب، بلوار فرحزادی، بلوار دریا، بین فرحزادی و پاکنژاد، پلاک ۲۳۲، واحد ۲"]];const t=(SET.office||"").trim();if(t&&t!==OFFICE_DEF)o.push(["دفتر ترکیه",t]);return o}
+const officeHTML=()=>offices().map(([t,a])=>`<p class="ofc"><b>${esc(t)}</b><span dir="rtl" lang="fa">${esc(a)}</span></p>`).join("");
 function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener"><i>💬</i><span>واتساپ<br><b class="ltr">+${esc(SET.wa)}</b></span></a>`);
  if(SET.phone)L.push(`<a class="l" href="tel:${esc(SET.phone.replace(/[^\d+]/g,""))}"><i>📞</i><span>تلفن<br><b class="ltr">${esc(SET.phone)}</b></span></a>`);
  if(SET.ig)L.push(`<a class="l" href="https://instagram.com/${esc(SET.ig.replace(/^@/,""))}" target="_blank" rel="noopener"><i>📸</i><span>اینستاگرام<br><b class="ltr">@${esc(SET.ig.replace(/^@/,""))}</b></span></a>`);
  if(SET.tg)L.push(`<a class="l" href="https://t.me/${esc(SET.tg.replace(/^@/,""))}" target="_blank" rel="noopener"><i>✈️</i><span>تلگرام<br><b class="ltr">@${esc(SET.tg.replace(/^@/,""))}</b></span></a>`);
  if(SET.email)L.push(`<a class="l" href="mailto:${esc(SET.email)}"><i>✉️</i><span>ایمیل<br><b class="ltr">${esc(SET.email)}</b></span></a>`);
- $("#cinfo").innerHTML=`<h3>راه‌های ارتباط</h3>${L.join("")}<p style="margin-top:14px">📍 ${esc(SET.office)}<br>🕘 ${esc(SET.hours)}</p>
+ $("#cinfo").innerHTML=`<h3>راه‌های ارتباط</h3>${L.join("")}<div class="ofcs">${officeHTML()}</div><p style="margin-top:10px">🕘 ${esc(SET.hours)}</p>
  <div class="warnbox">⚠️ فقط با شماره‌های همین صفحه در ارتباط باشید. ما هیچ‌وقت نمی‌خواهیم پول را به حساب شخصی واریز کنید؛ پرداخت‌ها فقط به حساب رسمی سازنده یا فروشنده انجام می‌شود. فرصت استانبول فقط از مسیرهای قانونی کار می‌کند.</div>`;
- $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact">فرم مشاورهٔ رایگان</a><a href="#support">پشتیبانی و تیکت</a>`;
+ $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact">فرم مشاورهٔ رایگان</a><a href="#support">پشتیبانی و تیکت</a><address class="fofc">${officeHTML()}</address>`;
  $("#mWa").href=$("#fWa").href=waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}
 cinfo();
 let CMODE="req",SLOT={d:"",s:"",ch:"call"};
@@ -902,7 +906,7 @@ let AI2=null,aiP=null;
 const aiRoot=(()=>{const s=document.querySelector('script[src*="js/app.js"]');return s?s.src.replace(/js\/app\.js.*$/,""):""})();
 const aiJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiRoot+src+(window.FI_V&&FI_V[src]?"?v="+FI_V[src]:"");s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js")).then(()=>{const base=new Set(window.FIKB.map(e=>e.a));
- AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
+ AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,offices,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
 function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
 function aiToggle(on){$("#ai").classList.toggle("on",on);$("#ai").classList.toggle("top",on&&ovl.classList.contains("on"));$("#fab").classList.toggle("open",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}

@@ -98,3 +98,6 @@ html.tswap *,html.tswap *:before,html.tswap *:after{transition:background-color 
 css=css.rstrip()+'\n'+MARK+'\n'+gen+'\n'+VARS+END+'\n'
 open(R+'css/site.css','w').write(css)
 print(len(gen.splitlines()),'rules')
+# links keep their colours even when a browser or add-on recolours links (see tools/lock-colors.js)
+import subprocess
+subprocess.run(['node',R+'tools/lock-colors.js',R+'css/site.css',R+'css/admin.css',R+'css/map.css'],check=True)

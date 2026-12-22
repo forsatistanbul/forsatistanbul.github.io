@@ -36,11 +36,11 @@
 .imap .ipin:hover rect,.imap .ipin:focus-visible rect{fill:#c8102e}
 @keyframes imRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.1);opacity:0}}
 .imap .mz{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:6px}
-.imap .mz button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(4,18,27,.78);color:#eaf6f5;font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.imap .mz button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(4,18,27,.78);color:#eaf6f5;--lk:#eaf6f5;font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .imap .mz button:disabled{opacity:.35;cursor:default}
 .mft{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 4px 0}
 .mft .mnote{margin:0;font-size:13px;opacity:.8}
-.mft .attr{font-size:11px;opacity:.65;direction:ltr;unicode-bidi:isolate}.mft .attr a{color:inherit}
+.mft .attr{font-size:11px;opacity:.65;direction:ltr;unicode-bidi:isolate}.mft .attr a{color:inherit;--lk:inherit}
 html.lite .imap .ipin .q2{animation:none}
 @media(prefers-reduced-motion:reduce){.imap .ipin .q2{animation:none}}
 /* day */
@@ -67,4 +67,17 @@ html.light .imap .lm .ic>*{fill:#0b2433}html.light .imap .lm .ic .ln,html.light 
 html.light .imap .lmt .lmb{stroke:#3f9a63}html.light .imap .lmt .ic>*{fill:#3f9a63}html.light .imap .lmt .ic .ln{stroke:#3f9a63}
 html.light .imap .lm text{fill:#0b2433;stroke:#fff}
 html.light .imap .air rect{fill:rgba(255,255,255,.92);stroke:rgba(15,125,116,.45)}html.light .imap .air .ic>*{fill:#0f7d74}html.light .imap .air text{fill:#0b2433}
-html.light .imap .mz button{background:rgba(255,255,255,.9);color:#0b2433;border-color:rgba(11,36,51,.12)}
+html.light .imap .mz button{background:rgba(255,255,255,.9);color:#0b2433;--lk:#0b2433;border-color:rgba(11,36,51,.12)}
+
+
+
+
+
+
+
+
+
+
+
+/* links keep the site's colours even when the browser recolours links */
+html body a:is(:link,:visited){color:var(--lk,inherit)}
