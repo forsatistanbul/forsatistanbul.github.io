@@ -411,7 +411,7 @@ footer .legal{margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255
 .msg.u{align-self:flex-start;background:var(--gold);color:#02201c;border-end-start-radius:4px}
 .msg.a{align-self:flex-end;background:rgba(255,255,255,.07);border-end-end-radius:4px}
 .msg.a a{color:var(--tq2);text-decoration:underline}
-.typing{display:inline-flex;align-items:center}.typing b{font-weight:500;font-size:13.5px;margin-inline-end:8px;color:var(--tq2)}.msg.in>*{animation:qin .45s both}
+.typing{display:inline-flex;align-items:center}.typing b{font-weight:500;font-size:13.5px;margin-inline-end:8px;color:var(--tq2)}
 .typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--tq2);margin:0 2px;animation:bl 1.2s infinite}
 .typing i:nth-of-type(2){animation-delay:.2s}.typing i:nth-of-type(3){animation-delay:.4s}
 @keyframes bl{50%{opacity:.2}}
