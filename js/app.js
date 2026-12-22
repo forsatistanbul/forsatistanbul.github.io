@@ -301,15 +301,20 @@ function drawMap(){const W=900,Hh=520,lo=[28.93,29.14],la=[41.17,40.97];const X=
  $$("#map .pin").forEach(g=>{g.onclick=()=>location.hash="p/"+g.dataset.c;g.onkeydown=e=>{if(e.key==="Enter")location.hash="p/"+g.dataset.c}})}
 
 /* compare */
-function cmpToggle(code){const i=CMP.indexOf(code);if(i>=0)CMP.splice(i,1);else{if(CMP.length>=3){toast("حداکثر ۳ پروژه را می‌شود مقایسه کرد.");return}CMP.push(code)}
+function cmpToggle(code){const i=CMP.indexOf(code);if(i>=0)CMP.splice(i,1);else{if(CMP.length>=4){toast("حداکثر ۴ پروژه را می‌شود مقایسه کرد.");return}CMP.push(code)}
  $$(`.card[data-c="${code}"] .cmp`).forEach(b=>{b.classList.toggle("on",CMP.includes(code));b.textContent=CMP.includes(code)?"✓ در مقایسه":"+ مقایسه"});
  $("#cmpBar").classList.toggle("on",CMP.length>0);$("#cmpTxt").textContent=fa(CMP.length)+" پروژه برای مقایسه"}
 $("#cmpClr").onclick=()=>{[...CMP].forEach(cmpToggle)};
-$("#cmpGo").onclick=()=>{if(CMP.length<2){toast("دست‌کم ۲ پروژه انتخاب کنید.");return}const a=CMP.map(c=>P.find(p=>p.code===c)).filter(Boolean);
- const row=(t,f)=>`<tr><th>${t}</th>${a.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`;
- open(`<div class="in"><h3>مقایسهٔ پروژه‌ها</h3><div style="overflow-x:auto;margin-top:14px"><table class="ctab"><tr><th></th>${a.map(p=>`<td>${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<b class="gold">${p.code}</b></td>`).join("")}</tr>
+$("#cmpGo").onclick=()=>{if(CMP.length<2){toast("دست‌کم ۲ پروژه انتخاب کنید.");return}goPage("compare")};
+function cmpHTML(a){const row=(t,f)=>`<tr><th>${t}</th>${a.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`;
+ return `<div style="overflow-x:auto"><table class="ctab"><tr><th></th>${a.map(p=>`<td>${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<b class="gold">${p.code}</b></td>`).join("")}</tr>
  ${row("نام",p=>esc(p.fa))}${row("محله",p=>esc(p.area))}${row("شروع قیمت",p=>money(p.min))}${row("بیشترین قیمت",p=>p.max?money(p.max):"—")}${row("شهروندی",p=>czOk(p)?"✓ "+esc(p.gv.l):"نیاز به بررسی")}${row("وضعیت",p=>ST[p.stage]||"—")}${row("تحویل",p=>esc(p.del||"—"))}${row("پرداخت",p=>p.plan?`${fa(p.plan.dp)}٪ پیش‌پرداخت، ${fa(p.plan.n)} قسط`:"نقدی / استعلام")}
- ${row("ویژگی‌ها",p=>(p.facts||[]).map(f=>esc(f[0])+": "+esc(f[1])).join("<br>"))}${row("",p=>`<a class="btn b-gold b-sm" href="#p/${p.code}">جزئیات</a>`)}</table></div></div>`,"wide")};
+ ${row("ویژگی‌ها",p=>(p.facts||[]).map(f=>esc(f[0])+": "+esc(f[1])).join("<br>"))}${row("",p=>`<a class="btn b-gold b-sm" href="#p/${p.code}">جزئیات</a>`)}</table></div>`}
+function cmpPage(){const box=$("#cmpPick");if(!box)return;
+ box.innerHTML=P.filter(p=>!p.hide).map(p=>`<button type="button" class="cpk${CMP.includes(p.code)?" on":""}" data-c="${p.code}">${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<span><b>${p.code}</b><small>${esc(p.fa)}</small><small>${p.min?"از "+money(p.min):"قیمت با استعلام"}</small></span><i aria-hidden="true">✓</i></button>`).join("");
+ $$(".cpk",box).forEach(x=>x.onclick=()=>{cmpToggle(x.dataset.c);cmpPage()});
+ const a=CMP.map(c=>P.find(p=>p.code===c)).filter(Boolean),t=$("#cmpTbl");
+ t.innerHTML=a.length>=2?cmpHTML(a):`<p class="mut cmpE">${a.length?"یک پروژهٔ دیگر هم انتخاب کنید تا مقایسه نمایش داده شود.":"دو تا چهار پروژه را از بالا انتخاب کنید تا کنار هم مقایسه شوند."}</p>`}
 
 /* ---------- project detail ---------- */
 function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پروژه پیدا نشد.");return}
@@ -337,16 +342,38 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  const pv=$(".pv",b),nx=$(".nx",b);if(pv){pv.onclick=()=>show(gi-1);nx.onclick=()=>show(gi+1)}
  $$(".thumbs img",b).forEach(t=>t.onclick=()=>show(+t.dataset.i));
  let sx=0;const g=$(".gal",b);g.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});g.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(gi+(d>0?1:-1))});
- $(".pmBack",b).onclick=()=>{close();setTimeout(()=>{const s=document.getElementById("projects");if(s)s.scrollIntoView({behavior:"smooth"})},150)};
+ $(".pmBack",b).onclick=()=>{close();goPage("projects")};
  $(".fav",b).onclick=e=>favToggle(p.code,e.currentTarget);
  $("#pmAi").onclick=()=>aiProject(p.code);
- $("#pmCall").onclick=()=>{close();contactPrefill(p.code);document.getElementById("contact").scrollIntoView({behavior:"smooth"})};
- const pc=$("#pmCalc");if(pc)pc.onclick=()=>{close();CV.price=p.min;calcTab("cost");document.getElementById("calc").scrollIntoView({behavior:"smooth"})};
+ $("#pmCall").onclick=()=>{close();contactPrefill(p.code);goPage("contact")};
+ const pc=$("#pmCalc");if(pc)pc.onclick=()=>{close();CV.price=p.min;calcTab("cost");goPage("calc")};
  $("#pmCmp").onclick=e=>{cmpToggle(p.code);e.target.textContent=CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"};
  $("#pmShare").onclick=async()=>{const url=pUrl(p.code);try{if(navigator.share){await navigator.share({title:p.fa,text:p.fa+" · فرصت استانبول",url});return}await navigator.clipboard.writeText(url);toast("لینک کپی شد.")}catch(e){}};
  $$(".sim button",b).forEach(x=>x.onclick=()=>{location.hash="p/"+x.dataset.c});
  seen(p.code)}
+/* ---------- pages: each part of the site has its own page and address (#services, #projects ...) ---------- */
+const PG={home:["hero","story","hub","guide","reviews"],services:["services"],projects:["projects","districts"],compare:["compare"],paths:["paths","steps"],calc:["calc"],about:["about","why"],faq:["faq"],support:["support"],contact:["contact"]};
+const PGN={services:"خدمات ما",projects:"پروژه‌ها",compare:"مقایسهٔ پروژه‌ها",paths:"اقامت و پاسپورت",calc:"ماشین‌حساب هزینه",about:"درباره ما",faq:"سؤال‌های پرتکرار",support:"پشتیبانی",contact:"تماس با ما"};
+const SECS=$$("main>section[id]");let CURPG=null;const T0=document.title;
+function pageOf(id){if(!id||id==="top"||id==="hero")return"home";if(PG[id])return id;for(const k in PG)if(PG[k].includes(id))return k;
+ const el=document.getElementById(id),s=el&&el.closest("main>section[id]");if(s&&s.id!==id)return pageOf(s.id);return null}
+function goPage(id){setTimeout(()=>{if(location.hash==="#"+id)pgRoute();else location.hash=id},PD||MO?260:0)}
+function pgRoute(first){let id=decodeURIComponent(location.hash.slice(1));if(id.startsWith("p/"))id=first?"projects":"";
+ if(id==="assistant"){history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>aiToggle(true),first?900:0);id="";if(!first)return}
+ const pg=id?pageOf(id):"home";if(!pg)return;const changed=pg!==CURPG;
+ if(changed){CURPG=pg;document.body.dataset.page=pg;SECS.forEach(s=>{const on=PG[pg].includes(s.id);s.classList.toggle("pgoff",!on);if(on&&!first){s.classList.remove("pgin");void s.offsetWidth;s.classList.add("pgin")}});
+  $$(".pghead").forEach(x=>x.parentNode.removeChild(x));
+  if(pg!=="home"){const s=document.getElementById(PG[pg][0]),w=s&&s.querySelector(".wrap");if(w){const d=document.createElement("nav");d.className="pghead";d.setAttribute("aria-label","مسیر");d.innerHTML=`<a href="#top">خانه</a><span aria-hidden="true">‹</span><b>${PGN[pg]}</b>`;w.prepend(d)}}
+  document.title=pg==="home"?T0:PGN[pg]+" | فرصت استانبول";
+  $$("#mbar a[href^='#']").forEach(x=>x.classList.toggle("on",pageOf(x.getAttribute("href").slice(1))===pg));
+  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage()}
+ const tgt=id&&PG[pg][0]!==id&&id!=="top"?document.getElementById(id):null;
+ document.documentElement.style.scrollBehavior="auto";
+ if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:changed?"auto":"smooth"}),30);else if(changed)scrollTo(0,0);else scrollTo({top:0,behavior:"smooth"});
+ setTimeout(()=>document.documentElement.style.scrollBehavior="",100)}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;const h=a.getAttribute("href");if(h.length>1&&h===location.hash&&!h.startsWith("#p/")){e.preventDefault();pgRoute()}});
 function route(e){const h=decodeURIComponent(location.hash);
+ if(!h.startsWith("#p/")&&e)pgRoute();
  if(h.startsWith("#p/")){if(e){const st=history.state;if(st&&st.pd)PD=st.pd;else{PD=ovl.classList.contains("on")&&PD?PD+1:1;try{history.replaceState({pd:PD},"")}catch(x){}}}proj(h.slice(3))}
  else if(e&&ovl.classList.contains("on")&&!(history.state&&history.state.m))close(true)}
 addEventListener("hashchange",route);
@@ -599,7 +626,7 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
   else if(AT==="req"){body.innerHTML='<p class="mut sm">در حال بارگذاری…</p>';let reqs=null;if(DB.cloud)reqs=await DB.myRequests();if(AT!=="req")return;
    const mine=reqs?reqs.map(r=>{let o={};try{o=JSON.parse(r.text)}catch(e){}return {t:new Date(r.t).getTime(),src:r.src,o,st:r.st,reply:r.reply}}):LS.get("fi_mine",[]).slice().reverse();
    body.innerHTML=mine.length?mine.map(m=>`<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${{request:"درخواست مشاوره",req:"درخواست مشاوره",call:"رزرو تماس",ticket:"تیکت پشتیبانی"}[m.src]||"پیام"}</b><span class="s${m.st==="done"?" done":""}">${m.st==="done"?"پاسخ داده شد":m.st==="wip"?"در حال پیگیری":"ثبت شد"}</span></div><div class="sm mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(m.t))}${m.o&&m.o.proj?" · "+esc(m.o.proj):""}</div>${m.o&&m.o.msg?`<p class="sm">${esc(m.o.msg)}</p>`:""}${m.reply?`<p class="sm rep">💬 پاسخ مشاور: ${esc(m.reply)}</p>`:""}</div>`).join(""):`<div class="empty"><div>📋</div><p>هنوز درخواستی ثبت نکرده‌اید.</p><button class="btn b-gold b-sm" type="button" id="aNew">درخواست مشاورهٔ رایگان</button></div>`;
-   const n=$("#aNew",b);if(n)n.onclick=()=>{close();location.hash="contact"}}
+   const n=$("#aNew",b);if(n)n.onclick=()=>{close();goPage("contact")}}
   else{body.innerHTML=`<label class="fld"><span>نام</span><input id="sN" value="${esc(U.name||"")}" maxlength="60"></label>
    <label class="fld"><span>شمارهٔ واتساپ</span><input id="sW" class="ltr" value="${esc(U.phone||"")}" maxlength="20"></label>
    <div class="fld"><span>جنسیت</span><div class="seg" id="sG"><button type="button" data-v="m" class="${U.g==="m"?"on":""}">آقا</button><button type="button" data-v="f" class="${U.g==="f"?"on":""}">خانم</button></div></div>
@@ -613,8 +640,8 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
    $("#sOut",b).onclick=logout;$$("[data-ss]",b).forEach(x=>x.onclick=()=>{ssDel(x.dataset.ss);show()});const pw=$("#aPwa",b);if(pw)pw.onclick=pwaInstall}
   $$(".pc",body).forEach(c=>c.onclick=e=>{if(e.target.closest(".unfav"))return;close();location.hash="p/"+c.dataset.c});
   $$(".unfav",body).forEach(x=>x.onclick=()=>{favToggle(x.dataset.u);accPanel()});
-  const go=$("#aGo",b);if(go)go.onclick=()=>{close();location.hash="projects"};
-  const cm=$("#aCmp",b);if(cm)cm.onclick=()=>{close();ONLYFAV=true;FLT="all";ptools();renderGrid();location.hash="projects"}};
+  const go=$("#aGo",b);if(go)go.onclick=()=>{close();goPage("projects")};
+  const cm=$("#aCmp",b);if(cm)cm.onclick=()=>{close();ONLYFAV=true;FLT="all";ptools();renderGrid();goPage("projects")}};
  $$(".ptabs button",b).forEach(x=>x.onclick=()=>{AT=x.dataset.t;show()});
  $("#aOut",b).onclick=logout;const le=$("#aLE",b);if(le)le.onclick=()=>{close();setTimeout(()=>liveEdit(true),250)};
  $("#aEd",b).onclick=()=>{const e=drawer(`<div class="dh"><div><h3>سلیقهٔ شما</h3><p class="mut sm">پیشنهادها بر همین اساس چیده می‌شوند.</p></div></div>${prefForm(U)}<div class="row2"><button class="btn b-ghost" type="button" id="pBk">→ برگشت</button><button class="btn b-gold" type="button" id="pSv">ذخیره ✓</button></div>`);
@@ -714,7 +741,7 @@ var BIP=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent),STANDALONE=
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;setTimeout(pwaBar,20000)});
 function pwaBar(){if(STANDALONE||LS.get("fi_pwa_no",0)>Date.now()||$("#pwa"))return;if(!BIP&&!IOS)return;
  const d=document.createElement("div");d.id="pwa";d.setAttribute("role","status");
- d.innerHTML=`<img src="img/logo192.webp" alt="" width="40" height="40"><div><b>اپ فرصت استانبول</b><small>${BIP?"نصب روی گوشی یا کامپیوتر، بدون فروشگاه":"در Safari دکمهٔ اشتراک‌گذاری و بعد «Add to Home Screen» را بزنید"}</small></div>${BIP?'<button class="btn b-gold b-sm" type="button" id="pwaI">نصب</button>':""}<button class="x" type="button" aria-label="بستن">✕</button>`;
+ d.innerHTML=`<img src="img/logo192.webp" alt="" width="40" height="40"><div><b>برنامهٔ فرصت استانبول</b><small>${BIP?"با یک لمس، سایت را مثل برنامه روی صفحهٔ گوشی یا کامپیوترتان داشته باشید":"برای نصب، در Safari دکمهٔ اشتراک‌گذاری و بعد «Add to Home Screen» را بزنید"}</small></div>${BIP?'<button class="btn b-gold b-sm" type="button" id="pwaI">نصب</button>':""}<button class="x" type="button" aria-label="بستن">✕</button>`;
  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
  d.querySelector(".x").onclick=()=>{LS.set("fi_pwa_no",Date.now()+14*864e5);d.remove()};
  const i=$("#pwaI");if(i)i.onclick=pwaInstall}
@@ -812,15 +839,24 @@ if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.fo
  const put=a=>{if(!gi)return;if(!a||!a.offsetWidth){gi.style.opacity="0";return}gi.style.opacity="1";gi.style.width=a.offsetWidth+"px";gi.style.transform=`translateX(${a.offsetLeft}px)`;L.forEach(x=>x.classList.toggle("cur",x===a))};
  let cur=L[0];const back=()=>put(cur);L.forEach(a=>{a.addEventListener("mouseenter",()=>put(a));a.addEventListener("focus",()=>put(a))});m.addEventListener("mouseleave",back);
  m.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const act=a.dataset.act;m.classList.remove("open");
-  if(act==="cmp"){if(CMP.length>=2){e.preventDefault();$("#cmpGo").click()}else setTimeout(()=>toast("روی دکمهٔ «مقایسه» در کارت دو یا سه پروژه بزنید."),600)}});
- const S=[["#top",L[0]],["#about",L[1]],["#projects",L[2]],["#calc",L[4]],["#contact",L[5]]].map(([s,a])=>[document.querySelector(s==="#top"?"#hero":s),a]).filter(x=>x[0]);
- const spy=()=>{const y=innerHeight*.35;let c=L[0],best=-1e9;S.forEach(([el,a])=>{const t=el.getBoundingClientRect().top;if(t<y&&t>best){best=t;c=a}});if(c!==cur){cur=c;put(c)}};
- let sT=0;addEventListener("scroll",()=>{if(!sT)sT=setTimeout(()=>{sT=0;spy()},120)},{passive:true});addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
+});
+ window.FI_MENU=()=>{cur=L.find(x=>pageOf(x.getAttribute("href").slice(1))===CURPG)||null;put(cur)};addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
 {const at=()=>document.body.classList.toggle("attop",scrollY<220);at();addEventListener("scroll",at,{passive:true})}
 /* day / night */
 (function(){const b=$("#bTheme");if(!b)return;const d=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
  const sync=()=>{const l=d.classList.contains("light");b.setAttribute("aria-pressed",l);b.title=l?"حالت شب":"حالت روز";if(meta)meta.content=l?"#f6f1e8":"#04121b"};sync();
  b.onclick=()=>{d.classList.add("tswap");const l=d.classList.toggle("light");try{localStorage.setItem("fi_theme",l?"light":"dark")}catch(e){}sync();setTimeout(()=>d.classList.remove("tswap"),600)}})();
+/* ---------- home: one card per page ---------- */
+function hub(){const g=$("#hubG");if(!g)return;const n=P.filter(p=>!p.hide).length;
+ const C=[["services","brief","#2cc4b6","خدمات ما","نُه خدمت، از انتخاب خانه تا سند، اقامت و پاسپورت.","ببینید"],
+  ["projects","building","#d4a94f","پروژه‌ها",fa(n)+" پروژهٔ بررسی‌شده در استانبول، با عکس، قیمت و نقشه.","دیدن پروژه‌ها"],
+  ["compare","scale","#2cc4b6","مقایسهٔ پروژه‌ها","تا چهار پروژه را کنار هم ببینید و راحت‌تر انتخاب کنید.","مقایسه کنید"],
+  ["paths","passport","#c4182f","اقامت و پاسپورت","مسیرهای شهروندی و اقامت ترکیه و مراحل خرید، قدم‌به‌قدم.","مسیرها"],
+  ["calc","chart","#d4a94f","ماشین‌حساب هزینه","پیش از خرید بدانید هزینهٔ کامل پاسپورت چقدر می‌شود.","حساب کنید"],
+  ["assistant","chat","#c4182f","دستیار هوشمند","پاسخ فوری به سؤال‌های ملک و اقامت ترکیه، در هر ساعت.","بپرسید"],
+  ["about","key","#2cc4b6","درباره ما","تیم فارسی‌زبان فرصت استانبول و دلیل اعتماد مشتری‌ها.","آشنایی با ما"],
+  ["faq","bulb","#d4a94f","سؤال‌های پرتکرار","جواب کوتاه و دقیق سؤال‌هایی که بیشتر پرسیده می‌شود.","جواب‌ها"]];
+ g.innerHTML=C.map(([k,i,c,t,d,go],x)=>`<a class="hubc rv" href="#${k}" style="--hc:${c};--i:${x}"><span class="hi">${ic(i)}</span><b>${t}</b><small>${d}</small><span class="go">${go}</span></a>`).join("")}
 /* ---------- services: three groups of three ---------- */
 const SVG2=[["خرید ملک","#2cc4b6",[
   ["building","انتخاب پروژه و بازدید","پروژه‌های بررسی‌شده با قیمت مستقیم سازنده؛ بازدید حضوری با همراه فارسی‌زبان یا بازدید تصویری زنده از ایران.",[["دیدن پروژه‌ها","#projects"],["بازدید تصویری","wa:بازدید تصویری"]]],
@@ -838,8 +874,8 @@ function services(){const box=$("#svGroups");if(!box)return;let n=0;
  box.innerHTML=SVG2.map(([g,c,L])=>`<h3 class="svg-h rv" style="--hc:${c}">${g}</h3><div class="svgrid">${L.map(([i,t,d,acts])=>`<div class="svc2 rv" style="--hc:${c};--i:${n++}"><span class="hi">${ic(i)}</span><h4>${t}</h4><p>${d}</p><div class="sva">${acts.map(([l,u])=>u.startsWith("wa:")?`<a href="${waLink("سلام، دربارهٔ «"+u.slice(3)+"» سؤال دارم.")}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}">${l}</a>`).join("")}</div></div>`).join("")}</div>`).join("");
  const w=$("#svWa");if(w)w.href=waLink("سلام، دربارهٔ خدمات فرصت استانبول سؤال دارم.");
  if(window.FI_RV)FI_RV()}
-services();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
+services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
-if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
+pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
