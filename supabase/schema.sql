@@ -35,7 +35,12 @@ alter table public.reviews add column if not exists project text, add column if 
   add column if not exists uid uuid references auth.users on delete set null, add column if not exists ip text;
 alter table public.visits add column if not exists ref text, add column if not exists page text, add column if not exists w int, add column if not exists lang text, add column if not exists ip text;
 alter table public.site_kv add column if not exists updated_at timestamptz default now();
-alter table public.admin_fails add column if not exists until timestamptz, add column if not exists at timestamptz default now();
+alter table public.admin_fails add column if not exists until timestamptz, add column if not exists at timestamptz default now(), add column if not exists who text;
+-- update 5: more visit details, a private note on requests, last address and device of a user, when an admin was added
+alter table public.visits add column if not exists br text, add column if not exists os text, add column if not exists country text, add column if not exists usr text;
+alter table public.leads add column if not exists note text;
+alter table public.profiles add column if not exists last_ip text, add column if not exists dev text;
+alter table public.admins add column if not exists added_at timestamptz default now();
 -- update 5 (replaces update 3): every new review waits until an admin approves it in the panel; reviews already on the site stay there
 alter table public.reviews alter column approved set default false;
 create index if not exists leads_t on public.leads(t desc);
@@ -45,9 +50,27 @@ create index if not exists visits_t on public.visits(t desc);
 -- ============ helpers ============
 create or replace function public.req_ip() returns text language sql stable as $$
   select coalesce(split_part(current_setting('request.headers',true)::json->>'x-forwarded-for',',',1),'') $$;
+-- update 5: permissions are now per action (leads_view, leads_edit, leads_del, ...). The older whole-section permissions
+-- (leads, users, projects, reviews, settings) keep working: each one still means everything in its section.
+create or replace function public.perm_group(perm text) returns text language sql immutable as $$
+  select case
+    when perm in ('leads_view','leads_edit','leads_del') then 'leads'
+    when perm in ('users_view','users_del') then 'users'
+    when perm in ('proj_edit','proj_del') then 'projects'
+    when perm in ('rev_view','rev_ok','rev_del') then 'reviews'
+    when perm in ('texts','set_edit','media','kb') then 'settings' end $$;
 create or replace function public.is_admin(perm text default null) returns boolean
 language sql stable security definer set search_path=public as $$
-  select exists(select 1 from admins a where a.uid=auth.uid() and (a.owner or perm is null or perm=any(a.perms))) $$;
+  select exists(select 1 from admins a where a.uid=auth.uid() and (a.owner or perm is null or perm=any(a.perms)
+    or perm_group(perm)=any(a.perms)
+    or (perm='stats' and a.perms && array['leads','users','projects','reviews','settings']))) $$;
+-- which permission a row of site_kv needs for writing
+create or replace function public.kv_can(k text) returns boolean language sql stable security definer set search_path=public as $$
+  select case k
+    when 'projects' then is_admin('proj_edit') when 'adm_inbox' then is_admin('proj_edit')
+    when 'texts' then is_admin('texts') when 'kb' then is_admin('kb')
+    when 'settings' then is_admin('set_edit') or is_admin('media')
+    else is_admin('set_edit') end $$;
 
 -- ============ row level security ============
 alter table public.profiles enable row level security;
@@ -58,26 +81,45 @@ alter table public.visits enable row level security;
 alter table public.site_kv enable row level security;
 alter table public.admin_fails enable row level security;
 
-drop policy if exists p_own_sel on public.profiles; create policy p_own_sel on public.profiles for select using (id=auth.uid() or is_admin('users'));
+drop policy if exists p_own_sel on public.profiles; create policy p_own_sel on public.profiles for select using (id=auth.uid() or is_admin('users_view'));
 drop policy if exists p_own_ins on public.profiles; create policy p_own_ins on public.profiles for insert with check (id=auth.uid());
 drop policy if exists p_own_upd on public.profiles; create policy p_own_upd on public.profiles for update using (id=auth.uid()) with check (id=auth.uid());
-drop policy if exists p_adm_del on public.profiles; create policy p_adm_del on public.profiles for delete using (is_admin('users'));
+drop policy if exists p_adm_del on public.profiles; create policy p_adm_del on public.profiles for delete using (is_admin('users_del'));
 
 drop policy if exists a_sel on public.admins; create policy a_sel on public.admins for select using (uid=auth.uid());
 
-drop policy if exists l_sel on public.leads; create policy l_sel on public.leads for select using (is_admin('leads'));
-drop policy if exists l_upd on public.leads; create policy l_upd on public.leads for update using (is_admin('leads'));
-drop policy if exists l_del on public.leads; create policy l_del on public.leads for delete using (is_admin('leads'));
+drop policy if exists l_sel on public.leads; create policy l_sel on public.leads for select using (is_admin('leads_view'));
+drop policy if exists l_upd on public.leads; create policy l_upd on public.leads for update using (is_admin('leads_edit'));
+drop policy if exists l_del on public.leads; create policy l_del on public.leads for delete using (is_admin('leads_del'));
 
-drop policy if exists r_pub on public.reviews; create policy r_pub on public.reviews for select using (approved or is_admin('reviews'));
-drop policy if exists r_upd on public.reviews; create policy r_upd on public.reviews for update using (is_admin('reviews'));
-drop policy if exists r_del on public.reviews; create policy r_del on public.reviews for delete using (is_admin('reviews'));
+drop policy if exists r_pub on public.reviews; create policy r_pub on public.reviews for select using (approved or is_admin('rev_view'));
+drop policy if exists r_upd on public.reviews; create policy r_upd on public.reviews for update using (is_admin('rev_ok'));
+drop policy if exists r_del on public.reviews; create policy r_del on public.reviews for delete using (is_admin('rev_del'));
 
-drop policy if exists v_sel on public.visits; create policy v_sel on public.visits for select using (is_admin(null));
+drop policy if exists v_sel on public.visits; create policy v_sel on public.visits for select using (is_admin('stats'));
+drop policy if exists v_del on public.visits; create policy v_del on public.visits for delete using (is_admin('stats_del'));
 
-drop policy if exists kv_pub on public.site_kv; create policy kv_pub on public.site_kv for select using (true);
-drop policy if exists kv_ins on public.site_kv; create policy kv_ins on public.site_kv for insert with check (is_admin(case when k='projects' then 'projects' else 'settings' end));
-drop policy if exists kv_upd on public.site_kv; create policy kv_upd on public.site_kv for update using (is_admin(case when k='projects' then 'projects' else 'settings' end));
+-- rows whose name starts with adm_ (new projects waiting for approval, Google client id) are for admins only
+drop policy if exists kv_pub on public.site_kv; create policy kv_pub on public.site_kv for select using (k not like 'adm\_%' or is_admin('proj_edit') or is_admin('set_edit'));
+drop policy if exists kv_ins on public.site_kv; create policy kv_ins on public.site_kv for insert with check (kv_can(k));
+drop policy if exists kv_upd on public.site_kv; create policy kv_upd on public.site_kv for update using (kv_can(k)) with check (kv_can(k));
+-- finer checks inside a row: removing or restoring projects needs proj_del; an admin who may only change photos cannot change other settings
+create or replace function public.kv_live(v jsonb) returns text[] language sql immutable as $$
+  select coalesce(array_agg(e->>'code' order by e->>'code'),'{}') from jsonb_array_elements(case when jsonb_typeof(v)='array' then v else '[]'::jsonb end) e
+  where coalesce(e->>'gone','false')<>'true' $$;
+create or replace function public.kv_gone(v jsonb) returns text[] language sql immutable as $$
+  select coalesce(array_agg(e->>'code'),'{}') from jsonb_array_elements(case when jsonb_typeof(v)='array' then v else '[]'::jsonb end) e where e->>'gone'='true' $$;
+create or replace function public.kv_guard() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if auth.uid() is null then return new; end if;
+  if new.k='projects' and not is_admin('proj_del') and
+     (not kv_live(old.v) <@ kv_live(new.v) or kv_gone(old.v) && kv_live(new.v) or not kv_gone(old.v) <@ kv_gone(new.v)) then raise exception 'no permission: proj_del'; end if;
+  if new.k='settings' and not is_admin('set_edit') and
+     (coalesce(new.v,'{}')-'hero'-'heroAuto') is distinct from (coalesce(old.v,'{}')-'hero'-'heroAuto') then raise exception 'no permission: set_edit'; end if;
+  return new;
+end $$;
+drop trigger if exists kv_guard_t on public.site_kv;
+create trigger kv_guard_t before update on public.site_kv for each row execute function public.kv_guard();
 
 -- ============ visitor functions (anyone may call; inputs are trimmed and rate limited) ============
 create or replace function public.add_lead(p jsonb) returns void language plpgsql security definer set search_path=public as $$
@@ -179,7 +221,7 @@ end $$;
 -- their reviews and requests stay on the site with the name they had (uid becomes empty). Admins cannot be deleted this way.
 create or replace function public.delete_user(target uuid) returns void language plpgsql security definer set search_path=public,auth as $$
 begin
-  if not is_admin('users') then raise exception 'denied'; end if;
+  if not is_admin('users_del') then raise exception 'denied'; end if;
   if exists(select 1 from admins a where a.uid=target) then raise exception 'admin'; end if;
   update reviews set uid=null where uid=target;
   update leads set uid=null where uid=target;
@@ -191,29 +233,37 @@ grant execute on function public.delete_user(uuid) to authenticated;
 create or replace function public.log_visit(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 begin
   if (select count(*) from visits v where v.ip=req_ip() and t>now()-interval '1 hour')>=60 then return; end if;
-  insert into visits(vid,dev,ref,page,w,lang,ip) values(left(p->>'vid',20),left(p->>'dev',20),left(p->>'ref',60),left(p->>'page',120),nullif(p->>'w','')::int,left(p->>'lang',20),req_ip());
+  insert into visits(vid,dev,ref,page,w,lang,ip,br,os,country,usr) values(left(p->>'vid',20),left(p->>'dev',20),left(p->>'ref',60),left(p->>'page',120),
+    case when p->>'w' ~ '^[0-9]{1,5}$' then (p->>'w')::int end,left(p->>'lang',20),req_ip(),left(p->>'br',30),left(p->>'os',30),
+    left(nullif(current_setting('request.headers',true)::json->>'cf-ipcountry',''),4),(select left(pr.username,60) from profiles pr where pr.id=auth.uid()));
 end $$;
 
 -- ============ signed-in user functions ============
 create or replace function public.touch_profile(p jsonb) returns void language sql security definer set search_path=public as $$
-  update profiles set last_seen=now() where id=auth.uid() $$;
+  update profiles set last_seen=now(),last_ip=req_ip(),dev=coalesce(left(p->>'dev',20),dev) where id=auth.uid() $$;
 create or replace function public.my_leads(p jsonb) returns setof leads language sql stable security definer set search_path=public as $$
-  select id,t,src,null::text,null::text,text,st,reply,uid,null::text from leads where uid=auth.uid() and auth.uid() is not null and src in ('request','call','ticket') order by t desc limit 50 $$;
+  select id,t,src,null::text,null::text,text,st,reply,uid,null::text,null::text from leads where uid=auth.uid() and auth.uid() is not null and src in ('request','call','ticket') order by t desc limit 50 $$;
 
 -- ============ admin login protection (5 wrong tries per IP → blocked, doubling up to 1 hour) ============
 create or replace function public.admin_gate(p jsonb) returns jsonb language sql stable security definer set search_path=public as $$
   select jsonb_build_object('blocked',coalesce(until>now(),false),'until',until) from (select (select until from admin_fails where ip=req_ip()) as until) s $$;
 create or replace function public.admin_fail(p jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare r admin_fails; begin
-  insert into admin_fails(ip,n) values(req_ip(),1) on conflict(ip) do update set n=admin_fails.n+1,at=now() returning * into r;
+  insert into admin_fails(ip,n,who) values(req_ip(),1,left(p->>'who',80)) on conflict(ip) do update set n=admin_fails.n+1,at=now(),who=excluded.who returning * into r;
   if r.n>=5 then update admin_fails set until=now()+least(interval '60 min',interval '2 min'*power(2,least(5,r.n-5))) where ip=r.ip returning * into r; end if;
   return jsonb_build_object('blocked',coalesce(r.until>now(),false),'until',r.until,'left',greatest(0,5-r.n));
 end $$;
 
 -- ============ owner: manage admins ============
-create or replace function public.list_admins(p jsonb) returns table(uid uuid,email text,owner boolean,perms text[]) language sql stable security definer set search_path=public as $$
-  select a.uid,u.email::text,a.owner,a.perms from admins a join auth.users u on u.id=a.uid
-  where exists(select 1 from admins o where o.uid=auth.uid() and o.owner) $$;
+drop function if exists public.list_admins(jsonb);
+create function public.list_admins(p jsonb) returns table(uid uuid,email text,owner boolean,perms text[],last_sign_in timestamptz,added_at timestamptz,me boolean) language sql stable security definer set search_path=public as $$
+  select a.uid,u.email::text,a.owner,a.perms,u.last_sign_in_at,a.added_at,a.uid=auth.uid() from admins a join auth.users u on u.id=a.uid
+  where exists(select 1 from admins o where o.uid=auth.uid() and o.owner) order by a.owner desc,a.added_at $$;
+create or replace function public.set_admin_perms(p jsonb) returns void language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from admins o where o.uid=auth.uid() and o.owner) then raise exception 'owner only'; end if;
+  update admins set perms=coalesce(array(select jsonb_array_elements_text(p->'perms')),'{}') where uid=(p->>'uid')::uuid and not owner;
+end $$;
 create or replace function public.add_admin(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 declare id uuid; begin
   if not exists(select 1 from admins o where o.uid=auth.uid() and o.owner) then raise exception 'owner only'; end if;
@@ -229,8 +279,12 @@ begin
 end $$;
 
 -- ============ owner: see and unlock IP addresses locked after wrong admin passwords ============
-create or replace function public.list_fails(p jsonb) returns table(ip text,n int,until timestamptz,at timestamptz) language sql stable security definer set search_path=public as $$
-  select f.ip,f.n,f.until,f.at from admin_fails f where exists(select 1 from admins o where o.uid=auth.uid() and o.owner) order by f.at desc limit 200 $$;
+drop function if exists public.list_fails(jsonb);
+create function public.list_fails(p jsonb) returns table(ip text,n int,until timestamptz,at timestamptz,who text) language sql stable security definer set search_path=public as $$
+  select f.ip,f.n,f.until,f.at,f.who from admin_fails f where exists(select 1 from admins o where o.uid=auth.uid() and o.owner) order by f.at desc limit 200 $$;
+-- the panel asks this to know which parts of the database are ready
+create or replace function public.panel_info(p jsonb) returns jsonb language sql stable security definer set search_path=public as $$
+  select case when is_admin(null) then jsonb_build_object('ver',5,'ip',req_ip()) else jsonb_build_object('ver',5) end $$;
 create or replace function public.clear_fail(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 begin
   if not exists(select 1 from admins o where o.uid=auth.uid() and o.owner) then raise exception 'owner only'; end if;
@@ -240,9 +294,9 @@ end $$;
 -- ============ photo storage ============
 insert into storage.buckets(id,name,public) values('media','media',true) on conflict(id) do nothing;
 drop policy if exists m_read on storage.objects; create policy m_read on storage.objects for select using (bucket_id='media');
-drop policy if exists m_ins on storage.objects; create policy m_ins on storage.objects for insert with check (bucket_id='media' and public.is_admin('projects'));
-drop policy if exists m_upd on storage.objects; create policy m_upd on storage.objects for update using (bucket_id='media' and public.is_admin('projects'));
-drop policy if exists m_del on storage.objects; create policy m_del on storage.objects for delete using (bucket_id='media' and public.is_admin('projects'));
+drop policy if exists m_ins on storage.objects; create policy m_ins on storage.objects for insert with check (bucket_id='media' and (public.is_admin('proj_edit') or public.is_admin('media')));
+drop policy if exists m_upd on storage.objects; create policy m_upd on storage.objects for update using (bucket_id='media' and (public.is_admin('proj_edit') or public.is_admin('media')));
+drop policy if exists m_del on storage.objects; create policy m_del on storage.objects for delete using (bucket_id='media' and (public.is_admin('proj_edit') or public.is_admin('media')));
 
 -- ============ owner and admins ============
 -- Owner: anliayda52@gmail.com (signs in to the admin panel with this email).

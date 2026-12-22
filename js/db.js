@@ -47,7 +47,7 @@ async function kvSet(k,v){if(!cloud){const o=LS.get("fi_kv",{});o[k]=v;LS.set("f
  await req("/rest/v1/site_kv?on_conflict=k",{method:"POST",kind:"adm",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:[{k,v,updated_at:new Date().toISOString()}]})}
 
 /* ---------- visitor writes ---------- */
-async function logVisit(p){if(cloud){try{await rpc("log_visit",p)}catch(e){}}else push("fi_visits",{id:++nid,t:new Date().toISOString(),...p},3000)}
+async function logVisit(p){if(cloud){const k=sess("usr")?"usr":undefined;try{await rpc("log_visit",p,k)}catch(e){if(k)try{await rpc("log_visit",p)}catch(x){}}}else push("fi_visits",{id:++nid,t:new Date().toISOString(),...p},3000)}
 /* src: request | call | wa | ai | alert */
 async function addLead(p){if(cloud){const k=sess("usr")?"usr":undefined;try{await rpc("add_lead",p,k)}catch(e){if(k)await rpc("add_lead",p);else throw e}}else push("fi_leads",{id:++nid,t:new Date().toISOString(),...p,st:"new",uid:LS.get("fi_local_sess",null)},2000)}
 async function addReview(p){if(cloud)await rpc("add_review",p,sess("usr")?"usr":undefined);else push("fi_reviews",{id:++nid,t:new Date().toISOString(),...p,approved:false},500)}
@@ -76,7 +76,7 @@ let saveT=null;
 function userSave(data){const uid=sess("usr")?.uid;if(!cloud||!uid)return;clearTimeout(saveT);
  saveT=setTimeout(async()=>{if(sess("usr")?.uid!==uid)return;const u=data.user||{};
   try{await req("/rest/v1/profiles?id=eq."+encodeURIComponent(uid),{method:"PATCH",kind:"usr",headers:{Prefer:"return=minimal"},body:{data,name:u.name||null,phone:u.phone||null,gender:u.g||null}})}catch(e){}},800)}
-async function touch(){if(cloud&&sess("usr")){try{await rpc("touch_profile",{},"usr")}catch(e){}}}
+async function touch(){if(cloud&&sess("usr")){try{await rpc("touch_profile",{dev:/iPad|Tablet/i.test(navigator.userAgent)?"tablet":/Mobi|Android|iPhone/i.test(navigator.userAgent)?"mobile":"desktop"},"usr")}catch(e){}}}
 async function revoke(s){if(!cloud||!s?.at)return;try{await fetch(C.url+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+s.at},keepalive:true})}catch(e){}}
 function userLogout(){const o=sess("usr");setSess("usr",null);return revoke(o)}
 async function myRequests(){if(!cloud||!sess("usr"))return null;try{const r=await rpc("my_leads",{},"usr");return Array.isArray(r)?r:null}catch(e){return null}}
@@ -100,7 +100,17 @@ async function readRole(uid,at){if(!uid||!at)return null;
  if(!Array.isArray(rows)||rows.length!==1)return null;return {uid,owner:rows[0].owner===true,perms:Array.isArray(rows[0].perms)?rows[0].perms:[]}}
 function adminLogout(){const o=sess("adm");setSess("adm",null);SS.del("fi_admmail");SS.del("fi_admrole");window.FISEC?.adminOut();return revoke(o)}
 function role(){const o=SS.get("fi_admrole",null);return o&&o.uid===sess("adm")?.uid&&window.FISEC?.adminOn()?o:null}
-function can(p){if(!cloud)return true;const o=role();return !!o&&(o.owner||o.perms.includes(p))}
+/* permissions are per action; an older whole-section permission (leads, users, projects, reviews, settings) covers its section. Same rules as is_admin() in supabase/schema.sql */
+const PGROUP={leads_view:"leads",leads_edit:"leads",leads_del:"leads",users_view:"users",users_del:"users",proj_edit:"projects",proj_del:"projects",rev_view:"reviews",rev_ok:"reviews",rev_del:"reviews",texts:"settings",set_edit:"settings",media:"settings",kb:"settings"};
+const covers=(perms,p)=>perms.includes(p)||perms.includes(PGROUP[p])||(p==="stats"&&["leads","users","projects","reviews","settings"].some(x=>perms.includes(x)));
+function can(p){if(!cloud)return true;const o=role();return !!o&&(o.owner||covers(o.perms,p))}
+/* re-read the signed-in admin's role, so that a change made by the owner applies without a new sign-in */
+async function myRole(){if(!cloud)return true;const s=sess("adm"),t=await token("adm");if(!s||!t)return false;const o=await readRole(s.uid,t);if(!o)return false;SS.set("fi_admrole",o);return true}
+/* what the panel reads: also the adm_ rows, which only admins may see and which are never kept for the public pages */
+async function kvAdmin(){if(!cloud)return LS.get("fi_kv",{});const rows=await req("/rest/v1/site_kv?select=k,v",{kind:"adm"});const o={},pub={};(rows||[]).forEach(r=>{o[r.k]=r.v;if(!r.k.startsWith("adm_"))pub[r.k]=r.v});LS.set("fi_kvc",pub);return o}
+let info={ver:0,ip:""};
+async function panelInfo(){if(!cloud)return info={ver:5,ip:""};try{info=await rpc("panel_info",{},"adm")||info}catch(e){info={ver:0,ip:""}}return info}
+async function clear(table){if(!cloud){LS.set(LOC[table],[]);return}return req(`/rest/v1/${table}?id=gte.0`,{method:"DELETE",kind:"adm",headers:{Prefer:"return=minimal"}})}
 const LOC={leads:"fi_leads",reviews:"fi_reviews",visits:"fi_visits"};
 async function list(table,{limit=1000,order="t.desc",since}={}){
  if(!cloud){if(table==="profiles")return Object.entries(LS.get("fi_accts",{})).map(([u,v])=>({id:u,username:u,name:v.user?.name||"",phone:v.user?.phone||"",gender:v.user?.g||"",data:v,created_at:v.created||"",last_seen:v.at?new Date(v.at).toISOString():""}));
@@ -124,9 +134,10 @@ async function unfail(ip){return rpc("clear_fail",{ip},"adm")}
 async function addAdmin(email,perms){return rpc("add_admin",{email:mail(email),perms},"adm")}
 /* delete a user completely (needs update 4 of forsat-schema.sql); before that, only the profile row is removed. Their reviews stay. */
 async function deleteUser(id){if(!cloud)return remove("profiles",id);try{return await req("/rest/v1/rpc/delete_user",{method:"POST",body:{target:id},kind:"adm"})}catch(e){if(e&&(e.status===404||/PGRST202|function/i.test(String(e.message||""))))return remove("profiles",id);throw e}}
+async function setAdminPerms(uid,perms){return rpc("set_admin_perms",{uid,perms},"adm")}
 async function removeAdmin(uid){return rpc("remove_admin",{uid},"adm")}
 async function adminPassword(pw){if(!cloud)return {err:"local"};try{await req("/auth/v1/user",{method:"PUT",kind:"adm",body:{password:pw}});return {ok:true}}catch(e){return {err:e.message}}}
 
 window.FIDB={deleteUser,cloud,kvAll,kvCache,kvSet,logVisit,addLead,addReview,reviews,userSignup,userLogin,userSave,userLogout,touch,myRequests,hasUserSess:()=>!!sess("usr"),
- adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,admins,addAdmin,removeAdmin,adminPassword,fails,unfail};
+ adminLogin,adminLogout,can,isAdmin:()=>!!role(),isOwner:()=>!cloud||role()?.owner===true,adminEmail:()=>SS.get("fi_admmail",""),list,update,remove,upload,clear,myRole,kvAdmin,panelInfo,covers,setAdminPerms,admins,addAdmin,removeAdmin,adminPassword,fails,unfail};
 })();
