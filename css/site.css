@@ -36,9 +36,11 @@ img{max-width:100%;display:block}
 #tick .grp{display:flex;gap:34px;flex:none}
 #tick .clk{font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2em;text-align:center}
 #tick b{color:var(--ink);font-weight:700}
-#tick .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:6px;box-shadow:0 0 0 0 rgba(60,207,145,.6);animation:pulse 2s infinite}
+#tick .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-inline-end:6px;position:relative}
+/* halo: only transform/opacity move, so it costs almost nothing */
+#tick .live:after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(60,207,145,.6);animation:pulse 2s infinite}#tick .live[style*="#888"]:after{display:none}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(50%)}}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(60,207,145,0)}100%{box-shadow:0 0 0 0 rgba(60,207,145,0)}}
+@keyframes pulse{70%,to{transform:scale(3.3);opacity:0}}
 header.nav{position:fixed;top:34px;inset-inline:0;z-index:59;transition:background .4s,backdrop-filter .4s,transform .4s}
 header.nav.solid{background:rgba(4,18,27,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header.nav.hide{transform:translateY(-120%)}
@@ -92,7 +94,7 @@ header.nav.hide{transform:translateY(-120%)}
 .float .pr{font-size:14px;color:var(--mut)}
 .float .pr b{color:var(--ink);font-size:18px}
 .float .bar{height:3px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:10px;overflow:hidden}
-.float .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width 7s linear}
+.float .bar i{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform 7s linear}[dir=ltr] .float .bar i{transform-origin:left}
 #hero .dots{position:absolute;z-index:2;bottom:40px;inset-inline-end:4vw;display:flex;gap:8px}
 #hero .dots button{width:34px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);transition:.3s}
 #hero .dots button.on{background:var(--gold);width:54px}
@@ -116,7 +118,7 @@ section{position:relative;padding:110px 0}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-60px;position:relative;z-index:3}
-.stat{padding:22px;border-radius:var(--r);background:linear-gradient(160deg,rgba(11,36,51,.9),rgba(7,28,41,.9));border:1px solid var(--line);backdrop-filter:blur(10px)}
+.stat{padding:22px;border-radius:var(--r);background:linear-gradient(160deg,rgba(11,36,51,.9),rgba(7,28,41,.94));border:1px solid var(--line)}
 .stat b{display:block;font-size:34px;font-weight:900;color:var(--gold2);line-height:1.2}
 .stat span{color:var(--mut);font-size:14px}
 
@@ -193,10 +195,10 @@ section{position:relative;padding:110px 0}
 .card:hover .ph img{transform:scale(1.08)}
 .card .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(4,18,27,.85))}
 .card .bdg{position:absolute;top:14px;inset-inline-start:14px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}
-.bdg span{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(4,18,27,.7);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15)}
+.bdg span{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(4,18,27,.8);border:1px solid rgba(255,255,255,.15)}
 .bdg .cz{background:rgba(44,196,182,.9);color:#02201c;border:0}
 .bdg .cl{background:rgba(255,107,74,.85);color:#2a0a03;border:0}
-.card .fav{position:absolute;top:12px;inset-inline-end:12px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(4,18,27,.6);backdrop-filter:blur(8px);transition:.25s}
+.card .fav{position:absolute;top:12px;inset-inline-end:12px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(4,18,27,.72);transition:.25s}
 .card .fav svg,.pm .fav svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;transition:.25s}
 .fav.on svg{fill:var(--red);stroke:var(--red);animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.35)}}
@@ -670,13 +672,13 @@ html[lang=ar] #menu a{font-size:14px}
 @media(max-width:900px){#admDock{left:12px;bottom:86px}#admDock .admlink,#admDock .editb{height:38px;padding:0 13px;font-size:12.5px}}
 body:has(#admDock) #pwa{bottom:140px}
 /* ---------- story scene: map, deed, 3D passport with stamp ---------- */
-#story .routeGlow{fill:none;stroke:url(#rg);stroke-width:7;opacity:.55;filter:url(#glw)}
+#story .routeGlow{fill:none;stroke:url(#rg);stroke-width:11;stroke-linecap:round;opacity:.24} /* no blur filter: it was redrawn on every scroll step */
 #story .route{stroke:url(#rg);stroke-width:3;stroke-dasharray:none}
 #story .city .ring{fill:none;stroke:var(--gold2);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:cring 2.2s ease-out infinite}
 @keyframes cring{from{transform:scale(1);opacity:.9}to{transform:scale(4.2);opacity:0}}
 #story .brg{fill:none;stroke:var(--gold2);stroke-width:1.6;opacity:.75}
 #story .pshadow{fill:rgba(0,0,0,.35);filter:blur(2px)}
-#story .plane{fill:#fff;filter:drop-shadow(0 0 8px rgba(127,231,220,.8))}
+#story .plane{fill:#fff;stroke:rgba(127,231,220,.35);stroke-width:5;paint-order:stroke}
 #storySvg{transition:opacity .7s,transform .9s var(--ease)}
 #storySvg.dim{opacity:.12;transform:scale(.94)}
 #scene{position:absolute;left:50%;top:50%;width:420px;height:400px;transform:translate(-50%,-50%) scale(var(--sc,1));pointer-events:none;perspective:1600px}
@@ -790,7 +792,7 @@ header.nav.solid{border-bottom-color:var(--line)}
 #lgx i{display:block;width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 #lgx i:after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,#2cc4b6,#ff6b4a,transparent);animation:lgxBar 1s linear infinite}
 @keyframes lgxBar{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
-html.lgx-in::after{content:"";position:fixed;inset:0;z-index:999;background:#04121b url(../img/app192.png) center/78px no-repeat;pointer-events:none}
+html.lgx-in::after{content:"";position:fixed;inset:0;z-index:999;background:#04121b url(../img/logo192.webp) center/78px no-repeat;pointer-events:none}
 html.lgx-out::after{animation:lgxOpen .9s cubic-bezier(.7,0,.25,1) forwards}
 @keyframes lgxOpen{0%{clip-path:circle(150vmax at 50% 50%);background-size:78px}35%{background-size:92px}100%{clip-path:circle(0 at 50% 50%);background-size:0}}
 html.lgx-in body{overflow:hidden}html.lgx-out body{overflow:auto}
@@ -876,3 +878,10 @@ html::-webkit-scrollbar-track{background:#04121b;border-inline-start:1px solid r
 .msg.a .ai-pj{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(233,207,154,.25)}.msg.a .ai-pj small{opacity:.75}
 .msg.a ol.ai-l{list-style:decimal}
 .pm .grid2>*{min-width:0}
+/* ===== lite: weak devices (html.lite, set in <head> of index.html). Same content and colours; no blur, no endless motion ===== */
+.lite *,.lite *:before,.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lite #tick .live:after,.lite #fab .ai:before,.lite #fab .ai:after,.lite #fab .wa:after,.lite .scrollcue i:after,.lite .pbook .cf:after,.lite #hero .sl.on img,.lite #tour .tsl img,.lite #story .city .ring,.lite .deed.own .dkey{animation:none!important}
+.lite #hero .sl{transition-duration:.6s}
+.lite #hero .float{background:rgba(7,28,41,.9)}.lite header.nav.solid{background:rgba(4,18,27,.97)}.lite .ovl{background:rgba(2,6,18,.88)}
+.lite .rv{transition:opacity .3s}
+.lite .nav nav#menu.glass:not(.open){background:rgba(14,38,50,.92)}

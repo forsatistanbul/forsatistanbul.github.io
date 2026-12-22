@@ -133,3 +133,4 @@ ${FAQ.map(f=>`### ${T("en",f[0])}\n\n${T("en",f[1])}`).join("\n\n")}
 const today=new Date().toISOString().slice(0,10),HL=Object.fromEntries(LANGS.map(x=>[x[0],x[2]]));
 fs.writeFileSync(path.join(root,"sitemap.xml"),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map(([u,alt])=>`<url><loc>${esc(u)}</loc><lastmod>${today}</lastmod>${alt.map(([l,a])=>`<xhtml:link rel="alternate" hreflang="${HL[l]}" href="${esc(a)}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 console.log("pages:",urls.length-1);
+require("./stamp.js");
