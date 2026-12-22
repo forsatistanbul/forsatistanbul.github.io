@@ -17,7 +17,7 @@ create table if not exists public.leads(
 create table if not exists public.reviews(
   id bigserial primary key, t timestamptz not null default now(),
   name text, text text not null, stars int not null default 5, project text,
-  approved boolean not null default false, uid uuid references auth.users on delete set null, ip text);
+  approved boolean not null default true, uid uuid references auth.users on delete set null, ip text);
 create table if not exists public.visits(
   id bigserial primary key, t timestamptz not null default now(),
   vid text, dev text, ref text, page text, w int, lang text, ip text);
@@ -75,7 +75,7 @@ end $$;
 create or replace function public.add_review(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 begin
   if (select count(*) from reviews r where r.ip=req_ip() and t>now()-interval '1 day')>=5 then raise exception 'rate'; end if;
-  insert into reviews(name,text,stars,project,uid,ip) values(left(p->>'name',40),left(p->>'text',800),greatest(1,least(5,coalesce((p->>'stars')::int,5))),left(p->>'project',12),auth.uid(),req_ip());
+  insert into reviews(name,text,stars,project,uid,ip,approved) values(left(p->>'name',40),left(p->>'text',800),greatest(1,least(5,coalesce((p->>'stars')::int,5))),left(p->>'project',12),auth.uid(),req_ip(),true);
 end $$;
 create or replace function public.log_visit(p jsonb) returns void language plpgsql security definer set search_path=public as $$
 begin

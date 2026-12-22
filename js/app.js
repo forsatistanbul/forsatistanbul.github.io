@@ -105,7 +105,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]
 /* ---------- intro ---------- */
 (function(){const el=$("#intro");const done=()=>{el.classList.add("out");document.body.classList.remove("lock");setTimeout(()=>el.remove(),1000);heroGo()};
  let seen=false;try{seen=sessionStorage.getItem("fi_intro")}catch(e){}
- if(seen||reduce){el.remove();document.body.classList.remove("lock");setTimeout(heroGo,50);return}
+ if(seen||reduce||document.documentElement.classList.contains("lite")){el.remove();document.body.classList.remove("lock");setTimeout(heroGo,50);return}
  try{sessionStorage.setItem("fi_intro","1")}catch(e){}
  $("#skip").onclick=done;setTimeout(done,3000)})();
 
@@ -288,17 +288,45 @@ function favToggle(code,btn){const i=FAV.indexOf(code);if(i>=0)FAV.splice(i,1);e
 $("#nFav").textContent=FAV.length?fa(FAV.length):"";
 $("#bFav").onclick=()=>{if(!FAV.length){toast("هنوز پروژه‌ای را نشان نکرده‌اید. روی ♥ کارت‌ها بزنید.");return}ONLYFAV=true;FLT="all";ptools();renderGrid();location.hash="projects";document.getElementById("projects").scrollIntoView()};
 
-/* map */
-function drawMap(){const W=900,Hh=520,lo=[28.93,29.14],la=[41.17,40.97];const X=g=>60+(g-lo[0])/(lo[1]-lo[0])*(W-120),Y=l=>40+(l-la[0])/(la[1]-la[0])*(Hh-80);
- const bos=[[41.2,29.11],[41.17,29.07],[41.14,29.065],[41.11,29.06],[41.085,29.056],[41.07,29.045],[41.047,29.03],[41.035,29.012],[41.015,29.0],[40.995,28.985],[40.97,28.98]];
- const d="M"+bos.map(b=>X(b[1]).toFixed(1)+" "+Y(b[0]).toFixed(1)).join("L");
- const D=[["شیشلی",41.06,28.985],["بشیکتاش",41.043,29.002],["ماسلاک",41.11,29.02],["اتیلر",41.08,29.03],["اسکودار",41.025,29.03],["کادیکوی",40.99,29.03],["آتاشهیر",40.99,29.11],["بیوک‌دره",41.16,29.04]];
- $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="نقشهٔ پروژه‌ها در استانبول"><path class="bos" d="${d}"/><path class="bosL" d="${d}"/>
- <text class="side" x="120" y="${Hh-30}">بخش اروپایی</text><text class="side" x="${W-200}" y="${Hh-30}">بخش آسیایی</text><text class="dist" x="${X(29.075)+18}" y="${Y(41.15)}">تنگهٔ بسفر</text>
- ${D.map(x=>`<text class="dist" x="${X(x[2])}" y="${Y(x[1])}" text-anchor="middle">${x[0]}</text>`).join("")}
- ${list().filter(p=>p.ll).map(p=>{const x=X(p.ll[1]),y=Y(p.ll[0]);return `<g class="pin" data-c="${p.code}" tabindex="0"><circle class="p2" cx="${x}" cy="${y}" r="7"/><circle class="p1" cx="${x}" cy="${y}" r="7"/><rect x="${x-34}" y="${y-38}" width="68" height="24" rx="12"/><text x="${x}" y="${y-21}" text-anchor="middle">${p.code}</text></g>`}).join("")}
- </svg><p class="sm mut" style="padding:0 18px 14px">نقشه تقریبی است؛ نشانی دقیق در مشاوره اعلام می‌شود.</p>`;
+/* map: drawn Istanbul with both shores, the Bosphorus, Golden Horn and bridges; project pins are approximate */
+function mapSVG(pins){const W=900,H=640,lo=[28.895,29.205],la=[41.205,40.955];
+ const X=g=>(g-lo[0])/(lo[1]-lo[0])*W,Y=l=>(l-la[0])/(la[1]-la[0])*H,pt=a=>X(a[1]).toFixed(1)+" "+Y(a[0]).toFixed(1);
+ const poly=a=>"M"+a.map(pt).join("L")+"Z",line=a=>"M"+a.map(pt).join("L");
+ const wb=[[41.215,29.085],[41.19,29.06],[41.17,29.05],[41.15,29.058],[41.13,29.056],[41.112,29.05],[41.097,29.05],[41.085,29.046],[41.07,29.034],[41.056,29.024],[41.045,29.012],[41.036,29.0],[41.026,28.99],[41.016,28.985]];
+ const eb=[[41.215,29.118],[41.19,29.085],[41.17,29.077],[41.15,29.082],[41.13,29.078],[41.112,29.071],[41.097,29.068],[41.085,29.064],[41.07,29.056],[41.055,29.047],[41.04,29.034],[41.026,29.02],[41.01,29.013],[40.995,29.018]];
+ const eu=[[41.3,28.8],[41.3,29.06],[41.215,29.085],...wb.slice(1),[41.008,28.975],[41.003,28.955],[40.998,28.93],[40.99,28.905],[40.984,28.88],[40.9,28.8]];
+ const as=[[41.3,29.14],[41.215,29.118],...eb.slice(1),[40.985,29.03],[40.976,29.05],[40.97,29.075],[40.962,29.095],[40.953,29.12],[40.94,29.15],[40.925,29.19],[40.9,29.3],[41.3,29.3]];
+ const gh=[[41.011,28.983],[41.017,28.977],[41.024,28.968],[41.033,28.957],[41.042,28.948],[41.05,28.94],[41.058,28.934],[41.066,28.932]];
+ const bos=wb.map((p,i)=>[(p[0]+eb[i][0])/2,(p[1]+eb[i][1])/2]);
+ const br=[[[41.045,29.01],[41.045,29.038]],[[41.091,29.047],[41.091,29.068]]];
+ const D=[["شیشلی",41.06,28.987],["بشیکتاش",41.043,29.006],["ماسلاک",41.112,29.02],["اتیلر",41.082,29.03],["سارییر",41.168,29.045],["بیوک‌دره",41.157,29.03],["کاغیتهانه",41.085,28.975],["اسکودار",41.025,29.035],["کادیکوی",40.99,29.04],["آتاشهیر",40.99,29.12],["اومرانیه",41.03,29.11],["بیکوز",41.135,29.1],["فاتح",41.012,28.95]];
+ const PP=(pins||[]).filter(p=>p.ll).map(p=>({p,x:X(p.ll[1]),y:Y(p.ll[0])})).sort((a,b)=>a.y-b.y),placed=[];
+ PP.forEach(q=>{let cy=q.y-31;for(const s of [0,1,2,3]){const ty=[q.y-31,q.y+31,q.y-62,q.y+62][s],tx=q.x;if(!placed.some(r=>Math.abs(r.x-tx)<84&&Math.abs(r.y-ty)<30)){cy=ty;break}}q.cy=cy;placed.push({x:q.x,y:cy})});
+ const pinsH=PP.map(({p,x,y,cy})=>`<g class="pin" data-c="${p.code}" tabindex="0" role="link" aria-label="${p.code}">${Math.abs(cy-y)>31?`<path class="lk" d="M${x} ${y}L${x} ${cy}"/>`:""}<circle class="p2" cx="${x}" cy="${y}" r="9"/><circle class="p1" cx="${x}" cy="${y}" r="7"/><circle class="p0" cx="${x}" cy="${y}" r="2.6"/><g class="chip"><rect x="${x-38}" y="${cy-13.5}" width="76" height="27" rx="13.5"/><text x="${x}" y="${cy+5}" text-anchor="middle">${p.code}</text></g></g>`).join("");
+ const near=(x,y)=>PP.some(q=>Math.hypot(q.x-x,q.y-y)<26||Math.abs(q.cy-y-17)<18&&Math.abs(q.x-x)<60);
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نقشهٔ استانبول"><defs>
+ <linearGradient id="mw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="w1"/><stop offset="1" class="w2"/></linearGradient>
+ <linearGradient id="ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient>
+</defs>
+ <rect x="-600" y="-400" width="${W+1200}" height="${H+800}" fill="url(#mw)"/>
+ <path class="land" d="${poly(eu)}"/><path class="land" d="${poly(as)}"/>
+ <path class="coast" d="${poly(eu)}"/><path class="coast" d="${poly(as)}"/>
+ <path class="gh" d="${line(gh)}"/>
+ <path class="cur" d="${line(bos)}"/>
+ ${br.map(b=>`<path class="br" d="${line(b)}"/>`).join("")}
+ <text class="sea" x="${X(29.02)}" y="${Y(40.968)}" text-anchor="middle">دریای مرمره</text>
+ <text class="sea" x="${X(29.1)}" y="28" text-anchor="middle">به سوی دریای سیاه</text>
+ <text class="strait" transform="translate(${X(29.07)+8} ${Y(41.125)}) rotate(68)">تنگهٔ بسفر</text>
+ <text class="strait" x="${X(28.95)}" y="${Y(41.05)}" text-anchor="middle">شاخ طلایی</text>
+ <text class="side" x="${X(28.935)}" y="${Y(41.15)}" text-anchor="middle">بخش اروپایی</text>
+ <text class="side" x="${X(29.15)}" y="${Y(41.07)}" text-anchor="middle">بخش آسیایی</text>
+ ${D.filter(d=>!near(X(d[2]),Y(d[1]))).map(d=>`<g class="dst"><circle cx="${X(d[2])}" cy="${Y(d[1])}" r="3"/><text x="${X(d[2])}" y="${Y(d[1])+17}" text-anchor="middle">${d[0]}</text></g>`).join("")}
+ <g class="nrt" transform="translate(${W-46} ${H-58})"><circle r="22"/><path d="M0 -15L6 4L0 0L-6 4Z"/><text y="15" text-anchor="middle">N</text></g>
+ ${pinsH}</svg>`}
+function drawMap(){const m=$("#map");if(!m)return;m.innerHTML=mapSVG(list())+`<p class="mnote">نقشه تقریبی است؛ نشانی دقیق در مشاوره اعلام می‌شود.</p>`;
  $$("#map .pin").forEach(g=>{g.onclick=()=>location.hash="p/"+g.dataset.c;g.onkeydown=e=>{if(e.key==="Enter")location.hash="p/"+g.dataset.c}})}
+function drawDMap(){const m=$("#dmap");if(!m||m.dataset.ok)return;m.dataset.ok=1;m.innerHTML=mapSVG(P.filter(p=>!p.hide))+`<p class="mnote">نقطه‌ها تقریبی است؛ روی کد هر پروژه بزنید تا باز شود.</p>`;
+ $$("#dmap .pin").forEach(g=>{g.onclick=()=>location.hash="p/"+g.dataset.c;g.onkeydown=e=>{if(e.key==="Enter")location.hash="p/"+g.dataset.c}})}
 
 /* compare */
 function cmpToggle(code){const i=CMP.indexOf(code);if(i>=0)CMP.splice(i,1);else{if(CMP.length>=4){toast("حداکثر ۴ پروژه را می‌شود مقایسه کرد.");return}CMP.push(code)}
@@ -364,9 +392,9 @@ function pgRoute(first){let id=decodeURIComponent(location.hash.slice(1));if(id.
  if(changed){CURPG=pg;document.body.dataset.page=pg;SECS.forEach(s=>{const on=PG[pg].includes(s.id);s.classList.toggle("pgoff",!on);if(on&&!first){s.classList.remove("pgin");void s.offsetWidth;s.classList.add("pgin")}});
   $$(".pghead").forEach(x=>x.parentNode.removeChild(x));
   if(pg!=="home"){const s=document.getElementById(PG[pg][0]),w=s&&s.querySelector(".wrap");if(w){const d=document.createElement("nav");d.className="pghead";d.setAttribute("aria-label","مسیر");d.innerHTML=`<a href="#top">خانه</a><span aria-hidden="true">‹</span><b>${PGN[pg]}</b>`;w.prepend(d)}}
-  document.title=pg==="home"?T0:PGN[pg]+" | فرصت استانبول";
+  {const t=pg==="home"?T0:PGN[pg]+" | فرصت استانبول";document.title=window.T?window.T(t):t}
   $$("#mbar a[href^='#']").forEach(x=>x.classList.toggle("on",pageOf(x.getAttribute("href").slice(1))===pg));
-  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage()}
+  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage();if(pg==="projects")drawDMap()}
  const tgt=id&&PG[pg][0]!==id&&id!=="top"?document.getElementById(id):null;
  document.documentElement.style.scrollBehavior="auto";
  if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:changed?"auto":"smooth"}),30);else if(changed)scrollTo(0,0);else scrollTo({top:0,behavior:"smooth"});
@@ -468,14 +496,14 @@ const sc=document.createElement("script");sc.type="application/ld+json";sc.textC
 async function revs(){let a=[];try{a=await DB.reviews()}catch(e){}const el=$("#revs");
  el.innerHTML=a.length?a.map(r=>`<div class="rev"><div class="st">${"★".repeat(Math.max(1,Math.min(5,r.stars||5)))}</div><p>${esc(r.text)}</p><small>${esc(r.name||"")}${r.project?" · "+esc(r.project):""}</small></div>`).join(""):`<div class="rev"><p>هنوز نظری منتشر نشده. اگر با ما خرید کرده‌اید یا مشاوره گرفته‌اید، اولین نفر باشید.</p></div>`}
 revs();
-$("#bRev").onclick=()=>{const b=open(`<div class="in"><h3>نظر شما</h3><p class="mut sm">نظرها پس از تأیید منتشر می‌شوند.</p><form id="rvF" style="margin-top:14px">
+$("#bRev").onclick=()=>{const b=open(`<div class="in"><h3>نظر شما</h3><form id="rvF" style="margin-top:14px">
  <label class="fld"><span>نام (نمایش داده می‌شود)</span><input type="text" id="rvN" maxlength="40" value="${esc(U?U.name:"")}"></label>
  <div class="fld"><span>امتیاز</span><div class="seg" id="rvS">${[5,4,3,2,1].map(n=>`<button type="button" data-v="${n}" class="${n===5?"on":""}">${"★".repeat(n)}</button>`).join("")}</div></div>
  <label class="fld"><span>پروژه (اختیاری)</span><select id="rvP"><option value="">—</option>${P.map(p=>`<option>${p.code}</option>`).join("")}</select></label>
  <label class="fld"><span>متن نظر</span><textarea id="rvT" maxlength="800" required></textarea></label><p class="err" id="rvE"></p><button class="btn b-gold" type="submit">ارسال نظر</button></form></div>`);
  let st=5;$$("#rvS button",b).forEach(x=>x.onclick=()=>{st=+x.dataset.v;$$("#rvS button",b).forEach(y=>y.classList.toggle("on",y===x))});
  $("#rvF",b).onsubmit=async e=>{e.preventDefault();const t=$("#rvT").value.trim();if(t.length<10){$("#rvE").textContent="لطفاً دست‌کم چند کلمه بنویسید.";return}
-  try{await DB.addReview({name:$("#rvN").value.trim().slice(0,40)||"بدون نام",text:t.slice(0,800),stars:st,project:$("#rvP").value});close();toast("ممنون! نظر شما پس از تأیید منتشر می‌شود.")}catch(er){$("#rvE").textContent="ارسال نشد؛ دوباره امتحان کنید."}}};
+  try{await DB.addReview({name:$("#rvN").value.trim().slice(0,40)||"بدون نام",text:t.slice(0,800),stars:st,project:$("#rvP").value});close();toast("ممنون! نظر شما روی سایت نشست.");setTimeout(revs,600)}catch(er){$("#rvE").textContent="ارسال نشد؛ دوباره امتحان کنید."}}};
 
 /* ---------- contact ---------- */
 function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener"><i>💬</i><span>واتساپ<br><b class="ltr">+${esc(SET.wa)}</b></span></a>`);
@@ -485,7 +513,7 @@ function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از
  if(SET.email)L.push(`<a class="l" href="mailto:${esc(SET.email)}"><i>✉️</i><span>ایمیل<br><b class="ltr">${esc(SET.email)}</b></span></a>`);
  $("#cinfo").innerHTML=`<h3>راه‌های ارتباط</h3>${L.join("")}<p style="margin-top:14px">📍 ${esc(SET.office)}<br>🕘 ${esc(SET.hours)}</p>
  <div class="warnbox">⚠️ فقط با شماره‌های همین صفحه در ارتباط باشید. ما هیچ‌وقت نمی‌خواهیم پول را به حساب شخصی واریز کنید؛ پرداخت‌ها فقط به حساب رسمی سازنده یا فروشنده انجام می‌شود. فرصت استانبول فقط از مسیرهای قانونی کار می‌کند.</div>`;
- $("#fcontact").innerHTML=`<h5>ارتباط</h5>`+L.map(x=>x.replace('class="l"','')).join("").replace(/<i>.*?<\/i>/g,"").replace(/<br>/g," ");
+ $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact">فرم مشاورهٔ رایگان</a><a href="#support">پشتیبانی و تیکت</a>`;
  $("#mWa").href=$("#fWa").href=waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}
 cinfo();
 let CMODE="req",SLOT={d:"",s:"",ch:"call"};

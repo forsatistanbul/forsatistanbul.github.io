@@ -50,7 +50,7 @@ async function kvSet(k,v){if(!cloud){const o=LS.get("fi_kv",{});o[k]=v;LS.set("f
 async function logVisit(p){if(cloud){try{await rpc("log_visit",p)}catch(e){}}else push("fi_visits",{id:++nid,t:new Date().toISOString(),...p},3000)}
 /* src: request | call | wa | ai | alert */
 async function addLead(p){if(cloud){const k=sess("usr")?"usr":undefined;try{await rpc("add_lead",p,k)}catch(e){if(k)await rpc("add_lead",p);else throw e}}else push("fi_leads",{id:++nid,t:new Date().toISOString(),...p,st:"new",uid:LS.get("fi_local_sess",null)},2000)}
-async function addReview(p){if(cloud)await rpc("add_review",p,sess("usr")?"usr":undefined);else push("fi_reviews",{id:++nid,t:new Date().toISOString(),...p,approved:false},500)}
+async function addReview(p){if(cloud)await rpc("add_review",p,sess("usr")?"usr":undefined);else push("fi_reviews",{id:++nid,t:new Date().toISOString(),...p,approved:true},500)}
 async function reviews(){if(cloud){try{return await req("/rest/v1/reviews?select=id,t,name,text,stars,project&approved=eq.true&order=t.desc&limit=40")}catch(e){return[]}}return LS.get("fi_reviews",[]).filter(r=>r.approved).reverse()}
 
 /* ---------- users ---------- */
