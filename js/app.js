@@ -221,6 +221,7 @@ let stT=0;addEventListener("scroll",()=>{if(!stT)stT=requestAnimationFrame(()=>{
 /* ---------- paths + quiz ---------- */
 /* line icons (24px grid, currentColor) */
 const IC={"passport": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><circle cx=\"12\" cy=\"10\" r=\"3.3\"/><path d=\"M8.7 10h6.6M12 6.7c1.2 1 1.2 5.6 0 6.6M12 6.7c-1.2 1-1.2 5.6 0 6.6M9 16.5h6\"/>", "kimlik": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.2\"/><rect x=\"5\" y=\"8.2\" width=\"5\" height=\"6.3\" rx=\"1\"/><path d=\"M12.5 9h6M12.5 12h6M12.5 15h3.5\"/>", "bank": "<path d=\"M3 9.5 12 4l9 5.5M4.5 9.5h15M6 12v5M10 12v5M14 12v5M18 12v5M4 17.5h16M3 20.5h18\"/>", "building": "<path d=\"M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M7.5 8h1.5M11 8h1M7.5 12h1.5M11 12h1M7.5 16h1.5M11 16h1M3 21h18\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/>", "receipt": "<path d=\"M6 2.5h12v19l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 10.5h6M9 14h4\"/>", "pen": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"m7 15 4-4 3 3 5-6\"/>", "deed": "<path d=\"M6 2.5h9l4 4v15H6z\"/><path d=\"M15 2.5v4h4M9 11h7M9 14h5\"/><circle cx=\"15\" cy=\"18\" r=\"1.6\"/>", "video": "<rect x=\"2.5\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"m15.5 10 6-3.5v11l-6-3.5z\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"4\"/><path d=\"m10.5 12.5 9-9M15.5 7.5l2.5 2.5M18 5l2 2\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "brief": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "resale": "<path d=\"M20 11a8 8 0 0 0-14.9-4M5 3v4h4M4 13a8 8 0 0 0 14.9 4M19 21v-4h-4\"/>", "tag": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "chat": "<path d=\"M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.6A8.5 8.5 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4\"/>"},ic=n=>IC[n]?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`:n;
+IC.star='<path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L2.3 9.6l6-.9z"/>';
 const PATHS=[
  {id:"cz",ico:ic("passport"),t:"شهروندی با خرید ملک",amt:"۴۰۰ هزار دلار",sub:"حداقل ارزش ملک",tag:"پاسپورت",li:["پاسپورت ترکیه برای شما، همسر و فرزندان زیر ۱۸ سال","تابعیت دوگانه پذیرفته است؛ لازم نیست در ترکیه زندگی کنید","ملک ۳ سال نباید فروخته شود","ارزش باید در گزارش ارزیابی رسمی هم تأیید شود"]},
  {id:"rp",ico:ic("kimlik"),t:"اقامت با خرید ملک",amt:"۲۰۰ هزار دلار",sub:"حداقل ارزش ملک",tag:"اقامت",li:["کارت اقامت کوتاه‌مدت، قابل تمدید تا وقتی مالک هستید","همسر و فرزندان زیر ۱۸ سال هم اقامت می‌گیرند","ثبت‌نام فرزندان در مدرسه، افتتاح حساب و بیمه","در برخی محله‌ها ثبت اقامت برای خارجی‌ها بسته است"]},
@@ -274,7 +275,7 @@ function card(p){const img=(p.img||[])[0]||"";return `<article class="card rv" d
  <div class="facts">${(p.facts||[]).slice(0,2).map(f=>`<span>${esc(f[0])}: ${esc(f[1])}</span>`).join("")}</div>
  <div class="row"><div class="price"><small>${p.min?"شروع قیمت":"قیمت"}</small><b>${money(p.min)}</b></div><button class="cmp${CMP.includes(p.code)?" on":""}" type="button">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button></div><button class="aib" type="button"><i aria-hidden="true">✦</i> <span>نظر دستیار</span></button></div></article>`}
 function renderGrid(){const a=list(),g=$("#grid");
- g.innerHTML=a.length?a.map(card).join(""):`<div class="empty">پروژه‌ای با این فیلترها پیدا نشد. <button class="chip" type="button" id="fAll">نمایش همه</button></div>`;
+ g.innerHTML=a.length?a.map(card).join(""):`<div class="empty">پروژه‌ای با این فیلترها پیدا نشد. <button class="chip" type="button" id="fAll">نمایش همه</button></div>`;if(typeof REVS!=="undefined"&&REVS.length)setTimeout(cardStars,0);
  const fa_=$("#fAll");if(fa_)fa_.onclick=()=>{FLT="all";RG="";ONLYFAV=false;ptools();renderGrid()};
  $$(".card",g).forEach(c=>{const code=c.dataset.c;
   c.addEventListener("click",e=>{if(e.target.closest(".fav")){favToggle(code,e.target.closest(".fav"));return}if(e.target.closest(".cmp")){cmpToggle(code);return}if(e.target.closest(".aib")){aiProject(code);return}location.hash="p/"+code});
@@ -362,7 +363,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
  <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
  ${units}
- <div class="ds">${(p.desc||[]).slice(1).map(d=>`<div><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join("")}</div>${similar(p)}
+ <div class="ds">${(p.desc||[]).slice(1).map(d=>`<div><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join("")}</div>${similar(p)}<div class="pmrev" id="pmRev"></div>
  </div><div><div class="side">
  <div class="panel" style="padding:22px"><small class="mut">${p.min?"شروع قیمت":"قیمت"}</small><div class="big" style="font-size:30px">${money(p.min)}</div>${p.min&&CUR!=="irt"&&R.irt?`<small class="mut">حدود ${money(p.min,"irt")}</small>`:""}${p.offer?`<p class="sm" style="margin-top:8px">🔥 ${esc(p.offer)}</p>`:""}
  ${p.plan?`<p class="sm" style="margin-top:8px">💳 ${fa(p.plan.dp)}٪ پیش‌پرداخت، باقی در ${fa(p.plan.n)} قسط ماهانه</p>`:""}
@@ -370,6 +371,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  <div class="act"><a class="btn b-wa" href="${waLink(wt)}" target="_blank" rel="noopener">واتساپ دربارهٔ ${p.code}</a><button class="btn b-gold" type="button" id="pmCall">درخواست تماس</button>
  ${p.min?`<button class="btn b-ghost b-sm" type="button" id="pmCalc">محاسبهٔ هزینهٔ کامل</button>`:""}<button class="btn b-ghost b-sm" type="button" id="pmCmp">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button><button class="btn b-ghost b-sm" type="button" id="pmShare">اشتراک‌گذاری</button></div></div>
  </div></div></div></div></div>`,"wide");
+ pmRevs(p,b);
  const G=$$(".gal img",b),load=i=>{const x=G[(i+imgs.length)%imgs.length];if(x&&x.dataset.s){x.src=x.dataset.s;x.dataset.s=""}};if(imgs.length>1)setTimeout(()=>load(1),800);
  const show=i=>{gi=(i+imgs.length)%imgs.length;load(gi);load(gi+1);$$(".gal img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));$$(".thumbs img",b).forEach((x,j)=>x.classList.toggle("on",j===gi));const c=$(".gal .cnt",b);if(c)c.textContent=fa(gi+1)+" / "+fa(imgs.length)};
  const pv=$(".pv",b),nx=$(".nx",b);if(pv){pv.onclick=()=>show(gi-1);nx.onclick=()=>show(gi+1)}
@@ -385,8 +387,8 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  $$(".sim button",b).forEach(x=>x.onclick=()=>{location.hash="p/"+x.dataset.c});
  seen(p.code)}
 /* ---------- pages: each part of the site has its own page and address (#services, #projects ...) ---------- */
-const PG={home:["hero","story","hub","guide","reviews"],services:["services"],projects:["projects","districts"],compare:["compare"],paths:["paths","steps"],calc:["calc"],about:["about","why"],faq:["faq"],support:["support"],contact:["contact"]};
-const PGN={services:"خدمات ما",projects:"پروژه‌ها",compare:"مقایسهٔ پروژه‌ها",paths:"اقامت و پاسپورت",calc:"ماشین‌حساب هزینه",about:"درباره ما",faq:"سؤال‌های پرتکرار",support:"پشتیبانی",contact:"تماس با ما"};
+const PG={home:["hero","story","hub","guide","reviews"],services:["services"],projects:["projects","districts"],compare:["compare"],paths:["paths","steps"],calc:["calc"],about:["about","why"],faq:["faq"],support:["support"],contact:["contact"],reviews:["reviews"]};
+const PGN={services:"خدمات ما",projects:"پروژه‌ها",compare:"مقایسهٔ پروژه‌ها",paths:"اقامت و پاسپورت",calc:"ماشین‌حساب هزینه",about:"درباره ما",faq:"سؤال‌های پرتکرار",support:"پشتیبانی",contact:"تماس با ما",reviews:"نظرات مشتریان"};
 const SECS=$$("main>section[id]");let CURPG=null;const T0=document.title;
 function pageOf(id){if(!id||id==="top"||id==="hero")return"home";if(PG[id])return id;for(const k in PG)if(PG[k].includes(id))return k;
  const el=document.getElementById(id),s=el&&el.closest("main>section[id]");if(s&&s.id!==id)return pageOf(s.id);return null}
@@ -497,18 +499,49 @@ const ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQ.map
 const sc=document.createElement("script");sc.type="application/ld+json";sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
 {const q=$("#fFaq"),l=window.FI_LANG||"fa";if(q&&l!=="fa")q.href="faq/"+l+"/";if(l!=="fa")$$(".faO").forEach(x=>x.remove())} /* static FAQ page in the same language */
 
-/* ---------- reviews (only real, approved ones) ---------- */
-async function revs(){let a=[];try{a=await DB.reviews()}catch(e){}const el=$("#revs");
- el.innerHTML=a.length?a.map(r=>`<div class="rev"><div class="st">${"★".repeat(Math.max(1,Math.min(5,r.stars||5)))}</div><p>${esc(r.text)}</p><small>${esc(r.name||"")}${r.project?" · "+esc(r.project):""}</small></div>`).join(""):`<div class="rev"><p>هنوز نظری منتشر نشده. اگر با ما خرید کرده‌اید یا مشاوره گرفته‌اید، اولین نفر باشید.</p></div>`}
-revs();
-$("#bRev").onclick=()=>{const b=open(`<div class="in"><h3>نظر شما</h3><form id="rvF" style="margin-top:14px">
- <label class="fld"><span>نام (نمایش داده می‌شود)</span><input type="text" id="rvN" maxlength="40" value="${esc(U?U.name:"")}"></label>
- <div class="fld"><span>امتیاز</span><div class="seg" id="rvS">${[5,4,3,2,1].map(n=>`<button type="button" data-v="${n}" class="${n===5?"on":""}">${"★".repeat(n)}</button>`).join("")}</div></div>
- <label class="fld"><span>پروژه (اختیاری)</span><select id="rvP"><option value="">—</option>${P.map(p=>`<option>${p.code}</option>`).join("")}</select></label>
- <label class="fld"><span>متن نظر</span><textarea id="rvT" maxlength="800" required></textarea></label><p class="err" id="rvE"></p><button class="btn b-gold" type="submit">ارسال نظر</button></form></div>`);
- let st=5;$$("#rvS button",b).forEach(x=>x.onclick=()=>{st=+x.dataset.v;$$("#rvS button",b).forEach(y=>y.classList.toggle("on",y===x))});
- $("#rvF",b).onsubmit=async e=>{e.preventDefault();const t=$("#rvT").value.trim();if(t.length<10){$("#rvE").textContent="لطفاً دست‌کم چند کلمه بنویسید.";return}
-  try{await DB.addReview({name:$("#rvN").value.trim().slice(0,40)||"بدون نام",text:t.slice(0,800),stars:st,project:$("#rvP").value});close();toast("ممنون! نظر شما روی سایت نشست.");setTimeout(revs,600)}catch(er){$("#rvE").textContent="ارسال نشد؛ دوباره امتحان کنید."}}};
+/* ---------- reviews: only real ones, published at once (the panel can hide or delete). Stars are chosen by the reviewer; nothing is pre-filled. ---------- */
+var REVS=[],RVP="";
+const STAR1='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
+const starN=v=>{v=Number(v);return Number.isInteger(v)&&v>=1&&v<=5?v:0};
+const starRow=v=>{const n=starN(v);return n?`<span class="rvst" role="img" aria-label="${fa(n)} از ۵ ستاره">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}">${STAR1}</i>`).join("")}</span>`:""};
+const revAvg=l=>{const s=l.map(r=>starN(r.stars)).filter(Boolean);return s.length?{n:s.length,avg:s.reduce((x,y)=>x+y,0)/s.length,c:[5,4,3,2,1].map(k=>s.filter(v=>v===k).length)}:null};
+const avgTxt=v=>fa(v.toFixed(1)).replace(".","٫");
+const revDate=t=>{try{return new Intl.DateTimeFormat((window.FI_LOC||"fa-IR")+"-u-ca-gregory",{year:"numeric",month:"long"}).format(new Date(t))}catch(e){return ""}};
+function revCard(r,withP){const nm=String(r.name||"").trim()||"مشتری";
+ return `<figure class="rev"><div class="rvh"><span class="rvav" aria-hidden="true">${esc(nm.charAt(0))}</span><span class="rvwho"><b dir="auto">${esc(nm)}</b>${r.t?`<small>${revDate(r.t)}</small>`:""}</span>${starRow(r.stars)}</div>
+ <blockquote dir="auto">${esc(r.text)}</blockquote>${withP&&r.project&&P.some(p=>p.code===r.project&&!p.hide)?`<a class="rvp" href="#p/${esc(r.project)}"><span class="ltr">${esc(r.project)}</span></a>`:""}</figure>`}
+function revSum(l,big){const v=revAvg(l);if(!v)return "";
+ return `<div class="rvsum${big?" big":""}"><div class="rvsa"><b>${avgTxt(v.avg)}</b>${starRow(Math.round(v.avg))}<small>${fa(v.n)} امتیاز</small></div>${big?`<div class="rvbars">${v.c.map((c,k)=>`<div><span>${fa(5-k)}</span><i><em style="width:${Math.round(c/v.n*100)}%"></em></i><small>${fa(c)}</small></div>`).join("")}</div>`:""}</div>`}
+async function revLoad(){try{REVS=await DB.reviews()||[]}catch(e){REVS=[]}return REVS}
+function revs(){const el=$("#revs");if(!el)return;
+ const s=$("#rvSum");if(s)s.innerHTML=revSum(REVS,true);
+ el.innerHTML=REVS.length?REVS.map(r=>revCard(r,true)).join(""):`<div class="rev rvnone"><p>هنوز نظری منتشر نشده. اگر با ما خرید کرده‌اید یا مشاوره گرفته‌اید، اولین نفر باشید.</p></div>`;
+ cardStars()}
+/* average rating on project cards, only for projects that have rated reviews */
+function cardStars(){$$("[data-rvc]").forEach(x=>x.parentNode.removeChild(x));const by={};REVS.forEach(r=>{if(r.project)(by[r.project]=by[r.project]||[]).push(r)});
+ for(const c in by){const v=revAvg(by[c]);if(!v)continue;$$(`.card[data-c="${c}"] .loc`).forEach(b=>b.insertAdjacentHTML("afterend",`<span class="rvc" data-rvc title="${fa(v.n)} امتیاز">${STAR1}<b>${avgTxt(v.avg)}</b><small>(${fa(v.n)})</small></span>`))}}
+function revForm(){const f=$("#rvBox");if(!f)return;
+ f.innerHTML=`<form id="rvF" class="rvform" novalidate><h3>نظر و امتیاز شما</h3>
+ <fieldset class="rvpick" id="rvS"><legend>امتیاز شما</legend><div>${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-label="${fa(i)} از ۵ ستاره" aria-pressed="false">${STAR1}</button>`).join("")}</div><small id="rvSL" class="mut">روی ستاره‌ها بزنید</small></fieldset>
+ <div class="rvrow"><label class="fld"><span>نام (نمایش داده می‌شود)</span><input type="text" id="rvN" maxlength="40" autocomplete="name" value="${esc(U?U.name||"":"")}"></label>
+ <label class="fld"><span>دربارهٔ کدام پروژه؟ (اختیاری)</span><select id="rvP"><option value="">نظر کلی دربارهٔ فرصت استانبول</option>${P.filter(p=>!p.hide).map(p=>`<option value="${p.code}"${p.code===RVP?" selected":""}>${p.code} · ${esc(p.fa)}</option>`).join("")}</select></label></div>
+ <label class="fld"><span>متن نظر</span><textarea id="rvT" maxlength="800" rows="4" required placeholder="تجربه یا نظرتان را بنویسید…"></textarea></label>
+ <p class="err" id="rvE" role="alert"></p><div class="rvgo"><button class="btn b-gold" type="submit">ارسال نظر</button><small class="mut">نظر شما همان لحظه روی سایت منتشر می‌شود.</small></div></form>`;
+ let st=0;const bs=$$("#rvS button",f),L=["","خیلی بد","بد","معمولی","خوب","عالی"];
+ const paint=n=>bs.forEach((x,i)=>{x.classList.toggle("on",i<n);x.setAttribute("aria-pressed",String(i+1===st))});
+ bs.forEach(x=>{x.onclick=()=>{st=+x.dataset.v;paint(st);$("#rvSL").textContent=L[st]};x.onmouseenter=()=>paint(+x.dataset.v);x.onmouseleave=()=>paint(st)});
+ $("#rvF").onsubmit=async e=>{e.preventDefault();const t=$("#rvT").value.trim(),E=$("#rvE");E.textContent="";
+  if(!st){E.textContent="لطفاً امتیاز را با ستاره‌ها انتخاب کنید.";return}if(t.length<10){E.textContent="لطفاً دست‌کم چند کلمه بنویسید.";return}
+  const btn=$("#rvF button[type=submit]");btn.disabled=true;
+  try{await DB.addReview({name:$("#rvN").value.trim().replace(/[<>]/g,"").slice(0,40)||"بدون نام",text:t.slice(0,800),stars:st,project:$("#rvP").value});
+   $("#rvT").value="";st=0;paint(0);$("#rvSL").textContent="روی ستاره‌ها بزنید";toast("ممنون! نظر شما روی سایت نشست.");await revLoad();revs();$("#revs").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  catch(er){E.textContent=String(er&&er.message||"").includes("rate")?"امروز بیش از حد مجاز نظر فرستاده‌اید؛ فردا دوباره امتحان کنید.":"ارسال نشد؛ دوباره امتحان کنید."}finally{btn.disabled=false}}}
+/* reviews inside a project window */
+function pmRevs(p,b){const el=$("#pmRev",b);if(!el)return;const l=REVS.filter(r=>r.project===p.code);
+ el.innerHTML=`<h3>نظرها دربارهٔ این پروژه <span class="ltr">${p.code}</span></h3>${revSum(l)}${l.length?`<div class="revs pmr">${l.slice(0,6).map(r=>revCard(r,false)).join("")}</div>`:`<p class="mut sm">هنوز نظری برای این پروژه ثبت نشده.</p>`}<button class="btn b-ghost b-sm" type="button" id="pmRw">نظر و امتیاز شما دربارهٔ این پروژه</button>`;
+ $("#pmRw",b).onclick=()=>{RVP=p.code;close();goPage("reviews");setTimeout(()=>{const s=$("#rvP");if(s)s.value=p.code;const f=$("#rvBox");f&&f.scrollIntoView({behavior:"smooth",block:"start"})},560)}}
+revLoad().then(()=>{revs();revForm()});
+$("#bRev").onclick=()=>{const f=$("#rvBox");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const s=$("#rvS button");s&&s.focus({preventScroll:true})},500)}};
 
 /* ---------- contact ---------- */
 function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener"><i>💬</i><span>واتساپ<br><b class="ltr">+${esc(SET.wa)}</b></span></a>`);
@@ -888,7 +921,8 @@ function hub(){const g=$("#hubG");if(!g)return;const n=P.filter(p=>!p.hide).leng
   ["calc","chart","#d4a94f","ماشین‌حساب هزینه","پیش از خرید بدانید هزینهٔ کامل پاسپورت چقدر می‌شود.","حساب کنید"],
   ["assistant","chat","#c4182f","دستیار هوشمند","پاسخ فوری به سؤال‌های ملک و اقامت ترکیه، در هر ساعت.","بپرسید"],
   ["about","key","#2cc4b6","درباره ما","تیم فارسی‌زبان فرصت استانبول و دلیل اعتماد مشتری‌ها.","آشنایی با ما"],
-  ["faq","bulb","#d4a94f","سؤال‌های پرتکرار","جواب کوتاه و دقیق سؤال‌هایی که بیشتر پرسیده می‌شود.","جواب‌ها"]];
+  ["faq","bulb","#d4a94f","سؤال‌های پرتکرار","جواب کوتاه و دقیق سؤال‌هایی که بیشتر پرسیده می‌شود.","جواب‌ها"],
+  ["reviews","star","#c4182f","نظرات مشتریان","تجربهٔ مشتری‌ها را بخوانید و با ستاره به ما امتیاز بدهید.","نظر بدهید"]];
  g.innerHTML=C.map(([k,i,c,t,d,go],x)=>`<a class="hubc rv" href="#${k}" style="--hc:${c};--i:${x}"><span class="hi">${ic(i)}</span><b>${t}</b><small>${d}</small><span class="go">${go}</span></a>`).join("")}
 /* ---------- services: three groups of three ---------- */
 const SVG2=[["خرید ملک","#2cc4b6",[
