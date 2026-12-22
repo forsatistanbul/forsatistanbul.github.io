@@ -823,3 +823,18 @@ html.lgx-out #hero{animation:lgxRise .9s .15s cubic-bezier(.22,.61,.36,1) both}
 .nav nav#menu.glass.open{background:rgba(5,20,29,.97);gap:0}
 #menu.glass.open a{flex:none}
 .nav.tight1:not(.tight) #menu.glass a svg{display:none}.nav.tight1:not(.tight) #menu.glass a{padding:8px 10px}
+/* floating buttons: colours from the logo (cream + sea teal), hover labels with motion */
+#fab .ai{background:radial-gradient(110% 110% at 30% 22%,#fffaf0 0%,#f3e4c6 42%,#d8b77e 100%);color:#0b4a52;border:2px solid rgba(255,255,255,.85);box-shadow:0 12px 30px -8px rgba(216,183,126,.65),0 2px 8px rgba(0,0,0,.35),inset 0 -3px 8px rgba(160,120,60,.25)}
+#fab .ai svg{color:#0b4a52}
+#fab .ai:after{inset:-6px;border:2px solid rgba(243,228,198,.7)}
+#fab .wa{background:radial-gradient(110% 110% at 30% 22%,#5fe3b4 0%,#22b884 45%,#0f7e66 100%);border:2px solid rgba(255,255,255,.55);box-shadow:0 12px 30px -8px rgba(34,184,132,.6),0 2px 8px rgba(0,0,0,.35)}
+#fab .wa:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(95,227,180,.6);animation:aiPulse 2.4s 1.2s ease-out infinite;pointer-events:none}
+#fab .wa .lbl,#fab .ai .lbl{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(10px) scale(.96);white-space:nowrap;padding:9px 15px;border-radius:20px;background:rgba(4,18,27,.94);border:1px solid rgba(243,228,198,.35);color:#f3e4c6;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.22,.61,.36,1);box-shadow:0 10px 24px -10px rgba(0,0,0,.7)}
+#fab .wa .lbl{border-color:rgba(95,227,180,.4);color:#bff5e0}
+#fab .wa:hover .lbl,#fab .wa:focus-visible .lbl,#fab .ai:hover .lbl,#fab .ai:focus-visible .lbl{opacity:1;transform:translateY(-50%)}
+#fab .wa:hover,#fab .ai:hover{transform:scale(1.08) rotate(-6deg)}
+#fab .wa svg{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}#fab .wa:hover svg{transform:rotate(12deg) scale(1.08)}
+#fab .wa:active,#fab .ai:active{transform:scale(.92)}
+@media(max-width:900px){#fab .wa .lbl{display:none}}
+#fab .wa:hover,#fab .ai:hover{transform:scale(1.08)}
+#fab .ai svg [fill="#ff5a36"],#fab .ai svg [fill="#e63e1c"],#fab .ai svg [fill="#ff6b4a"],#fab .ai svg [fill="#ff8a5c"]{fill:#16a89c}
