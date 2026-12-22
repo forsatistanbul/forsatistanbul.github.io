@@ -81,8 +81,15 @@ function saveUser(){setTimeout(profCheck,0);LS.set("fi_user",U);LS.set("fi_fav",
 /* ---------- small UI helpers ---------- */
 let tT=0;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),3200)}
 const ovl=$("#ovl"),box=$("#box");let onClose=null;
-function open(html,cls=""){box.className="box "+cls;box.innerHTML='<button class="x" type="button" aria-label="بستن">✕</button>'+html;ovl.classList.add("on");document.body.classList.add("lock");box.querySelector(".x").onclick=close;ovl.scrollTop=0;return box}
-function close(){ovl.classList.remove("on");document.body.classList.remove("lock");if(onClose){const f=onClose;onClose=null;f()}if(location.hash.startsWith("#p/"))history.replaceState(null,"",location.pathname+location.search)}
+/* phone back button closes the window; the close button steps back over the history it added */
+let PD=0,MO=0;try{history.scrollRestoration="manual"}catch(e){}
+function open(html,cls=""){if(!ovl.classList.contains("on")&&!location.hash.startsWith("#p/")){try{history.pushState({m:1},"")}catch(e){}MO=1}box.className="box "+cls;box.innerHTML='<button class="x" type="button" aria-label="بستن">✕</button>'+html;ovl.classList.add("on");document.body.classList.add("lock");box.querySelector(".x").onclick=close;ovl.scrollTop=0;return box}
+function close(pop){const was=ovl.classList.contains("on");ovl.classList.remove("on");document.body.classList.remove("lock");if(onClose){const f=onClose;onClose=null;f()}
+ if(pop===true){PD=0;MO=0;return}if(!was)return;
+ if(PD>0){const n=PD;PD=0;MO=0;history.go(-n);return}
+ if(MO){MO=0;if(history.state&&history.state.m){history.back();return}}
+ if(location.hash.startsWith("#p/"))history.replaceState(null,"",location.pathname+location.search)}
+addEventListener("popstate",()=>{if(ovl.classList.contains("on")&&!(history.state&&(history.state.m||history.state.pd))&&!location.hash.startsWith("#p/"))close(true)});
 ovl.addEventListener("click",e=>{if(e.target===ovl)close()});
 addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#ai").classList.contains("top"))aiToggle(false);else if(ovl.classList.contains("on"))close();else if($("#ai").classList.contains("on"))aiToggle(false)}});
 
@@ -312,7 +319,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  const b=open(`<div class="pm"><div class="gal">${imgs.map((f,i)=>{const a=im(f,"p"),s=a.w||a.j;/* photos after the first are fetched only when their turn is near (show) */return `<img ${i?"data-s":"src"}="${s}"${a.w?` data-j="${a.j}"`:""} alt="${esc(p.fa)} ${fa(i+1)}" class="${i?"":"on"}" decoding="async">`}).join("")}
  ${imgs.length>1?'<button class="nv pv" type="button" aria-label="قبلی">›</button><button class="nv nx" type="button" aria-label="بعدی">‹</button>':""}<span class="cnt">${fa(1)} / ${fa(imgs.length)}</span></div>
  ${imgs.length>1?`<div class="thumbs">${imgs.map((f,i)=>`<img src="${/^[\w.-]+$/.test(f)?"img/w4/"+f.replace(/\.jpe?g$/i,".webp"):im(f,"p").j}" data-j="${im(f,"p").j}" alt="" class="${i?"":"on"}" data-i="${i}" loading="lazy" decoding="async">`).join("")}</div>`:""}
- <div class="in"><div class="grid2"><div>
+ <div class="in"><button class="pmBack" type="button">بازگشت به پروژه‌ها</button><div class="grid2"><div>
  <div class="hd"><div><span class="eyebrow">${p.code} · ${esc(p.area)}</span><h2>${esc(p.fa)}</h2></div><button class="ib fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button></div>
  <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
  <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
@@ -330,6 +337,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  const pv=$(".pv",b),nx=$(".nx",b);if(pv){pv.onclick=()=>show(gi-1);nx.onclick=()=>show(gi+1)}
  $$(".thumbs img",b).forEach(t=>t.onclick=()=>show(+t.dataset.i));
  let sx=0;const g=$(".gal",b);g.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});g.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(gi+(d>0?1:-1))});
+ $(".pmBack",b).onclick=()=>{close();setTimeout(()=>{const s=document.getElementById("projects");if(s)s.scrollIntoView({behavior:"smooth"})},150)};
  $(".fav",b).onclick=e=>favToggle(p.code,e.currentTarget);
  $("#pmAi").onclick=()=>aiProject(p.code);
  $("#pmCall").onclick=()=>{close();contactPrefill(p.code);document.getElementById("contact").scrollIntoView({behavior:"smooth"})};
@@ -338,7 +346,9 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  $("#pmShare").onclick=async()=>{const url=pUrl(p.code);try{if(navigator.share){await navigator.share({title:p.fa,text:p.fa+" · فرصت استانبول",url});return}await navigator.clipboard.writeText(url);toast("لینک کپی شد.")}catch(e){}};
  $$(".sim button",b).forEach(x=>x.onclick=()=>{location.hash="p/"+x.dataset.c});
  seen(p.code)}
-function route(){const h=decodeURIComponent(location.hash);if(h.startsWith("#p/"))proj(h.slice(3))}
+function route(e){const h=decodeURIComponent(location.hash);
+ if(h.startsWith("#p/")){if(e){const st=history.state;if(st&&st.pd)PD=st.pd;else{PD=ovl.classList.contains("on")&&PD?PD+1:1;try{history.replaceState({pd:PD},"")}catch(x){}}}proj(h.slice(3))}
+ else if(e&&ovl.classList.contains("on")&&!(history.state&&history.state.m))close(true)}
 addEventListener("hashchange",route);
 
 /* ---------- calculator ---------- */
@@ -830,6 +840,6 @@ function services(){const box=$("#svGroups");if(!box)return;let n=0;
  if(window.FI_RV)FI_RV()}
 services();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
-if(location.hash.startsWith("#p/"))setTimeout(route,300);
+if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
