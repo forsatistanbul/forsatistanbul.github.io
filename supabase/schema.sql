@@ -67,7 +67,8 @@ language sql stable security definer set search_path=public as $$
 -- which permission a row of site_kv needs for writing
 create or replace function public.kv_can(k text) returns boolean language sql stable security definer set search_path=public as $$
   select case k
-    when 'projects' then is_admin('proj_edit') when 'adm_inbox' then is_admin('proj_edit')
+    when 'projects' then is_admin('proj_edit') when 'adm_inbox' then is_admin('proj_edit') when 'adm_drv' then is_admin('proj_edit')
+    when 'news' then is_admin('texts') or is_admin('set_edit')
     when 'texts' then is_admin('texts') when 'kb' then is_admin('kb')
     when 'settings' then is_admin('set_edit') or is_admin('media')
     else is_admin('set_edit') end $$;

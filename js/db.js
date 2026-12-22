@@ -112,10 +112,10 @@ let info={ver:0,ip:""};
 async function panelInfo(){if(!cloud)return info={ver:5,ip:""};try{info=await rpc("panel_info",{},"adm")||info}catch(e){info={ver:0,ip:""}}return info}
 async function clear(table){if(!cloud){LS.set(LOC[table],[]);return}return req(`/rest/v1/${table}?id=gte.0`,{method:"DELETE",kind:"adm",headers:{Prefer:"return=minimal"}})}
 const LOC={leads:"fi_leads",reviews:"fi_reviews",visits:"fi_visits"};
-async function list(table,{limit=1000,order="t.desc",since}={}){
+async function list(table,{limit=1000,order="t.desc",since,offset=0}={}){
  if(!cloud){if(table==="profiles")return Object.entries(LS.get("fi_accts",{})).map(([u,v])=>({id:u,username:u,name:v.user?.name||"",phone:v.user?.phone||"",gender:v.user?.g||"",data:v,created_at:v.created||"",last_seen:v.at?new Date(v.at).toISOString():""}));
-  let a=LS.get(LOC[table],[]).slice().reverse();if(since)a=a.filter(r=>r.t>=since);return a.slice(0,limit)}
- let q=`/rest/v1/${table}?select=*&order=${order}&limit=${limit}`;if(since)q+="&t=gte."+encodeURIComponent(since);return req(q,{kind:"adm"})}
+  let a=LS.get(LOC[table],[]).slice().reverse();if(since)a=a.filter(r=>r.t>=since);return a.slice(offset,offset+limit)}
+ let q=`/rest/v1/${table}?select=*&order=${order}&limit=${limit}`;if(offset)q+="&offset="+offset;if(since)q+="&t=gte."+encodeURIComponent(since);return req(q,{kind:"adm"})}
 async function update(table,id,patch){
  if(!cloud){LS.set(LOC[table],LS.get(LOC[table],[]).map(r=>r.id===id?{...r,...patch}:r));return}
  return req(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",kind:"adm",headers:{Prefer:"return=minimal"},body:patch})}
