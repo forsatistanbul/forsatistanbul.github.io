@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>/* a phone asking for the computer version (Safari "Request Desktop Website", Chrome "Desktop site") says it is a computer but keeps the phone width: give the page a computer width */(function(){var N=navigator,s=screen;if(/Macintosh|X11; Linux|Windows NT/.test(N.userAgent)&&N.maxTouchPoints>1&&Math.min(s.width,s.height)<600){var D=document.documentElement,m=document.querySelector("meta[name=viewport]");if(m)m.content="width=1280";D.classList.add("desk");D.style.webkitTextSizeAdjust=D.style.textSizeAdjust="100%"}})()</script>
+<script>/* day is the default, the same choice as on the site */try{if(localStorage.getItem("fi_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
 <meta name="robots" content="noindex,nofollow">
 <title>پنل مدیریت | فرصت استانبول</title>
 <link rel="icon" href="img/icon64.png">
+<<<<<<< HEAD
 <link rel="stylesheet" href="css/site.css?v=efc504d737">
 <link rel="stylesheet" href="css/admin.css?v=1525968133">
 <style>html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}
@@ -14,37 +16,45 @@
 html body a:is(:link,:visited){color:var(--lk,inherit)}
 </style><style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}
 
+=======
+<link rel="stylesheet" href="css/admin.css">
+<style id="rtl">html[lang^=fa] body{direction:rtl}
+>>>>>>> 2c122bc (New admin panel: all sections, projects from Google Drive, 360 views)
 /* links keep the site's colours even when the browser recolours links */
 html body a:is(:link,:visited){color:var(--lk,inherit)}
 </style></head>
 <body>
 <div id="login" class="lg" hidden>
- <form id="lgF" class="panel" autocomplete="on">
-  <img src="img/logo192.webp" alt="" width="64" height="64">
-  <h2>پنل مدیریت فرصت استانبول</h2>
+ <form id="lgF" autocomplete="on">
+  <img src="img/logo192.webp" alt="" width="68" height="68">
+  <h1>پنل مدیریت فرصت استانبول</h1>
   <label class="fld"><span>نام کاربری یا ایمیل مدیر</span><input id="lgU" class="ltr" autocomplete="username" required></label>
   <label class="fld"><span>رمز عبور</span><input id="lgP" type="password" class="ltr" autocomplete="current-password" required></label>
-  <p class="err" id="lgE"></p>
-  <button class="btn b-gold" type="submit" style="width:100%">ورود</button>
-  <p class="sm mut" style="margin-top:12px"><a href="./">← بازگشت به سایت</a></p>
+  <p class="err" id="lgE" role="alert"></p>
+  <button class="btn g" type="submit">ورود</button>
+  <p class="sm mut"><a href="./">بازگشت به سایت</a></p>
  </form>
 </div>
 <div id="app" hidden>
  <aside id="side">
-  <a class="brand" href="./" target="_blank"><img src="img/logo192.webp" alt="" width="38" height="38"><span>فرصت استانبول<small>پنل مدیریت</small></span></a>
-  <nav id="tabs"></nav>
-  <div class="who"><span id="who"></span><button class="btn b-ghost b-sm" id="out" type="button">خروج</button></div>
+  <a class="brand" href="./" target="_blank"><img src="img/logo192.webp" alt="" width="42" height="42"><span>فرصت استانبول<small>پنل مدیریت</small></span></a>
+  <nav id="tabs" aria-label="بخش‌های پنل"></nav>
+  <div class="who" id="who"></div>
  </aside>
- <main id="main"><div id="pre" class="prebar" hidden>حالت پیش‌نمایش: هنوز دیتابیس آنلاین وصل نشده و همهٔ تغییرها فقط روی همین دستگاه ذخیره می‌شود.</div><div id="view"></div></main>
+ <div id="shade"></div>
+ <main id="main"><div id="mtop"></div><div id="bars"></div><div id="view"></div></main>
 </div>
-<div class="ovl" id="ovl"><div class="box" id="box"></div></div>
+<div id="ovl"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
-<script src="js/cfg.js?v=499d3f0476"></script>
-<script src="js/sec.js?v=ef6bf45e0d"></script>
-<script src="js/db.js?v=ea44ce32e3"></script>
-<script src="js/rates.js?v=28ab6d7f7f"></script>
-<script src="data/projects.js?v=8b392e2f5c"></script>
-<script src="js/kb.js?v=f93e6b10f4"></script>
-<script src="js/admin.js?v=13bfe6e27f"></script>
+<script src="js/cfg.js"></script>
+<script src="js/sec.js"></script>
+<script src="js/db.js"></script>
+<script src="js/rates.js"></script>
+<script src="data/projects.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/drive-read.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/admin-projects.js"></script>
 </body>
 </html>
