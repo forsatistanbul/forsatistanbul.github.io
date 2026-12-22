@@ -1,5 +1,7 @@
 /* Forsat Istanbul — own look: deep Bosphorus night, Iznik turquoise, Turkish coral. */
 @font-face{font-family:Estedad;src:url(../fonts/estedad.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* the page's own direction and weights, said out loud: some browser add-ons inject *{direction:ltr;font-weight:normal}. Must stay first. */
+html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}
 :root{--bg:#04121b;--bg2:#071c29;--navy:#0a2636;--card:#0b2433;--line:rgba(44,196,182,.24);--gold:#2cc4b6;--gold2:#9ff3e8;--tq:#ff6b4a;--tq2:#ffab94;--ink:#f4efe4;--mut:#a9b3cc;--red:#e2574c;--ok:#3ccf91;--r:22px;--sh:0 20px 60px -20px rgba(0,0,0,.6);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}

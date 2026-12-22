@@ -1,3 +1,5 @@
+/* the page's own direction and weights, said out loud: some browser add-ons inject *{direction:ltr;font-weight:normal}. Must stay first. */
+html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}
 /* Forsat Istanbul admin panel */
 body{background:#03101a}
 .lg{min-height:100vh;display:grid;place-items:center;padding:20px}
