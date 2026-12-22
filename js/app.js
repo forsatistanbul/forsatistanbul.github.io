@@ -342,7 +342,7 @@ function route(){const h=decodeURIComponent(location.hash);if(h.startsWith("#p/"
 addEventListener("hashchange",route);
 
 /* ---------- calculator ---------- */
-const CV={tab:"cost",price:LS.get("fi_cp",450000),buyer:4,goal:"cz",spouse:true,kids:2,dp:50,n:18,rent:2500,exp:1.5};
+const CV={tab:"cost",price:LS.get("fi_cp2",400000),buyer:4,goal:"cz",spouse:true,kids:2,dp:50,n:18,rent:2500,exp:1.5};
 function calcTab(t){CV.tab=t;$$("#ctabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));calcForm()}
 $$("#ctabs button").forEach(b=>b.onclick=()=>calcTab(b.dataset.t));
 const tl=v=>R.try?v/R.try:0;
@@ -369,7 +369,7 @@ function calcForm(){const c=$("#calcBox");let L="";
  const re=$("#cRe");if(re)re.oninput=()=>{CV.rent=num(re.value);calcRun()};
  const ex=$("#cE");if(ex)ex.oninput=()=>{CV.exp=+ex.value;$("#cEv").textContent=fa(String(CV.exp).replace(".","٫"))+"٪";calcRun()};
  calcRun()}
-function calcRun(){const o=$("#cOut");if(!o)return;const p=CV.price||0;LS.set("fi_cp",p);const C=SET.costs;let h="";
+function calcRun(){const o=$("#cOut");if(!o)return;const p=CV.price||0;LS.set("fi_cp2",p);const C=SET.costs;let h="";
  if(CV.tab==="cost"){const tapu=p*CV.buyer/100,val=CV.goal==="no"?0:C.val,fund=tl(C.fund)||650,dask=tl(C.dask)||50,law=C.lawyer||0,not=C.notary;
   const rows=[["قیمت ملک",p],["انتقال سند (تاپو) "+fa(CV.buyer)+"٪",tapu],...(val?[["گزارش ارزیابی رسمی (تقریبی)",val]]:[]),["ترجمه، محضر و وکالت",not],["هزینهٔ اداری ثبت",fund],["بیمهٔ زلزله (DASK)",dask],...(law?[["حق‌الوکالهٔ وکیل",law]]:[])];
   const tot=rows.reduce((s,r)=>s+r[1],0),extra=tot-p,mx=Math.max(...rows.slice(1).map(r=>r[1]));const ppl=1+(CV.spouse?1:0)+CV.kids;
