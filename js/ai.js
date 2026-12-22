@@ -120,7 +120,7 @@ A.F.co=A.F.CO;
 const fa=x=>String(x).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]),grp=n=>fa(Math.round(n).toLocaleString("en-US")).replace(/,/g,"٬");
 const M={t:null,f:null,seen:{},code:null,budget:0,phone:"",sup:0};
 const para=s=>`<p>${s}</p>`;
-const supBtns=q=>`<div class="ai-act"><a class="b1" href="${wa("سلام، "+(q?"سؤالم این است: "+q:"برای مشاوره پیام می‌دهم."))}" target="_blank" rel="noopener">واتساپ پشتیبانی</a><a class="b2" href="#support">ثبت تیکت</a></div>`;
+const supBtns=q=>`<div class="ai-act"><a class="b1" href="${wa("سلام، "+(q?"سؤالم این است: "+q:"برای مشاوره پیام می‌دهم."))}" target="_blank" rel="noopener">واتساپ پشتیبانی</a></div>`;
 const srcLine=d=>{const s=A.src[d]||A.src[par(d)];return s?`<small class="ai-src">منبع رسمی: <a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a> · بررسی‌شده در ${A.checked}</small>`:""};
 const NEXT={IK:["docs","cost","duration","deadline"],DE:["docs","costsplit","mistake","lawyer"],CZ:["docs","duration","famsep","mistake"],WO:["docs","wcost","duration","wrej"],AP:["deadline","docs","findlaw","alt"],SV:["docs","fee","online","abroad"]};
 const NQ={docs:"چه مدارکی لازم است؟",cost:"هزینه‌اش چقدر است؟",wcost:"هزینه‌اش با کیست؟",fee:"هزینه دارد؟",costsplit:"هزینه‌های جانبی‌اش چیست؟",duration:"چقدر طول می‌کشد؟",deadline:"تا کی مهلت دارم؟",mistake:"رایج‌ترین اشتباه چیست؟",lawyer:"کی وکیل لازم است؟",famsep:"برای همسر و بچه‌ها چی؟",wrej:"اگر رد شود چه کنم؟",findlaw:"چطور وکیل پیدا کنم؟",alt:"راه دیگری هم هست؟",online:"آنلاین می‌شود؟",abroad:"از ایران چه کاری می‌شود کرد؟"};

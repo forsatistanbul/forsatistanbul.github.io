@@ -513,7 +513,7 @@ const FAQ=[["حداقل مبلغ خرید ملک برای پاسپورت ترک�
  ["اقامت سرمایه‌گذاری جدید ترکیه چیست؟","مسیری که در آبان/آذر ۱۴۰۵ اعلام شد: حدود ۱۵۰ هزار دلار برای اقامت ۳ ساله یا ۲۰۰ هزار دلار برای ۵ ساله، از راه سرمایه‌گذاری مالی و نه خرید ملک. این اقامت برای شهروندی حساب نمی‌شود."],
  ["هزینه‌های جانبی خرید چقدر است؟","مهم‌ترینش هزینهٔ انتقال سند ۴٪ است. ارزیابی رسمی، ترجمه و محضر، بیمهٔ زلزله و هزینه‌های اداری هم هست. ماشین‌حساب سایت همه را برایتان جمع می‌زند."],
  ["می‌توانم بدون سفر به ترکیه خرید کنم؟","بله. بازدید تصویری زنده برگزار می‌کنیم و خرید و ثبت سند با وکالت‌نامهٔ رسمی انجام می‌شود."],
- ["مشاوره هزینه دارد؟","مشاورهٔ اول رایگان است، چه تلفنی و چه واتساپی."]];
+ ["مشاوره هزینه دارد؟","مشاورهٔ اول رایگان است و در واتساپ انجام می‌شود."]];
 $("#faqBox").innerHTML=FAQ.map((f,i)=>`<details class="rv${i<4?" d"+(i+1):""}"><summary>${f[0]}</summary><div class="a">${f[1]}</div></details>`).join("");
 const ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQ.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))};
 const sc=document.createElement("script");sc.type="application/ld+json";sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
@@ -578,7 +578,7 @@ function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از
  if(SET.email)L.push(`<a class="l" href="mailto:${esc(SET.email)}"><i>✉️</i><span>ایمیل<br><b class="ltr">${esc(SET.email)}</b></span></a>`);
  $("#cinfo").innerHTML=`<h3>راه‌های ارتباط</h3>${L.join("")}<div class="ofcs">${officeHTML()}</div><p style="margin-top:10px">🕘 ${esc(SET.hours)}</p>
  <div class="warnbox">⚠️ فقط با شماره‌های همین صفحه در ارتباط باشید. ما هیچ‌وقت نمی‌خواهیم پول را به حساب شخصی واریز کنید؛ پرداخت‌ها فقط به حساب رسمی سازنده یا فروشنده انجام می‌شود. فرصت استانبول فقط از مسیرهای قانونی کار می‌کند.</div>`;
- $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact" data-consult="">درخواست مشاوره</a><a href="#support">پشتیبانی و تیکت</a><address class="fofc">${officeHTML()}</address>`;
+ $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><address class="fofc">${officeHTML()}</address>`;
  $("#mWa").href=$("#fWa").href=waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}
 cinfo();
 let CMODE="req",SLOT={d:"",s:"",ch:"call"};
@@ -589,7 +589,7 @@ const consultMsg=code=>code?trTxt("سلام، دربارهٔ این پروژه �
 function consultGo(code){const m=consultMsg(code||"");Promise.resolve().then(()=>lead("wa",{msg:m.slice(0,200),from:"consult"})).catch(()=>{});window.open(waLink(m),"_blank","noopener")}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-consult]");if(!a)return;e.preventDefault();consultGo(a.dataset.consult||"")});
 function cform(pre){const c=$("#cform");if(!c)return;
- c.innerHTML=`<div class="cwa"><div class="ic" aria-hidden="true">💬</div><h3>درخواست مشاوره</h3><p class="mut">با یک دکمه واتساپ با پیام آماده باز می‌شود. بفرستید تا مشاور فارسی‌زبان در ساعت کاری جوابتان را بدهد.</p><a class="btn b-wa" href="#contact" data-consult="${esc(pre||"")}">درخواست مشاوره در واتساپ</a><p class="sm mut">برای پیگیری کاری که شروع کرده‌اید، <a href="#support">تیکت پشتیبانی</a> هم هست.</p></div>`}
+ c.innerHTML=`<div class="cwa"><div class="ic" aria-hidden="true">💬</div><h3>درخواست مشاوره</h3><p class="mut">با یک دکمه واتساپ با پیام آماده باز می‌شود. بفرستید تا مشاور فارسی‌زبان در ساعت کاری جوابتان را بدهد.</p><a class="btn b-wa" href="#contact" data-consult="${esc(pre||"")}">درخواست مشاوره در واتساپ</a></div>`}
 function contactPrefill(code){CMODE="req";cform(code)}
 cform();
 
@@ -719,8 +719,8 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
   else if(AT==="fav"){body.innerHTML=favs.length?favs.map(p=>pcard(p,null,"fav")).join("")+`<button class="btn b-ghost b-sm" type="button" id="aCmp" style="width:100%;margin-top:6px">⇄ مقایسهٔ پسندیده‌ها</button>`:`<div class="empty"><div>♡</div><p>هنوز ملکی را نپسندیده‌اید.</p><p class="sm mut">روی ♥ هر کارت پروژه بزنید تا اینجا جمع شود و اگر قیمتش عوض شد خبرتان کنیم.</p><button class="btn b-gold b-sm" type="button" id="aGo">دیدن پروژه‌ها</button></div>`}
   else if(AT==="req"){body.innerHTML='<p class="mut sm">در حال بارگذاری…</p>';let reqs=null;if(DB.cloud)reqs=await DB.myRequests();if(AT!=="req")return;
    const mine=reqs?reqs.map(r=>{let o={};try{o=JSON.parse(r.text)}catch(e){}return {t:new Date(r.t).getTime(),src:r.src,o,st:r.st,reply:r.reply}}):LS.get("fi_mine",[]).slice().reverse();
-   body.innerHTML=mine.length?mine.map(m=>`<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${{request:"درخواست مشاوره",req:"درخواست مشاوره",call:"رزرو تماس",ticket:"تیکت پشتیبانی"}[m.src]||"پیام"}</b><span class="s${m.st==="done"?" done":""}">${m.st==="done"?"پاسخ داده شد":m.st==="wip"?"در حال پیگیری":"ثبت شد"}</span></div><div class="sm mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(m.t))}${m.o&&m.o.proj?" · "+esc(m.o.proj):""}</div>${m.o&&m.o.msg?`<p class="sm">${esc(m.o.msg)}</p>`:""}${m.reply?`<p class="sm rep">💬 پاسخ مشاور: ${esc(m.reply)}</p>`:""}</div>`).join(""):`<div class="empty"><div>📋</div><p>هنوز درخواستی ثبت نکرده‌اید.</p><button class="btn b-gold b-sm" type="button" id="aNew">درخواست مشاورهٔ رایگان</button></div>`;
-   const n=$("#aNew",b);if(n)n.onclick=()=>{close();goPage("contact")}}
+   body.innerHTML=mine.length?mine.map(m=>`<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${{request:"درخواست مشاوره",req:"درخواست مشاوره",call:"رزرو تماس",ticket:"تیکت پشتیبانی"}[m.src]||"پیام"}</b><span class="s${m.st==="done"?" done":""}">${m.st==="done"?"پاسخ داده شد":m.st==="wip"?"در حال پیگیری":"ثبت شد"}</span></div><div class="sm mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(m.t))}${m.o&&m.o.proj?" · "+esc(m.o.proj):""}</div>${m.o&&m.o.msg?`<p class="sm">${esc(m.o.msg)}</p>`:""}${m.reply?`<p class="sm rep">💬 پاسخ مشاور: ${esc(m.reply)}</p>`:""}</div>`).join(""):`<div class="empty"><div>📋</div><p>هنوز درخواستی ثبت نکرده‌اید.</p><button class="btn b-gold b-sm" type="button" id="aNew">تیکت پشتیبانی تازه</button></div>`;
+   const n=$("#aNew",b);if(n)n.onclick=()=>{close();goPage("support")}}
   else{body.innerHTML=`<label class="fld"><span>نام</span><input id="sN" value="${esc(U.name||"")}" maxlength="60"></label>
    <label class="fld"><span>شمارهٔ واتساپ</span><input id="sW" class="ltr" value="${esc(U.phone||"")}" maxlength="20"></label>
    <div class="fld"><span>جنسیت</span><div class="seg" id="sG"><button type="button" data-v="m" class="${U.g==="m"?"on":""}">آقا</button><button type="button" data-v="f" class="${U.g==="f"?"on":""}">خانم</button></div></div>
@@ -814,7 +814,7 @@ function guide(){const g=$("#guideBox");if(!g)return;if((window.FI_LANG||"fa")!=
 
 /* ---------- support tickets ---------- */
 var TKS=[["buy","خرید ملک"],["cz","پاسپورت و اقامت"],["pay","پرداخت و انتقال پول"],["after","بعد از خرید"],["other","سایر"]];
-function support(){const s=$("#supBox");if(!s)return;const mine=LS.get("fi_tk",[]);
+function support(){const s=$("#supBox");if(!s)return;if(!U){s.innerHTML=`<div class="cwa"><h3>تیکت‌ها داخل حساب شماست</h3><p class="mut">برای دیدن یا فرستادن تیکت وارد حساب شوید. برای سؤال تازه، واتساپ سریع‌ترین راه است.</p><a class="btn b-wa" href="#contact" data-consult="">پیام در واتساپ</a></div>`;return}const mine=LS.get("fi_tk",[]);
  s.innerHTML=`<div class="sup"><div><span class="eyebrow">پشتیبانی و تیکت</span><h2>جواب سؤالتان را پیدا نکردید؟ تیکت بفرستید</h2><p class="mut">سؤال یا مشکلتان را بنویسید. کارشناس فرصت استانبول بررسی می‌کند و جواب را در واتساپ و در «حساب من» برایتان می‌فرستد.</p>
  <ul class="gl"><li>جواب از کارشناس واقعی، نه ربات</li><li>پیگیری با شمارهٔ تیکت</li><li>اطلاعات شما فقط برای پاسخ استفاده می‌شود</li></ul>
  ${mine.length?`<div class="tkl"><b>تیکت‌های شما</b>${mine.slice(-4).reverse().map(x=>`<div class="tk"><bdi class="ltr">#${esc(x.id)}</bdi> <span>${esc(x.sub)}</span> <small class="mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium"}).format(new Date(x.t))}</small></div>`).join("")}</div>`:""}</div>

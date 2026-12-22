@@ -4,7 +4,7 @@
    assistants) and sitemap.xml with the language versions linked together.
    Run after changing data/projects.js, lang/*.js or the FAQ in js/app.js:  node tools/build-pages.js  */
 const fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
-const {lockHtml}=require("./lock-colors.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&typeof d==="string"?lockHtml(d):d,...r);
+const {lockHtml}=require("./lock-colors.js"),{themeHtml}=require("./static-theme.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&typeof d==="string"?lockHtml(themeHtml(d)):d,...r);
 const _app=fs.readFileSync(path.join(__dirname,"..","js","app.js"),"utf8");
 const AMEN=Function("return "+_app.match(/const AMEN=(\{[^}]*\})/)[1])(),SIDEMAP=Function("return "+_app.match(/const SIDE_OF=(\{[^}]*\})/)[1])();
 const pSide=p=>{if(!/استانبول|istanbul/i.test(p.city||"استانبول"))return "";const v=p.side==="as"||p.side==="eu"?p.side:SIDEMAP[p.reg];return v==="eu"?"بخش اروپایی":v==="as"?"بخش آسیایی":""};
@@ -43,9 +43,9 @@ ${faqAlt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(q[1])}"><meta property="og:image" content="${BASE}img/og.jpg"><meta property="og:url" content="${self}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script><link rel="icon" href="${up}img/icon64.png">
 ${CSS(up)}<style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
-<body><main><nav><a href="${up}${l==="fa"?"":l+"/"}">${esc(w[0])}</a>${LANGS.map(([x])=>x===l?"":`<a href="${up}faq/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav>
+<body><main class="faq"><nav><a href="${up}${l==="fa"?"":l+"/"}">${esc(w[0])}</a>${LANGS.map(([x])=>x===l?"":`<a href="${up}faq/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav>
 <h1>${esc(q[0])}</h1><p>${esc(q[1])}</p><p class="m">${esc(q[2])}</p>
-${qa.map(f=>`<h2>${esc(f[0])}</h2><p>${esc(f[1])}</p>`).join("\n")}
+${qa.map(f=>`<h2 class="q">${esc(f[0])}</h2><p class="a">${esc(f[1])}</p>`).join("\n")}
 <h2>${esc(q[3])}</h2><ul>${SHOWN.map(p=>`<li><a href="${up}p/${p.code}/${l==="fa"?"":l+"/"}">${esc(p.code+" · "+T(l,p.fa)+" · "+T(l,p.area)+" · "+price(l,p.min))}</a></li>`).join("")}</ul>
 <p><a href="${up}${l==="fa"?"":l+"/"}">${esc(q[4])}</a></p></main></body></html>`)}
 faqAlt.forEach(a=>urls.push([a[1],faqAlt]));
