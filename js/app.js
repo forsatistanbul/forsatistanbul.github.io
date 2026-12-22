@@ -716,7 +716,9 @@ if(!LS.get("fi_known",null)){LS.set("fi_known",P.map(p=>p.code));const pr={};P.f
 
 /* ---------- assistant ---------- */
 const norm=s=>en(String(s)).toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u200c]/g," ").replace(/[؟?!.,،]/g," ").replace(/\s+/g," ").trim();
+const WHOAMI={en:"I'm the Forsat Istanbul assistant, an automated helper on this site and not a human. Ask me about property, citizenship or residence in Turkey, or message our team on WhatsApp.",tr:"Ben Forsat Istanbul'un otomatik asistanıyım, insan değilim. Türkiye'de gayrimenkul, vatandaşlık veya ikamet hakkında sorabilir ya da WhatsApp'tan ekibimize yazabilirsiniz.",ar:"أنا المساعد الآلي لموقع فرصت إسطنبول ولست إنسانًا. اسألني عن العقارات أو الجنسية أو الإقامة في تركيا، أو راسل فريقنا على واتساب.",zh:"我是 Forsat Istanbul 网站的自动助手，不是真人。您可以问我土耳其房产、入籍或居留的问题，也可以通过 WhatsApp 联系我们的团队。"};
 function answer(q){const n=norm(q);
+ if(WHOAMI[LANG]&&/who (are|r) (you|u)|who am i (talking|speaking|chatting)|your name|are you (a |an )?(human|robot|bot|ai|real)|kimsin|adın ne|robot mu|insan mı|kiminle (konuş|görüş)|من (أنت|انت)|مع من (أتحدث|اتحدث)|ما اسمك|هل (أنت|انت) (روبوت|إنسان|انسان)|你是谁|你叫什么|机器人|真人|我在和谁/i.test(n))return esc(WHOAMI[LANG])+' <a href="'+waLink("")+'" target="_blank" rel="noopener">WhatsApp</a>';
  const code=n.match(/tr[- ]?(\d{3})/i);if(code){const p=P.find(x=>x.code==="TR-"+code[1]);if(p)return `<b>${p.code}</b> · ${esc(p.fa)} در ${esc(p.area)}. ${p.min?"شروع قیمت "+money(p.min)+".":"قیمت با استعلام."} ${czOk(p)?"مناسب شهروندی.":""} <a href="#p/${p.code}">جزئیات پروژه</a>`}
  const num=n.match(/(\d[\d,]*)\s*(هزار|k|میلیون|m)?/);
  if(num&&/(زیر|کمتر|تا|پروژه|بودجه|under|budget)/.test(n)){let v=+num[1].replace(/,/g,"");if(/میلیون|m/.test(num[2]||""))v*=1e6;else if(/هزار|k/.test(num[2]||"")||v<10000)v*=1000;
@@ -733,7 +735,7 @@ function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js
  AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
 function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
-function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من راهنمای خودکار فرصت استانبول هستم. هر سؤالی دربارهٔ ترکیه دارید بپرسید: اقامت، پاسپورت، خرید خانه، کار، تحصیل، هزینه‌ها یا زندگی در شهرها.":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
 $("#bAi").onclick=()=>aiToggle(!$("#ai").classList.contains("on"));$("#aiX").onclick=()=>aiToggle(false);
 aiChips(window.FIKB_SUG);
 async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a"),t0=Date.now();
@@ -741,7 +743,7 @@ async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");con
  if(!r)r={h:answer(q)};
  setTimeout(()=>{if(r.chips)t.dir="rtl";t.innerHTML=r.h;$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
   const m=$("#aiM"),u=t.previousElementSibling;m.scrollTop=t.offsetHeight>m.clientHeight-60&&u?u.offsetTop-m.offsetTop-8:1e6},Math.max(0,450-(Date.now()-t0)));
- lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
+ if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
 $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value=""};
 
 /* ---------- start ---------- */
