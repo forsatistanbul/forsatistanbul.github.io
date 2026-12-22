@@ -750,17 +750,21 @@ function wheelX(w){w.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)<=Math.ab
 grab($("#aiS"));wheelX($("#aiS"));grab($("#aiM"));
 $("#bAi").onclick=()=>aiToggle(!$("#ai").classList.contains("on"));$("#aiX").onclick=()=>aiToggle(false);
 aiChips(window.FIKB_SUG);
-async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a"),t0=Date.now();
+/* a short thinking moment before every answer: longer answers take a little longer, urgent ones come at once */
+function aiThink(){const t=aiAdd('<span class="typing" role="status"><b>در حال فکر کردن…</b><i></i><i></i><i></i></span>',"a"),t0=Date.now();
+ const n=setTimeout(()=>{const b=t.querySelector(".typing b");if(b)b.textContent="در حال آماده کردن جواب…"},1300);
+ return{t,done(h,f){const len=h.replace(/<[^>]*>/g,"").length,ms=h.includes("ai-urg")?300:1500+Math.min(1300,len*2);
+  setTimeout(()=>{clearTimeout(n);t.innerHTML=h;t.classList.add("in");f()},Math.max(0,ms-(Date.now()-t0)))}}}
+async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const k=aiThink(),t=k.t;
  let r=null;if(aiFa(q)){await aiLoad();if(AI2)try{r=await AI2.reply(q)}catch(e){console.error(e)}}
  if(!r)r={h:answer(q)};
- setTimeout(()=>{if(r.chips)t.dir="rtl";t.innerHTML=r.h;$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
-  const m=$("#aiM"),u=t.previousElementSibling;m.scrollTop=t.offsetHeight>m.clientHeight-60&&u?u.offsetTop-m.offsetTop-8:1e6},Math.max(0,450-(Date.now()-t0)));
+ k.done(r.h,()=>{if(r.chips)t.dir="rtl";$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
+  const m=$("#aiM"),u=t.previousElementSibling;m.scrollTop=t.offsetHeight>m.clientHeight-60&&u?u.offsetTop-m.offsetTop-8:1e6});
  if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
 /* the assistant's full opinion on one project (cards and project page). Next questions stay on that project. */
 function aiProject(code){const p=P.find(x=>x.code===code);if(!p)return;const fresh=!$("#aiM").children.length;aiToggle(true);if(fresh)$("#aiM").textContent="";
  if(LANG==="fa"){ask("نظر دستیار دربارهٔ "+code);return}
- aiAdd("✦ "+code,"u");const t=aiAdd(`<p><b>${p.code}</b> · <b>${esc(p.fa)}</b></p><p>${esc(p.area)}</p><p>${money(p.min)}</p>${(p.desc||[]).slice(1).map(d=>`<p><b>${esc(d[0])}</b><br><span>${esc(d[1])}</span></p>`).join("")}${p.gv?`<p>${esc(p.gv.s)}</p>`:""}<div class="ai-act"><a class="b1" href="${waLink(p.code)}" target="_blank" rel="noopener">WhatsApp</a></div>`,"a");
- $("#aiM").scrollTop=t.offsetTop-$("#aiM").offsetTop-8;lead("ai",{q:"✦ "+code}).catch(()=>{})}
+ aiAdd("✦ "+code,"u");const k=aiThink(),t=k.t;k.done(`<p><b>${p.code}</b> · <b>${esc(p.fa)}</b></p><p>${esc(p.area)}</p><p>${money(p.min)}</p>${(p.desc||[]).slice(1).map(d=>`<p><b>${esc(d[0])}</b><br><span>${esc(d[1])}</span></p>`).join("")}${p.gv?`<p>${esc(p.gv.s)}</p>`:""}<div class="ai-act"><a class="b1" href="${waLink(p.code)}" target="_blank" rel="noopener">WhatsApp</a></div>`,()=>{$("#aiM").scrollTop=t.offsetTop-$("#aiM").offsetTop-8});lead("ai",{q:"✦ "+code}).catch(()=>{})}
 $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value=""};
 
 /* ---------- start ---------- */
