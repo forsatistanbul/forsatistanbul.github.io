@@ -806,6 +806,11 @@ if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.fo
  const S=[["#top",L[0]],["#about",L[1]],["#projects",L[2]],["#calc",L[4]],["#contact",L[5]]].map(([s,a])=>[document.querySelector(s==="#top"?"#hero":s),a]).filter(x=>x[0]);
  const spy=()=>{const y=innerHeight*.35;let c=L[0],best=-1e9;S.forEach(([el,a])=>{const t=el.getBoundingClientRect().top;if(t<y&&t>best){best=t;c=a}});if(c!==cur){cur=c;put(c)}};
  let sT=0;addEventListener("scroll",()=>{if(!sT)sT=setTimeout(()=>{sT=0;spy()},120)},{passive:true});addEventListener("resize",()=>put(cur));addEventListener("load",()=>put(cur));setTimeout(()=>put(cur),400);setTimeout(()=>put(cur),2000)})();
+{const at=()=>document.body.classList.toggle("attop",scrollY<220);at();addEventListener("scroll",at,{passive:true})}
+/* day / night */
+(function(){const b=$("#bTheme");if(!b)return;const d=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
+ const sync=()=>{const l=d.classList.contains("light");b.setAttribute("aria-pressed",l);b.title=l?"حالت شب":"حالت روز";if(meta)meta.content=l?"#f6f1e8":"#04121b"};sync();
+ b.onclick=()=>{d.classList.add("tswap");const l=d.classList.toggle("light");try{localStorage.setItem("fi_theme",l?"light":"dark")}catch(e){}sync();setTimeout(()=>d.classList.remove("tswap"),600)}})();
 guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 if(location.hash.startsWith("#p/"))setTimeout(route,300);
