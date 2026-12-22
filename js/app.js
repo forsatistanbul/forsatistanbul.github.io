@@ -323,10 +323,14 @@ function mapSVG(pins){const W=900,H=640,lo=[28.895,29.205],la=[41.205,40.955];
  ${D.filter(d=>!near(X(d[2]),Y(d[1]))).map(d=>`<g class="dst"><circle cx="${X(d[2])}" cy="${Y(d[1])}" r="3"/><text x="${X(d[2])}" y="${Y(d[1])+17}" text-anchor="middle">${d[0]}</text></g>`).join("")}
  <g class="nrt" transform="translate(${W-46} ${H-58})"><circle r="22"/><path d="M0 -15L6 4L0 0L-6 4Z"/><text y="15" text-anchor="middle">N</text></g>
  ${pinsH}</svg>`}
-function drawMap(){const m=$("#map");if(!m)return;m.innerHTML=mapSVG(list())+`<p class="mnote">نقشه تقریبی است؛ نشانی دقیق در مشاوره اعلام می‌شود.</p>`;
- $$("#map .pin").forEach(g=>{g.onclick=()=>location.hash="p/"+g.dataset.c;g.onkeydown=e=>{if(e.key==="Enter")location.hash="p/"+g.dataset.c}})}
-function drawDMap(){const m=$("#dmap");if(!m||m.dataset.ok)return;m.dataset.ok=1;m.innerHTML=mapSVG(P.filter(p=>!p.hide))+`<p class="mnote">نقطه‌ها تقریبی است؛ روی کد هر پروژه بزنید تا باز شود.</p>`;
- $$("#dmap .pin").forEach(g=>{g.onclick=()=>location.hash="p/"+g.dataset.c;g.onkeydown=e=>{if(e.key==="Enter")location.hash="p/"+g.dataset.c}})}
+/* the drawn Istanbul map lives in js/map.js + data/map-ist.js, loaded only when a map is shown; the simple map is the fallback */
+let mapLib=null;const mapLoad=()=>mapLib||(mapLib=(window.FI_MAP?Promise.resolve():aiJs("data/map-ist.js")).then(()=>window.FI_MAPDRAW?0:aiJs("js/map.js")).catch(e=>{mapLib=null;throw e}));
+const mapGo=c=>location.hash="p/"+c;
+function mapOld(m,pins,note){m.innerHTML=mapSVG(pins)+`<p class="mnote">${note}</p>`;
+ $$(".pin",m).forEach(g=>{g.onclick=()=>mapGo(g.dataset.c);g.onkeydown=e=>{if(e.key==="Enter")mapGo(g.dataset.c)}})}
+function mapDraw(m,pins,note){window.FI_ROOT=aiRoot;mapLoad().then(()=>FI_MAPDRAW(m,pins,note,mapGo)).catch(()=>mapOld(m,pins,note))}
+function drawMap(){const m=$("#map");if(!m)return;mapDraw(m,list(),"نقشه تقریبی است؛ نشانی دقیق در مشاوره اعلام می‌شود.")}
+function drawDMap(){const m=$("#dmap");if(!m||m.dataset.ok)return;m.dataset.ok=1;mapDraw(m,P.filter(p=>!p.hide),"نقطه‌ها تقریبی است؛ روی کد هر پروژه بزنید تا باز شود.")}
 
 /* compare */
 function cmpToggle(code){const i=CMP.indexOf(code);if(i>=0)CMP.splice(i,1);else{if(CMP.length>=4){toast("حداکثر ۴ پروژه را می‌شود مقایسه کرد.");return}CMP.push(code)}

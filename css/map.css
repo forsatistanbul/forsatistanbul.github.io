@@ -1,0 +1,70 @@
+/* Drawn Istanbul map (js/map.js). Night colours first, then day (html.light). */
+.mapbox.imapon{background:none!important;border:0!important;box-shadow:none!important;padding:0;overflow:visible}
+.imap{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(44,196,182,.18);box-shadow:0 24px 60px -30px rgba(0,0,0,.7);background:#072536}
+.imap svg{display:block;width:100%;aspect-ratio:1000/868;max-height:78vh;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;font-family:inherit}
+.imap svg.drag{cursor:grabbing}
+@media(max-width:700px){.imap svg{aspect-ratio:4/5;max-height:72vh}.imap{border-radius:20px}}
+.imap path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.imap .s1{stop-color:#0f4058}.imap .s2{stop-color:#06202f}
+.imap .wv{fill:none;stroke:rgba(255,255,255,.035);stroke-width:1}
+.imap .qs{fill:url(#imSea)}.imap .ql{fill:#132c38}
+.imap .shal{stroke:#13506a;stroke-width:7;fill:#13506a}
+.imap .rel{fill:url(#imRel)}.imap .r1{stop-color:rgba(255,255,255,.06)}.imap .r2{stop-color:rgba(255,255,255,0)}
+.imap .grn{fill:#17402f;opacity:.9}.imap .prk{fill:#1d5039}
+.imap .dl{stroke:rgba(180,215,225,.16);stroke-width:.9;stroke-dasharray:3 4}
+.imap .rpc{stroke:#0b1c24;stroke-width:2.6}.imap .rp{stroke:#33505d;stroke-width:1.1}
+.imap .rtc{stroke:#0b1c24;stroke-width:3.4}.imap .rt{stroke:#4c707d;stroke-width:1.7}
+.imap .rmc{stroke:#081820;stroke-width:4.4}.imap .rm{stroke:#2a9f96;stroke-width:2.4}
+.imap .brc{stroke:#04121b;stroke-width:6.5}.imap .brg{stroke:#eaf6f5;stroke-width:3.2}
+.imap .cst{stroke:rgba(44,196,182,.45);stroke-width:1}
+.imap text{paint-order:stroke;stroke-linejoin:round}
+.imap .dsL{font-size:11px;font-weight:700;fill:#8fb0bd;stroke:#132c38;stroke-width:3;letter-spacing:.2px}
+.imap .seaL{font-size:15px;font-weight:800;fill:#5fa9c2;stroke:none;opacity:.85;letter-spacing:1px}
+.imap .wtr{font-size:12px;font-weight:700;fill:#6fc3d6;stroke:#0b3346;stroke-width:3}
+.imap .brl{font-size:10.5px;font-weight:700;fill:#cfe7ea;stroke:#06202f;stroke-width:3}
+.imap .lm .lmb{fill:#0d2a37;stroke:#2cc4b6;stroke-width:1.4}
+.imap .lm .ic>*{fill:#eaf6f5}.imap .lm .ic .ln,.imap .lm .ic .ln2{fill:none;stroke:#eaf6f5;stroke-width:1.6}.imap .lm .ic .rk{fill:#5d7480}
+.imap .lmt .lmb{stroke:#4caf7a}.imap .lmt .ic>*{fill:#5fcf8c}.imap .lmt .ic .ln{stroke:#5fcf8c}
+.imap .lm text{font-size:11.5px;font-weight:800;fill:#eaf6f5;stroke:#06202f;stroke-width:3.2}
+.imap .air rect{fill:rgba(4,18,27,.85);stroke:rgba(44,196,182,.45)}.imap .air .ic>*{fill:#2cc4b6}.imap .air text{font-size:11px;font-weight:800;fill:#eaf6f5;stroke:none}
+.imap .ipin{cursor:pointer;outline:none}
+.imap .ipin .area{fill:rgba(200,16,46,.13);stroke:rgba(200,16,46,.55);stroke-width:1.2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.imap .ipin .q1{fill:#c8102e}.imap .ipin .q0{fill:#fff}.imap .ipin .q2{fill:none;stroke:#d4a44c;stroke-width:2;animation:imRing 2.4s infinite;transform-origin:center;transform-box:fill-box}
+.imap .ipin .lk{stroke:#d4a44c;stroke-width:1.5;vector-effect:none}
+.imap .ipin rect{fill:#04121b;stroke:#d4a44c;stroke-width:1.2}
+.imap .ipin text{font-size:12.5px;font-weight:800;fill:#fff;stroke:none;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.imap .ipin:hover rect,.imap .ipin:focus-visible rect{fill:#c8102e}
+@keyframes imRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+.imap .mz{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:6px}
+.imap .mz button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(4,18,27,.78);color:#eaf6f5;font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.imap .mz button:disabled{opacity:.35;cursor:default}
+.mft{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 4px 0}
+.mft .mnote{margin:0;font-size:13px;opacity:.8}
+.mft .attr{font-size:11px;opacity:.65;direction:ltr;unicode-bidi:isolate}.mft .attr a{color:inherit}
+html.lite .imap .ipin .q2{animation:none}
+@media(prefers-reduced-motion:reduce){.imap .ipin .q2{animation:none}}
+/* day */
+html.light .imap{background:#cfe9f1;border-color:rgba(11,36,51,.1);box-shadow:0 24px 50px -32px rgba(11,36,51,.45)}
+html.light .imap .s1{stop-color:#b8e0ec}html.light .imap .s2{stop-color:#9fd0e0}
+html.light .imap .wv{stroke:rgba(255,255,255,.35)}
+html.light .imap .qs{fill:url(#imSea)}.imap .ql{fill:#132c38}
+.imap .shal{stroke:#c9e9f1;fill:#c9e9f1}
+html.light .imap .ql{fill:#f2f2ee}
+html.light .imap .r1{stop-color:rgba(255,255,255,.6)}
+html.light .imap .grn{fill:#d3e8c8;opacity:1}html.light .imap .prk{fill:#bcdcab}
+html.light .imap .dl{stroke:rgba(11,36,51,.18)}
+html.light .imap .rpc{stroke:#d9dcd7}html.light .imap .rp{stroke:#fff}
+html.light .imap .rtc{stroke:#c3cbc8}html.light .imap .rt{stroke:#fff}
+html.light .imap .rmc{stroke:#5ba9a1}html.light .imap .rm{stroke:#a6e0d9}
+html.light .imap .brc{stroke:#0b2433}html.light .imap .brg{stroke:#fff}
+html.light .imap .cst{stroke:rgba(30,120,150,.45)}
+html.light .imap .dsL{fill:#5d717a;stroke:#f2f2ee}
+html.light .imap .seaL{fill:#3d8fab}
+html.light .imap .wtr{fill:#2f7f99;stroke:#c9e9f1}
+html.light .imap .brl{fill:#0b2433;stroke:#fff}
+html.light .imap .lm .lmb{fill:#fff;stroke:#0f7d74}
+html.light .imap .lm .ic>*{fill:#0b2433}html.light .imap .lm .ic .ln,html.light .imap .lm .ic .ln2{stroke:#0b2433;fill:none}html.light .imap .lm .ic .rk{fill:#8aa0a8}
+html.light .imap .lmt .lmb{stroke:#3f9a63}html.light .imap .lmt .ic>*{fill:#3f9a63}html.light .imap .lmt .ic .ln{stroke:#3f9a63}
+html.light .imap .lm text{fill:#0b2433;stroke:#fff}
+html.light .imap .air rect{fill:rgba(255,255,255,.92);stroke:rgba(15,125,116,.45)}html.light .imap .air .ic>*{fill:#0f7d74}html.light .imap .air text{fill:#0b2433}
+html.light .imap .mz button{background:rgba(255,255,255,.9);color:#0b2433;border-color:rgba(11,36,51,.12)}
