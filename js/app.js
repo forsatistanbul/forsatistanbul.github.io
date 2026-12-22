@@ -142,7 +142,7 @@ tick();setInterval(tick,15000);addEventListener("resize",tickRun);
 window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun()});
 
 /* ---------- nav ---------- */
-let lastY=scrollY,acc=0,hTick=0;const hdr=()=>{hTick=0;const y=Math.max(0,scrollY),n=$("#nav");if(!n)return;const d=y-lastY;lastY=y;n.classList.toggle("solid",y>40);
+let lastY=scrollY,acc=0,hTick=0;const hdr=()=>{hTick=0;const y=Math.max(0,scrollY),n=$("#nav");if(!n)return;const d=y-lastY;lastY=y;n.classList.toggle("solid",y>40||document.body.dataset.page!=="home");
  const lock=$("#menu").classList.contains("open")||($("#nav nav")&&$("#nav nav").classList.contains("open"));
  if(y<160||lock){acc=0;n.classList.remove("hide");return}
  if(Math.abs(d)>300){acc=0;return}
@@ -389,12 +389,12 @@ function goPage(id){setTimeout(()=>{if(location.hash==="#"+id)pgRoute();else loc
 function pgRoute(first){let id=decodeURIComponent(location.hash.slice(1));if(id.startsWith("p/"))id=first?"projects":"";
  if(id==="assistant"){history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>aiToggle(true),first?900:0);id="";if(!first)return}
  const pg=id?pageOf(id):"home";if(!pg)return;const changed=pg!==CURPG;
- if(changed){CURPG=pg;document.body.dataset.page=pg;SECS.forEach(s=>{const on=PG[pg].includes(s.id);s.classList.toggle("pgoff",!on);if(on&&!first){s.classList.remove("pgin");void s.offsetWidth;s.classList.add("pgin")}});
+ if(changed){CURPG=pg;document.body.dataset.page=pg;SECS.forEach(s=>{const on=PG[pg].includes(s.id);s.classList.toggle("pgoff",!on);s.classList.toggle("pg1",pg!=="home"&&s.id===PG[pg][0]);if(on&&!first){s.classList.remove("pgin");void s.offsetWidth;s.classList.add("pgin")}});
   $$(".pghead").forEach(x=>x.parentNode.removeChild(x));
   if(pg!=="home"){const s=document.getElementById(PG[pg][0]),w=s&&s.querySelector(".wrap");if(w){const d=document.createElement("nav");d.className="pghead";d.setAttribute("aria-label","مسیر");d.innerHTML=`<a href="#top">خانه</a><span aria-hidden="true">‹</span><b>${PGN[pg]}</b>`;w.prepend(d)}}
   {const t=pg==="home"?T0:PGN[pg]+" | فرصت استانبول";document.title=window.T?window.T(t):t}
   $$("#mbar a[href^='#']").forEach(x=>x.classList.toggle("on",pageOf(x.getAttribute("href").slice(1))===pg));
-  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage();if(pg==="projects")drawDMap()}
+  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage();if(pg==="projects")drawDMap();const nv=$("#nav");if(nv)nv.classList.toggle("solid",scrollY>40||pg!=="home")}
  const tgt=id&&PG[pg][0]!==id&&id!=="top"?document.getElementById(id):null;
  document.documentElement.style.scrollBehavior="auto";
  if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:changed?"auto":"smooth"}),30);else if(changed)scrollTo(0,0);else scrollTo({top:0,behavior:"smooth"});

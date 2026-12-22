@@ -1,4 +1,4 @@
-/* Builds one static page per project and language (p/TR-xxx/ in Persian, p/TR-xxx/en/ … in the other languages)
+/* Builds one ordinary static page per project and language (p/TR-xxx/ in Persian, p/TR-xxx/en/ … in the other languages; no redirect)
    for Google, AI assistants and link previews, plus faq/ (the FAQ of js/app.js as plain HTML),
    the Persian information pages of tools/articles.js with their index knowledge/, llms.txt (summary for AI
    assistants) and sitemap.xml with the language versions linked together.
@@ -19,25 +19,7 @@ const price=(l,n)=>T(l,n?(n>=1e6?fa((n/1e6).toFixed(2)).replace(".","٫")+" می
 const W={fa:["فرصت استانبول","در","از","مشاهدهٔ پروژه در سایت فرصت استانبول"],en:["Forsat Istanbul","in","from","See the project on the Forsat Istanbul website"],tr:["Forsat Istanbul","·","başlangıç","Projeyi Forsat Istanbul sitesinde görün"],ar:["فرصة إسطنبول","في","من","شاهد المشروع على موقع فرصة إسطنبول"],zh:["Forsat Istanbul","·","起价","在 Forsat Istanbul 网站查看项目"]};
 fs.rmSync(path.join(root,"p"),{recursive:true,force:true});
 const urls=[[BASE,LANGS.map(([l])=>[l,l==="fa"?BASE:BASE+"?lang="+l])]];
-for(const p of TRD.filter(p=>!p.hide)){
- const alt=LANGS.map(([l])=>[l,BASE+"p/"+p.code+"/"+(l==="fa"?"":l+"/")]);
- for(const [l,dir,hl] of LANGS){
-  const d=path.join(root,"p",p.code,l==="fa"?"":l);fs.mkdirSync(d,{recursive:true});const up=l==="fa"?"../../":"../../../",w=W[l];
-  const TE=(l,x)=>{let r=T(l,x);for(const e of ["🛂 ","⏳ ","✓ "])if(r===x&&l!=="fa"){const y=T(l,e+x);if(y!==e+x)r=y.replace(e,"")}return r};
-  const name=T(l,p.fa),area=T(l,p.area),gv=p.gv?TE(l,p.gv.l):"";
-  const title=`${name} | ${p.code} | ${w[0]}`,desc=`${name} ${w[1]} ${area}، ${p.min?w[2]+" "+price(l,p.min):price(l,0)}. ${gv}`.replace(/،/g,l==="fa"||l==="ar"?"،":",");
-  const img=p.img&&p.img[0]?BASE+"img/p/"+p.img[0]:BASE+"img/og.jpg";
-  const ld={"@context":"https://schema.org","@type":"Residence","name":name,"description":desc,"image":img,"inLanguage":hl,"address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"},...(p.min?{"offers":{"@type":"Offer","price":p.min,"priceCurrency":"USD"}}:{})};
-  const go=up+(l==="fa"?"":"?lang="+l)+"#p/"+p.code,self=BASE+"p/"+p.code+"/"+(l==="fa"?"":l+"/");
-  fs.writeFileSync(path.join(d,"index.html"),`<!DOCTYPE html><html lang="${hl}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${self}">
-${alt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)[2]}" href="${u}">`).join("")}<link rel="alternate" hreflang="x-default" href="${alt[0][1]}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${img}"><meta property="og:url" content="${self}"><meta property="og:locale" content="${hl.replace("-","_")}">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>
-<style>html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}body{font-family:Tahoma,sans-serif;background:#04121b;color:#f4efe4;padding:30px;line-height:2}a{color:#2cc4b6}html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
-<body><h1>${esc(name)}</h1><p>${esc(p.code)} · ${esc(area)} · ${esc(price(l,p.min))}</p>${(p.desc||[]).slice(1).map(x=>`<h2>${esc(T(l,x[0]))}</h2><p>${esc(T(l,x[1]))}</p>`).join("")}
-<p><a href="${go}">${esc(w[3])}</a></p><script>location.replace(${JSON.stringify(go)})</script></body></html>`)}
- urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}
+
 /* faq/: same questions as the home page, readable without JavaScript (AI search bots do not run scripts) */
 const FAQ=eval(fs.readFileSync(path.join(root,"js/app.js"),"utf8").match(/const FAQ=(\[[\s\S]*?\]);\n/)[1]);
 const Q={fa:["سؤالات پرتکرار خرید ملک، اقامت و پاسپورت ترکیه","پاسخ‌های فرصت استانبول دربارهٔ خرید ملک در استانبول، شهروندی ترکیه با ۴۰۰ هزار دلار، اقامت ملکی و هزینه‌ها.","قوانین تا دسامبر ۲۰۲۶ است و ممکن است تغییر کند. این صفحه مشاورهٔ حقوقی یا مالیاتی نیست.","پروژه‌ها","رفتن به سایت"],
@@ -66,7 +48,7 @@ faqAlt.forEach(a=>urls.push([a[1],faqAlt]));
 /* Persian information pages */
 const ART=require("./articles.js"),bySlug=Object.fromEntries(ART.map(a=>[a.slug,a])),CHECK_DAYS=90;
 const faDate=d=>new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(d));
-const inl=s=>esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(x,t,u)=>{if(!u.startsWith("/"))return `<a href="${u}" target="_blank" rel="noopener"><span dir="ltr">${t}</span></a>`;
+const inl=s=>esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(x,t,u)=>{if(!u.startsWith("/"))return `<a href="${u}" target="_blank" rel="noopener"><span dir="auto">${t}</span></a>`;
  const p=u.slice(1).replace(/#.*/,"").replace(/\/$/,"");if(p&&p!=="faq"&&p!=="knowledge"&&!bySlug[p])throw Error("unknown link "+u);return `<a href="../${u.slice(1)}">${t}</a>`});
 function text(s){const out=[];let kind="",buf=[];const flush=()=>{if(!buf.length)return;
   if(kind==="li")out.push(`<ul>${buf.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`);
@@ -98,10 +80,10 @@ info("knowledge",{h1:"مرکز دانش ملک و اقامت ترکیه",title:"
 <h2>این مطالب چطور نوشته می‌شوند</h2><ul><li>منبع عددهای حقوقی و مالیاتی و تاریخ بررسی، در هر صفحه آمده است.</li><li>اگر موضوعی فقط در خبرها آمده و اطلاعیهٔ رسمی آن را ندیده‌ایم، همین را می‌نویسیم.</li><li>محدودیت‌ها و ریسک‌ها هم نوشته می‌شود و هیچ اقامت، تابعیت یا سودی تضمین نمی‌شود.</li></ul>`,
  {"@type":"CollectionPage","@id":BASE+"knowledge/#page","url":BASE+"knowledge/","name":"مرکز دانش ملک و اقامت ترکیه","inLanguage":"fa","hasPart":GUIDES.map(a=>({"@id":BASE+a.slug+"/#article"}))},[KN]);
 /* section pages (services/, projects/, residency/, districts/): the same content as the site's own pages, readable without JavaScript, in five languages; ordinary pages (no redirect), with a button to the live page */
-{const APP=fs.readFileSync(path.join(root,"js/app.js"),"utf8");
+const APP=fs.readFileSync(path.join(root,"js/app.js"),"utf8");
  const grab=n=>{const m=APP.match(new RegExp("const "+n+"=(\\[[\\s\\S]*?\\]);\\n"));if(!m)throw Error("section data not found: "+n);const ic=()=>"";return eval(m[1])};
  const SVG2=grab("SVG2"),PATHS=grab("PATHS"),STEPS=grab("STEPS"),DIST=grab("DIST");
- const SPCSS="body{background:#f6f1e8;color:#0b2433}main{max-width:960px}header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 20px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(11,36,51,.08)}header .lg{display:flex;align-items:center;gap:10px;font-weight:900;color:#0b2433;text-decoration:none}header .lg img{border-radius:12px}header nav{gap:4px 6px}header nav a{padding:6px 12px;border-radius:20px;color:#0b2433;text-decoration:none;font-weight:600}header nav a:hover{background:rgba(44,196,182,.15)}a{color:#0b7a73}.m{color:#56707e}h1{color:#0b2433;margin-top:10px}h2{color:#0b2433}h3{font-size:17px;margin:14px 0 2px;color:#0b2433}main.services h3,main.districts h2+p{}main.services h3{padding-top:12px;border-top:1px solid rgba(11,36,51,.08)}main.projects ul{list-style:none;padding:0;display:grid;gap:12px}main.projects li{background:#fff;border:1px solid rgba(11,36,51,.08);border-radius:18px;padding:14px 18px}main.projects h2{margin:0;font-size:18px}.btn{background:#0b9488;color:#fff;margin-top:14px}main>nav{margin-top:30px}footer{text-align:center;padding:20px;color:#56707e;font-size:13px}";
+ const SPCSS="img.hero{display:block;width:100%;max-width:100%;height:auto;border-radius:18px}@media(max-width:700px){header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}header nav a{white-space:nowrap;flex:none}}body{background:#f6f1e8;color:#0b2433}main{max-width:960px}header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 20px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(11,36,51,.08)}header .lg{display:flex;align-items:center;gap:10px;font-weight:900;color:#0b2433;text-decoration:none}header .lg img{border-radius:12px}header nav{gap:4px 6px}header nav a{padding:6px 12px;border-radius:20px;color:#0b2433;text-decoration:none;font-weight:600}header nav a:hover{background:rgba(44,196,182,.15)}a{color:#0b7a73}.m{color:#56707e}h1{color:#0b2433;margin-top:10px}h2{color:#0b2433}h3{font-size:17px;margin:14px 0 2px;color:#0b2433}main.services h3,main.districts h2+p{}main.services h3{padding-top:12px;border-top:1px solid rgba(11,36,51,.08)}main.projects ul{list-style:none;padding:0;display:grid;gap:12px}main.projects li{background:#fff;border:1px solid rgba(11,36,51,.08);border-radius:18px;padding:14px 18px}main.projects h2{margin:0;font-size:18px}.btn{background:#0b9488;color:#fff;margin-top:14px}main>nav{margin-top:30px}footer{text-align:center;padding:20px;color:#56707e;font-size:13px}";
  const NAV={fa:["خدمات ما","پروژه‌ها","اقامت و پاسپورت","محله‌ها","سؤالات پرتکرار","رفتن به سایت"],en:["Our services","Projects","Residence and passport","Districts","Questions and answers","Go to the website"],tr:["Hizmetlerimiz","Projeler","Oturum ve pasaport","Semtler","Sorular ve cevaplar","Siteye git"],ar:["خدماتنا","المشاريع","الإقامة والجواز","الأحياء","أسئلة وأجوبة","الانتقال إلى الموقع"],zh:["我们的服务","项目","居留与护照","区域","常见问题","前往网站"]};
  const PGS=[
   ["services","services",{fa:["خدمات فرصت استانبول؛ خرید ملک، اقامت و پاسپورت ترکیه","از انتخاب پروژه و بررسی حقوقی تا انتقال سند، شهروندی، اقامت، حساب بانکی، اجاره و فروش دوباره."],en:["Forsat Istanbul services: property, residence and Turkish citizenship","From choosing a project and the legal check to the title deed, citizenship, residence, bank account, rental and resale."],tr:["Forsat Istanbul hizmetleri: mülk, oturum ve Türk vatandaşlığı","Proje seçimi ve hukuki incelemeden tapuya, vatandaşlığa, oturuma, banka hesabına, kiraya ve yeniden satışa."],ar:["خدمات فرصة إسطنبول: العقار والإقامة والجنسية التركية","من اختيار المشروع والفحص القانوني إلى السند والجنسية والإقامة والحساب البنكي والإيجار وإعادة البيع."],zh:["Forsat Istanbul 服务：购房、居留与土耳其国籍","从选择项目、法律审核到产权过户、入籍、居留、银行账户、出租与转售。"]},
@@ -128,7 +110,49 @@ ${body(l,up)}
 <p><a class="btn" href="${go}">${esc(n[5])}</a></p>
 <nav>${LANGS.map(([x])=>x===l?"":`<a href="${up}${slug}/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav>
 </main><footer>© ${new Date().getFullYear()} ${esc(w[0])}</footer></body></html>`)}
-  urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}}
+  urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}
+/* shared page frame for the ordinary pages below: day colours, header with logo and menu, language links */
+function frame({l,dir,hl,up,slug,title,desc,alt,ld,img,body}){const w=W[l],n=NAV[l],self=alt.find(a=>a[0]===l)[1],sec=s=>`${up}${s}/${l==="fa"?"":l+"/"}`;
+ return `<!DOCTYPE html><html lang="${hl}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${self}">
+${alt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)[2]}" href="${u}">`).join("")}<link rel="alternate" hreflang="x-default" href="${alt[0][1]}">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${img||BASE+"img/og.jpg"}"><meta property="og:url" content="${self}"><meta property="og:locale" content="${hl.replace("-","_")}"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script><link rel="icon" href="${up}img/icon64.png"><meta name="theme-color" content="#f6f1e8">
+${CSS(up)}<style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style><style>${SPCSS}</style></head>
+<body><header><a class="lg" href="${up}${l==="fa"?"":"?lang="+l}"><img src="${up}img/logo192.webp" alt="" width="40" height="40">${esc(w[0])}</a><nav><a href="${sec("services")}">${esc(n[0])}</a><a href="${sec("projects")}">${esc(n[1])}</a><a href="${sec("residency")}">${esc(n[2])}</a><a href="${sec("districts")}">${esc(n[3])}</a><a href="${sec("about")}">${esc(PX[l][4])}</a><a href="${sec("contact")}">${esc(PX[l][5])}</a></nav></header><main class="${slug}">
+${body}
+<nav>${LANGS.map(([x])=>x===l?"":`<a href="${up}${slug.replace(/^p-/,"p/")}/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav></main><footer>© ${new Date().getFullYear()} ${esc(w[0])}</footer></body></html>`}
+const PX={fa:["بازگشت به پروژه‌ها","دیدن پروژه در سایت","پرسیدن در واتساپ","سلام، دربارهٔ پروژهٔ {c} اطلاعات بیشتری می‌خواهم.","درباره ما","تماس با ما"],
+ en:["Back to projects","Open the project on the website","Ask on WhatsApp","Hello, I would like more information about project {c}.","About us","Contact"],
+ tr:["Projelere dön","Projeyi sitede aç","WhatsApp'tan sorun","Merhaba, {c} projesi hakkında daha fazla bilgi istiyorum.","Hakkımızda","İletişim"],
+ ar:["العودة إلى المشاريع","افتح المشروع على الموقع","اسأل عبر واتساب","مرحبًا، أريد مزيدًا من المعلومات عن المشروع {c}.","من نحن","اتصل بنا"],
+ zh:["返回项目列表","在网站上打开该项目","WhatsApp 咨询","您好，我想了解项目 {c} 的更多信息。","关于我们","联系我们"]};
+/* p/TR-xxx/: one ordinary page per project and language; shared links land here */
+for(const p of TRD.filter(p=>!p.hide)){
+ const alt=LANGS.map(([l])=>[l,BASE+"p/"+p.code+"/"+(l==="fa"?"":l+"/")]);
+ for(const [l,dir,hl] of LANGS){
+  const d=path.join(root,"p",p.code,l==="fa"?"":l);fs.mkdirSync(d,{recursive:true});const up=l==="fa"?"../../":"../../../",w=W[l],x=PX[l];
+  const TE=(l,s)=>{let r=T(l,s);for(const e of ["🛂 ","⏳ ","✓ "])if(r===s&&l!=="fa"){const y=T(l,e+s);if(y!==e+s)r=y.replace(e,"")}return r};
+  const name=T(l,p.fa),area=T(l,p.area),gv=p.gv?TE(l,p.gv.l):"";
+  const title=`${name} | ${p.code} | ${w[0]}`,desc=`${name} ${w[1]} ${area}، ${p.min?w[2]+" "+price(l,p.min):price(l,0)}. ${gv}`.replace(/،/g,l==="fa"||l==="ar"?"،":",");
+  const img=p.img&&p.img[0]?BASE+"img/p/"+p.img[0]:BASE+"img/og.jpg",pic=p.img&&p.img[0]?up+"img/p/"+p.img[0]:"";
+  const ld={"@context":"https://schema.org","@type":"Residence","name":name,"description":desc,"image":img,"inLanguage":hl,"address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"},...(p.min?{"offers":{"@type":"Offer","price":p.min,"priceCurrency":"USD"}}:{})};
+  const go=up+(l==="fa"?"":"?lang="+l)+"#p/"+p.code,wa="https://wa.me/905555256752?text="+encodeURIComponent(x[3].replace("{c}",p.code));
+  const body=`<p><a class="back" href="${up}projects/${l==="fa"?"":l+"/"}">${esc(x[0])}</a></p>
+${pic?`<img class="hero" src="${pic}" alt="${esc(name)}" width="900" height="600" loading="eager" decoding="async">`:""}
+<p class="m">${esc(p.code)} · ${esc(area)}</p><h1>${esc(name)}</h1><p class="pr">${esc(p.min?w[2]+" "+price(l,p.min):price(l,0))}${gv?` · ${esc(gv)}`:""}</p>
+<p class="acts"><a class="btn" href="${go}">${esc(x[1])}</a> <a class="btn wa" href="${wa}" target="_blank" rel="noopener">${esc(x[2])}</a></p>
+${(p.desc||[]).slice(1).map(s=>`<h2>${esc(T(l,s[0]))}</h2><p>${esc(T(l,s[1]))}</p>`).join("")}
+<p class="acts"><a class="btn" href="${go}">${esc(x[1])}</a> <a class="back" href="${up}projects/${l==="fa"?"":l+"/"}">${esc(x[0])}</a></p>`;
+  fs.writeFileSync(path.join(d,"index.html"),frame({l,dir,hl,up,slug:"p-"+p.code,title,desc,alt,ld,img,body}))}
+ urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}
+/* about/ and contact/ in the other four languages (Persian comes from tools/articles.js) */
+{const AT=require("./articles-i18n.js");
+ for(const slug of ["about","contact"]){const alt=LANGS.map(([l])=>[l,BASE+slug+"/"+(l==="fa"?"":l+"/")]);
+  for(const [l,dir,hl] of LANGS){if(l==="fa")continue;const a=AT[slug][l],d=path.join(root,slug,l);fs.mkdirSync(d,{recursive:true});const up="../../",title=a.title+" | "+W[l][0];
+   const ld={"@context":"https://schema.org","@type":slug==="about"?"AboutPage":"ContactPage","url":alt.find(x=>x[0]===l)[1],"name":title,"description":a.desc,"inLanguage":hl,"mainEntity":{"@id":BASE+"#org"}};
+   fs.writeFileSync(path.join(d,"index.html"),frame({l,dir,hl,up,slug,title,desc:a.desc,alt,ld,body:`<h1>${esc(a.h1)}</h1><p>${esc(a.lead)}</p>\n${a.body.map(b=>`<h2>${esc(b[0])}</h2>${text(b[1])}`).join("\n")}<p><a class="btn" href="https://wa.me/905555256752" target="_blank" rel="noopener">${esc(PX[l][2])}</a></p>`}))}
+  urls.push(...alt.slice(1).map(a=>[a[1],alt]))}}
 fs.writeFileSync(path.join(root,"llms.txt"),`# Forsat Istanbul (فرصت استانبول)
 
 > Persian-speaking team in Istanbul that helps buyers with property in Istanbul, Turkish citizenship by property purchase and Turkish residence, from the first consultation to the title deed and after-sales follow-up. The website is available in Persian, English, Turkish, Arabic and Chinese.
