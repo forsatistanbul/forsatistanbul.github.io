@@ -24,7 +24,7 @@ def mapcol(prop,val):
         return .2126*r+.7152*g+.0722*b
     def hx(m):
         c=m.group(0);L=lum(c)
-        if prop.startswith('background') and L<.16:
+        if prop.startswith('background') and L<.24:
             return '#ffffff' if L>.06 else '#fbf7f0'
         if prop=='color' and L>.8: return '#0b2433'
         return c
@@ -89,6 +89,8 @@ html.light #tick{background:#0b2433;color:#c4cddc}html.light #tick b{color:#fff}
 html.light .brand small{color:var(--gold)}
 html.light input,html.light select,html.light textarea{background:#fff;border-color:rgba(11,36,51,.18);color:#0b2433}
 html.light #story{background:#04121b}
+html.light .aib{background:linear-gradient(120deg,#c4182f,#8e0f22)!important;color:#fff!important;border-color:#e9cf9a!important}
+html.light .path.new .tag{color:#c0392b}
 html.light footer{background:#0b2433;--ink:#f4efe4;--mut:#a9b3cc;--gold:#2cc4b6;color:#f4efe4}
 #bTheme svg{width:19px;height:19px}#bTheme .sun{display:none}html.light #bTheme .sun{display:block}html.light #bTheme .moon{display:none}
 html.tswap *,html.tswap *:before,html.tswap *:after{transition:background-color .45s,color .45s,border-color .45s,fill .45s!important}

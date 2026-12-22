@@ -34,7 +34,7 @@ for(const p of TRD.filter(p=>!p.hide)){
 ${alt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)[2]}" href="${u}">`).join("")}<link rel="alternate" hreflang="x-default" href="${alt[0][1]}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${img}"><meta property="og:url" content="${self}"><meta property="og:locale" content="${hl.replace("-","_")}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script>
-<style>body{font-family:Tahoma,sans-serif;background:#04121b;color:#f4efe4;padding:30px;line-height:2}a{color:#2cc4b6}</style></head>
+<style>body{font-family:Tahoma,sans-serif;background:#04121b;color:#f4efe4;padding:30px;line-height:2}a{color:#2cc4b6}html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
 <body><h1>${esc(name)}</h1><p>${esc(p.code)} · ${esc(area)} · ${esc(price(l,p.min))}</p>${(p.desc||[]).slice(1).map(x=>`<h2>${esc(T(l,x[0]))}</h2><p>${esc(T(l,x[1]))}</p>`).join("")}
 <p><a href="${go}">${esc(w[3])}</a></p><script>location.replace(${JSON.stringify(go)})</script></body></html>`)}
  urls.push([alt[0][1],alt]);alt.slice(1).forEach(a=>urls.push([a[1],alt]))}
@@ -56,7 +56,7 @@ for(const [l,dir,hl] of LANGS){
 ${faqAlt.map(([x,u])=>`<link rel="alternate" hreflang="${LANGS.find(y=>y[0]===x)[2]}" href="${u}">`).join("")}<link rel="alternate" hreflang="x-default" href="${faqAlt[0][1]}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(q[1])}"><meta property="og:image" content="${BASE}img/og.jpg"><meta property="og:url" content="${self}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script><link rel="icon" href="${up}img/icon64.png">
-${CSS(up)}</head>
+${CSS(up)}<style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
 <body><main><nav><a href="${up}${l==="fa"?"":"?lang="+l}">${esc(w[0])}</a>${LANGS.map(([x])=>x===l?"":`<a href="${up}faq/${x==="fa"?"":x+"/"}" lang="${x}">${{fa:"فارسی",en:"English",tr:"Türkçe",ar:"العربية",zh:"中文"}[x]}</a>`).join("")}</nav>
 <h1>${esc(q[0])}</h1><p>${esc(q[1])}</p><p class="m">${esc(q[2])}</p>
 ${qa.map(f=>`<h2>${esc(f[0])}</h2><p>${esc(f[1])}</p>`).join("\n")}
@@ -80,7 +80,7 @@ function info(slug,a,inner,node,crumbs){const self=BASE+slug+"/",d=path.join(roo
 <title>${esc(title)}</title><meta name="description" content="${esc(a.desc)}"><link rel="canonical" href="${self}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(a.desc)}"><meta property="og:image" content="${BASE}img/og.jpg"><meta property="og:url" content="${self}"><meta property="og:locale" content="fa_IR">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}</script><link rel="icon" href="../img/icon64.png">
-${CSS("../")}</head>
+${CSS("../")}<style id="rtl">html[lang^=fa] body,html[lang^=ar] body{direction:rtl}</style></head>
 <body><main><nav><a href="../">فرصت استانبول</a><a href="../knowledge/">مرکز دانش</a><a href="../faq/">سؤالات پرتکرار</a><a href="../about/">دربارهٔ ما</a><a href="../contact/">تماس</a></nav>
 <h1>${esc(a.h1)}</h1><p>${esc(a.lead)}</p>
 ${inner}</main></body></html>`);urls.push([self,[["fa",self]]])}

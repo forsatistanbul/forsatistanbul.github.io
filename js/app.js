@@ -421,8 +421,6 @@ const FAQ=[["حداقل مبلغ خرید ملک برای پاسپورت ترک�
  ["اقامت سرمایه‌گذاری جدید ترکیه چیست؟","مسیری که در آبان/آذر ۱۴۰۵ اعلام شد: حدود ۱۵۰ هزار دلار برای اقامت ۳ ساله یا ۲۰۰ هزار دلار برای ۵ ساله، از راه سرمایه‌گذاری مالی و نه خرید ملک. این اقامت برای شهروندی حساب نمی‌شود."],
  ["هزینه‌های جانبی خرید چقدر است؟","مهم‌ترینش هزینهٔ انتقال سند ۴٪ است. ارزیابی رسمی، ترجمه و محضر، بیمهٔ زلزله و هزینه‌های اداری هم هست. ماشین‌حساب سایت همه را برایتان جمع می‌زند."],
  ["می‌توانم بدون سفر به ترکیه خرید کنم؟","بله. بازدید تصویری زنده برگزار می‌کنیم و خرید و ثبت سند با وکالت‌نامهٔ رسمی انجام می‌شود."],
- ["پول را چطور به ترکیه منتقل کنم؟","پرداخت باید از راه بانکی و قابل‌ردیابی باشد، چون برای اقامت و شهروندی مدرک پرداخت لازم است. روش مناسب پروندهٔ شما را در مشاوره توضیح می‌دهیم."],
- ["چرا نام پروژه‌ها روی سایت نیست؟","برای حفظ قیمت مستقیم و حریم سازنده‌ها، هر پروژه با یک کد معرفی می‌شود. نام و نشانی دقیق در مشاوره اعلام می‌شود."],
  ["مشاوره هزینه دارد؟","مشاورهٔ اول رایگان است، چه تلفنی و چه واتساپی."]];
 $("#faqBox").innerHTML=FAQ.map((f,i)=>`<details class="rv${i<4?" d"+(i+1):""}"><summary>${f[0]}</summary><div class="a">${f[1]}</div></details>`).join("");
 const ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQ.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))};
@@ -571,7 +569,7 @@ async function logout(){try{if(DB.cloud)await Promise.race([DB.userLogout(),new 
  $("#nFav").textContent="";accLabel();const eb=$("#editB");if(eb){liveEdit(false);eb.remove()}toast("از حساب خارج شدید. به امید دیدار 👋");ptools();renderGrid();cform()}
 function pcard(p,m,kind){const ph=(p.img||[])[0];return `<div class="pc" data-c="${p.code}">${ph?`<img src="${esc(im(ph,"p").j)}" alt="" loading="lazy">`:'<span class="noimg">🏙</span>'}
  <div class="pcb"><div class="pct"><b class="gold">${p.code}</b>${kind==="sug"?`<span class="mt" style="--m:${m.s}%">${fa(m.s)}٪ تناسب</span>`:""}</div><div class="pcn">${esc(p.fa)}</div><div class="sm mut"><span>${esc(p.area)}</span> · ${p.min?`<span>از</span> <bdi>${money(p.min)}</bdi>`:"<span>قیمت: استعلام</span>"}</div>
- ${kind==="sug"&&m.r.length?`<div class="why">${m.r.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>`:""}</div>
+ ${kind==="sug"&&m.r.length?`<div class="mwhy">${m.r.slice(0,3).map(x=>`<span>${x}</span>`).join("")}</div>`:""}</div>
  ${kind==="fav"?`<button class="unfav" type="button" aria-label="حذف از پسندیده‌ها" data-u="${p.code}">♥</button>`:""}</div>`}
 async function accPanel(){const f=prefOf(U),pct=profPct();
  const sug=P.filter(p=>!p.hide).map(p=>({p,m:match(p)})).sort((a,b)=>b.m.s-a.m.s||(a.p.min||9e9)-(b.p.min||9e9));
