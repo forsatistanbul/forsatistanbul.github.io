@@ -1026,3 +1026,13 @@ html.tswap *,html.tswap *:before,html.tswap *:after{transition:background-color 
 /* ===== end day mode ===== */
 html[dir=rtl] body{direction:rtl}
 @media(max-width:350px){#bTheme{display:none}}
+/* line icons */
+.ic{display:block;flex:none}
+.path .ico{color:var(--gold2)}.path .ico .ic{width:30px;height:30px}
+.step .c{color:var(--gold2)}.step .c .ic{width:30px;height:30px}
+.svc i{color:var(--gold2)}.svc i .ic{width:22px;height:22px}
+#about .val b{color:var(--gold2)}#about .val b .ic{width:26px;height:26px}
+html.light .path .ico,html.light .step .c,html.light .svc i,html.light #about .val b{color:#0b7a73}
+/* keep Persian/Arabic pages right-to-left whatever the browser does to the dir attribute */
+html.lang-fa body,html.lang-ar body{direction:rtl}
+html.lang-en body,html.lang-tr body,html.lang-zh body{direction:ltr}
