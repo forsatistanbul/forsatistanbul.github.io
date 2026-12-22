@@ -1,4 +1,4 @@
--- Forsat Istanbul database (Supabase): the whole database in one file (includes updates 2, 3 and 4).
+-- Forsat Istanbul database (Supabase): the whole database in one file (includes updates 2 to 5).
 -- Run in: Supabase → SQL Editor → New query → paste all → Run.
 -- Safe to run again and again: it only creates what is missing and replaces functions and policies.
 -- It never deletes or resets users, admins, reviews, requests, visits or settings.
@@ -36,8 +36,8 @@ alter table public.reviews add column if not exists project text, add column if 
 alter table public.visits add column if not exists ref text, add column if not exists page text, add column if not exists w int, add column if not exists lang text, add column if not exists ip text;
 alter table public.site_kv add column if not exists updated_at timestamptz default now();
 alter table public.admin_fails add column if not exists until timestamptz, add column if not exists at timestamptz default now();
--- update 3: new reviews appear on the site at once (the admin panel can still hide one); existing reviews keep their state
-alter table public.reviews alter column approved set default true;
+-- update 5 (replaces update 3): every new review waits until an admin approves it in the panel; reviews already on the site stay there
+alter table public.reviews alter column approved set default false;
 create index if not exists leads_t on public.leads(t desc);
 create index if not exists leads_uid on public.leads(uid);
 create index if not exists visits_t on public.visits(t desc);
@@ -173,7 +173,7 @@ begin
   v_st:=(p->>'stars')::int;
   if length(v_txt)<3 then raise exception 'text'; end if;
   if (select count(*) from reviews r where (r.uid=v_uid or r.ip=req_ip()) and r.t>now()-interval '1 day')>=5 then raise exception 'rate'; end if;
-  insert into reviews(name,text,stars,project,uid,ip,approved) values(left(rv_clean(v_name),40),left(rv_clean(v_txt),800),v_st,left(p->>'project',12),v_uid,req_ip(),true);
+  insert into reviews(name,text,stars,project,uid,ip,approved) values(left(rv_clean(v_name),40),left(rv_clean(v_txt),800),v_st,left(p->>'project',12),v_uid,req_ip(),false);
 end $$;
 -- update 4: deleting a user in the panel removes the account itself (it can no longer sign in);
 -- their reviews and requests stay on the site with the name they had (uid becomes empty). Admins cannot be deleted this way.

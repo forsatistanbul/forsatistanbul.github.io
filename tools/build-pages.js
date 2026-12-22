@@ -5,6 +5,9 @@
    Run after changing data/projects.js, lang/*.js or the FAQ in js/app.js:  node tools/build-pages.js  */
 const fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
 const {lockHtml}=require("./lock-colors.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&typeof d==="string"?lockHtml(d):d,...r);
+const _app=fs.readFileSync(path.join(__dirname,"..","js","app.js"),"utf8");
+const AMEN=Function("return "+_app.match(/const AMEN=(\{[^}]*\})/)[1])(),SIDEMAP=Function("return "+_app.match(/const SIDE_OF=(\{[^}]*\})/)[1])();
+const pSide=p=>{if(!/استانبول|istanbul/i.test(p.city||"استانبول"))return "";const v=p.side==="as"||p.side==="eu"?p.side:SIDEMAP[p.reg];return v==="eu"?"بخش اروپایی":v==="as"?"بخش آسیایی":""};
 global.window={};require(path.join(root,"data/projects.js"));const TRD=window.TRD;
 const BASE="https://forsatistanbul.github.io/";
 const LANGS=[["fa","rtl","fa-IR"],["en","ltr","en"],["tr","ltr","tr"],["ar","rtl","ar"],["zh","ltr","zh-Hans"]];
@@ -142,6 +145,8 @@ for(const p of TRD.filter(p=>!p.hide)){
   const body=`<p><a class="back" href="${up}projects/${l==="fa"?"":l+"/"}">${esc(x[0])}</a></p>
 ${pic?`<img class="hero" src="${pic}" alt="${esc(name)}" width="900" height="600" loading="eager" decoding="async">`:""}
 <p class="m">${esc(p.code)} · ${esc(area)}</p><h1>${esc(name)}</h1><p class="pr">${esc(p.min?w[2]+" "+price(l,p.min):price(l,0))}${gv?` · ${esc(gv)}`:""}</p>
+<p class="m">${esc(T(l,"شهر"))}: ${esc(T(l,p.city||"استانبول"))}${pSide(p)?" · "+esc(T(l,pSide(p))):""}</p>
+${(p.amen||[]).filter(k=>AMEN[k]).length?`<h2>${esc(T(l,"امکانات پروژه"))}</h2><ul>${p.amen.filter(k=>AMEN[k]).map(k=>`<li>${esc(T(l,AMEN[k]))}</li>`).join("")}</ul>`:""}
 <p class="acts"><a class="btn" href="${go}">${esc(x[1])}</a> <a class="btn wa" href="${wa}" target="_blank" rel="noopener">${esc(x[2])}</a></p>
 ${(p.desc||[]).slice(1).map(s=>`<h2>${esc(T(l,s[0]))}</h2><p>${esc(T(l,s[1]))}</p>`).join("")}
 <p class="acts"><a class="btn" href="${go}">${esc(x[1])}</a> <a class="back" href="${up}projects/${l==="fa"?"":l+"/"}">${esc(x[0])}</a></p>`;

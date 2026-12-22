@@ -13,6 +13,14 @@ const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const lite=()=>document.documentElement.classList.contains("lite"); /* weak device, see <head> of index.html */
 
 /* ---------- settings (admin can change them in the panel) ---------- */
+const SIDE_OF={sisli:"eu",maslak:"eu",besiktas:"eu",sariyer:"eu",beyoglu:"eu",fatih:"eu",bakirkoy:"eu",zeytinburnu:"eu",basaksehir:"eu",esenyurt:"eu",beylikduzu:"eu",kagithane:"eu",eyupsultan:"eu",europe:"eu",uskudar:"as",kadikoy:"as",atasehir:"as",umraniye:"as",maltepe:"as",kartal:"as",pendik:"as",beykoz:"as",cekmekoy:"as",sancaktepe:"as",asia:"as"};
+/* project fields: city (default Istanbul), side of Istanbul (eu/as, only for Istanbul), amenities (keys of AMEN) */
+const AMEN={pool:"استخر",ipool:"استخر بی‌نهایت",gym:"باشگاه ورزشی",sport:"مجموعهٔ ورزشی و سلامت",spa:"اسپا",sauna:"سونا",hammam:"حمام ترکی",sec:"امنیت ۲۴ ساعته",park:"پارکینگ",garden:"فضای سبز",kids:"فضای بازی کودکان",concierge:"کانسیرج",social:"فضای اجتماعی",cafe:"رستوران و کافه",cinema:"سینما",cowork:"فضای کار اشتراکی",smart:"ساختمان هوشمند",shops:"فروشگاه‌ها",metro:"نزدیک مترو",view_bos:"چشم‌انداز بسفر",view_sea:"چشم‌انداز دریا"};window.FI_AMEN=AMEN;
+const cityOf=p=>(p.city||"استانبول").trim(),isIst=p=>/استانبول|istanbul/i.test(cityOf(p));
+const sideOf=p=>isIst(p)?(p.side==="as"||p.side==="eu"?p.side:SIDE_OF[p.reg]||""):"";
+const sideL=p=>({eu:"بخش اروپایی",as:"بخش آسیایی"})[sideOf(p)]||"";
+const amenOf=p=>(Array.isArray(p.amen)?p.amen:[]).filter(k=>AMEN[k]);
+const amenHTML=p=>{const a=amenOf(p);return a.length?`<div class="amen">${a.map(k=>`<span>${AMEN[k]}</span>`).join("")}</div>`:""};
 const DEF={wa:"905555256752",phone:"",email:"",ig:"",tg:"",office:"استانبول، ترکیه",hours:"شنبه تا پنجشنبه، ۹ تا ۱۹ به وقت استانبول",ann:"",
  rates:{irt:0,try:0,eur:0},costs:{val:1500,notary:700,fund:27549,dask:2000,lawyer:0},hero:null};
 const KV=DB.kvCache();
@@ -247,7 +255,7 @@ function quiz(){const q=$("#quiz");
  if(b==="hi"){h="شهروندی با خرید ملک";t="بودجهٔ شما به حد ۴۰۰ هزار دلاری شهروندی می‌رسد. با یک خرید، "+(f==="fam"?"شما، همسر و فرزندان زیر ۱۸ سال ":"")+"پاسپورت ترکیه می‌گیرید و ملک هم سرمایهٔ شماست.";ids=P.filter(p=>p.gv&&p.gv.t!=="verify"&&p.min&&p.min>=400000).slice(0,3)}
  else if(b==="mid"){h=g==="pp"?"اقامت ملکی، با نگاه به شهروندی":"اقامت با خرید ملک";t=g==="pp"?"با این بودجه اقامت ملکی می‌گیرید. اگر بتوانید تا ۴۰۰ هزار دلار برسانید، مستقیم به پاسپورت می‌رسید؛ در مشاوره راه‌های ترکیبی را بررسی می‌کنیم.":"با ملکی از ۲۰۰ هزار دلار اقامت ترکیه "+(f==="fam"?"برای کل خانواده ":"")+"می‌گیرید و تا وقتی مالک هستید تمدید می‌شود."}
  else{h=g==="inv"?"سرمایه‌گذاری ملکی بدون اقامت":"شروع با اقامت‌های دیگر";t=g==="inv"?"با این بودجه می‌شود واحدهای کوچک‌تر برای اجاره خرید، ولی برای اقامت ملکی دست‌کم ۲۰۰ هزار دلار لازم است.":"برای اقامت ملکی دست‌کم ۲۰۰ هزار دلار لازم است. راه‌های دیگر مثل اقامت تحصیلی یا کاری را در مشاوره بررسی می‌کنیم."}
- q.innerHTML=`<div><span class="eyebrow">نتیجهٔ مسیریاب</span><h3>${h}</h3><p class="mut sm" style="margin-top:6px"><button class="chip" type="button" id="qR">از اول</button></p></div><div class="qr"><h4>پیشنهاد ما</h4><p>${t}</p>${ids.length?`<p class="sm" style="margin-top:10px">پروژه‌های مناسب: ${ids.map(p=>`<a class="gold" href="#p/${p.code}">${p.code}</a>`).join("، ")}</p>`:""}<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn b-gold b-sm" href="#contact" id="qC">مشاورهٔ رایگان</a><a class="btn b-ghost b-sm" href="#calc">محاسبهٔ هزینه</a></p></div>`;
+ q.innerHTML=`<div><span class="eyebrow">نتیجهٔ مسیریاب</span><h3>${h}</h3><p class="mut sm" style="margin-top:6px"><button class="chip" type="button" id="qR">از اول</button></p></div><div class="qr"><h4>پیشنهاد ما</h4><p>${t}</p>${ids.length?`<p class="sm" style="margin-top:10px">پروژه‌های مناسب: ${ids.map(p=>`<a class="gold" href="#p/${p.code}">${p.code}</a>`).join("، ")}</p>`:""}<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn b-gold b-sm" href="#contact" id="qC" data-consult="">مشاورهٔ رایگان</a><a class="btn b-ghost b-sm" href="#calc">محاسبهٔ هزینه</a></p></div>`;
  $("#qR").onclick=()=>{QA=[];quiz()};$("#qC").onclick=()=>{const s=$("#fPath");if(s)s.value=b==="hi"?"cz":b==="mid"?"rp":"inv"}}
 quiz();
 
@@ -282,7 +290,7 @@ function card(p){const img=(p.img||[])[0]||"";return `<article class="card rv" d
  <div class="ph">${img?pic(img,"p",p.fa,"",true,null,340):""}<div class="bdg">${czOk(p)?'<span class="cz">مناسب شهروندی</span>':""}${p.plan?'<span class="cl">اقساطی</span>':""}${p.stage?`<span>${ST[p.stage]||""}</span>`:""}</div>
  <button class="fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button>
  <div class="ov"><span class="code">${p.code}</span><span class="imgs">📷 ${fa((p.img||[]).length)}</span></div></div>
- <div class="bd"><h3>${esc(p.fa)}</h3><div class="loc">📍 ${esc(p.area)}</div>
+ <div class="bd"><h3>${esc(p.fa)}</h3><div class="loc">📍 ${esc(p.area)}${sideL(p)?` <i class="sd">${sideL(p)}</i>`:""}</div>
  <div class="facts">${(p.facts||[]).slice(0,2).map(f=>`<span>${esc(f[0])}: ${esc(f[1])}</span>`).join("")}</div>
  <div class="row"><div class="price"><small>${p.min?"شروع قیمت":"قیمت"}</small><b>${money(p.min)}</b></div><button class="cmp${CMP.includes(p.code)?" on":""}" type="button">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button></div><button class="aib" type="button"><i aria-hidden="true">✦</i> <span>نظر دستیار</span></button></div></article>`}
 function renderGrid(){const a=list(),g=$("#grid");
@@ -353,8 +361,8 @@ $("#cmpClr").onclick=()=>{[...CMP].forEach(cmpToggle)};
 $("#cmpGo").onclick=()=>{if(CMP.length<2){toast("دست‌کم ۲ پروژه انتخاب کنید.");return}goPage("compare")};
 function cmpHTML(a){const row=(t,f)=>`<tr><th>${t}</th>${a.map(p=>`<td>${f(p)}</td>`).join("")}</tr>`;
  return `<div style="overflow-x:auto"><table class="ctab"><tr><th></th>${a.map(p=>`<td>${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<b class="gold">${p.code}</b></td>`).join("")}</tr>
- ${row("نام",p=>esc(p.fa))}${row("محله",p=>esc(p.area))}${row("شروع قیمت",p=>money(p.min))}${row("بیشترین قیمت",p=>p.max?money(p.max):"—")}${row("شهروندی",p=>czOk(p)?"✓ "+esc(p.gv.l):"نیاز به بررسی")}${row("وضعیت",p=>ST[p.stage]||"—")}${row("تحویل",p=>esc(p.del||"—"))}${row("پرداخت",p=>p.plan?`${fa(p.plan.dp)}٪ پیش‌پرداخت، ${fa(p.plan.n)} قسط`:"نقدی / استعلام")}
- ${row("ویژگی‌ها",p=>(p.facts||[]).map(f=>esc(f[0])+": "+esc(f[1])).join("<br>"))}${row("",p=>`<a class="btn b-gold b-sm" href="#p/${p.code}">جزئیات</a>`)}</table></div>`}
+ ${row("نام",p=>esc(p.fa))}${row("شهر",p=>esc(cityOf(p)))}${row("بخش استانبول",p=>sideL(p)||"—")}${row("محله",p=>esc(p.area))}${row("شروع قیمت",p=>money(p.min))}${row("بیشترین قیمت",p=>p.max&&p.max>p.min?money(p.max):"—")}${row("شهروندی",p=>czOk(p)?"✓ "+esc(p.gv.l):"نیاز به بررسی")}${row("وضعیت",p=>ST[p.stage]||"—")}${row("تحویل",p=>esc(p.del||"—"))}${row("پرداخت",p=>p.plan?`${fa(p.plan.dp)}٪ پیش‌پرداخت، ${fa(p.plan.n)} قسط`:"نقدی / استعلام")}
+ ${row("امکانات",p=>amenOf(p).length?amenOf(p).map(k=>AMEN[k]).join("، "):"—")}${row("ویژگی‌ها",p=>(p.facts||[]).map(f=>esc(f[0])+": "+esc(f[1])).join("<br>"))}${row("",p=>`<a class="btn b-gold b-sm" href="#p/${p.code}">جزئیات</a>`)}</table></div>`}
 function cmpPage(){const box=$("#cmpPick");if(!box)return;
  box.innerHTML=P.filter(p=>!p.hide).map(p=>`<button type="button" class="cpk${CMP.includes(p.code)?" on":""}" data-c="${p.code}">${(p.img||[])[0]?pic(p.img[0],"p",p.fa,"",true,null,200):""}<span><b>${p.code}</b><small>${esc(p.fa)}</small><small>${p.min?"از "+money(p.min):"قیمت با استعلام"}</small></span><i aria-hidden="true">✓</i></button>`).join("");
  $$(".cpk",box).forEach(x=>x.onclick=()=>{cmpToggle(x.dataset.c);cmpPage()});
@@ -372,14 +380,15 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  <div class="in"><button class="pmBack" type="button">بازگشت به پروژه‌ها</button><div class="grid2"><div>
  <div class="hd"><div><span class="eyebrow">${p.code} · ${esc(p.area)}</span><h2>${esc(p.fa)}</h2></div><button class="ib fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button></div>
  <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
- <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
+ <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>شهر</small><b><span>${esc(cityOf(p))}</span>${sideL(p)?`، <span>${sideL(p)}</span>`:""}</b></div><div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
+ ${amenOf(p).length?`<h3 style="margin-top:14px">امکانات پروژه</h3>${amenHTML(p)}`:""}
  ${units}
  <div class="ds">${(p.desc||[]).slice(1).map(d=>`<div><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join("")}</div>${similar(p)}<div class="pmrev" id="pmRev"></div>
  </div><div><div class="side">
  <div class="panel" style="padding:22px"><small class="mut">${p.min?"شروع قیمت":"قیمت"}</small><div class="big" style="font-size:30px">${money(p.min)}</div>${p.min&&CUR!=="irt"&&R.irt?`<small class="mut">حدود ${money(p.min,"irt")}</small>`:""}${p.offer?`<p class="sm" style="margin-top:8px">🔥 ${esc(p.offer)}</p>`:""}
  ${p.plan?`<p class="sm" style="margin-top:8px">💳 ${fa(p.plan.dp)}٪ پیش‌پرداخت، باقی در ${fa(p.plan.n)} قسط ماهانه</p>`:""}
  ${p.gv?`<div class="gv"><b>${p.gv.t==="verify"?"⏳ ":"🛂 "}${esc(p.gv.l)}</b><p class="sm" style="margin-top:4px">${esc(p.gv.x)}</p><p class="sm mut" style="margin-top:4px">${esc(p.gv.s)}</p></div>`:""}
- <div class="act"><a class="btn b-wa" href="${waLink(wt)}" target="_blank" rel="noopener">واتساپ دربارهٔ ${p.code}</a><button class="btn b-gold" type="button" id="pmCall">درخواست تماس</button>
+ <div class="act"><a class="btn b-wa" href="${waLink(wt)}" target="_blank" rel="noopener">واتساپ دربارهٔ ${p.code}</a><a class="btn b-gold" href="#contact" data-consult="${p.code}">درخواست مشاوره</a>
  ${p.min?`<button class="btn b-ghost b-sm" type="button" id="pmCalc">محاسبهٔ هزینهٔ کامل</button>`:""}<button class="btn b-ghost b-sm" type="button" id="pmCmp">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button><button class="btn b-ghost b-sm" type="button" id="pmShare">اشتراک‌گذاری</button></div></div>
  </div></div></div></div></div>`,"wide");
  pmRevs(p,b);
@@ -391,7 +400,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  $(".pmBack",b).onclick=()=>{close();goPage("projects")};
  $(".fav",b).onclick=e=>favToggle(p.code,e.currentTarget);
  $("#pmAi").onclick=()=>aiProject(p.code);
- $("#pmCall").onclick=()=>{close();contactPrefill(p.code);goPage("contact")};
+ 
  const pc=$("#pmCalc");if(pc)pc.onclick=()=>{close();CV.price=p.min;calcTab("cost");goPage("calc")};
  $("#pmCmp").onclick=e=>{cmpToggle(p.code);e.target.textContent=CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"};
  $("#pmShare").onclick=async()=>{const url=pUrl(p.code);try{if(navigator.share){await navigator.share({title:p.fa,text:p.fa+" · فرصت استانبول",url});return}await navigator.clipboard.writeText(url);toast("لینک کپی شد.")}catch(e){}};
@@ -548,7 +557,7 @@ function revForm(){const f=$("#rvBox");if(!f)return;
   if(!st){E.textContent="لطفاً امتیاز را با ستاره‌ها انتخاب کنید.";return}if(t.length<10){E.textContent="لطفاً دست‌کم چند کلمه بنویسید.";return}
   const btn=$("#rvF button[type=submit]");btn.disabled=true;
   try{await DB.addReview({name:String(U.name||U.un).replace(/[<>]/g,"").slice(0,40),text:t.slice(0,800),stars:st,project:$("#rvP").value});
-   $("#rvT").value="";st=0;paint(0);$("#rvSL").textContent="روی ستاره‌ها بزنید";toast("ممنون! نظر شما روی سایت نشست.");await revLoad();revs();$("#revs").scrollIntoView({behavior:"smooth",block:"nearest"})}
+   $("#rvT").value="";st=0;paint(0);$("#rvSL").textContent="روی ستاره‌ها بزنید";toast("ممنون! نظر شما ثبت شد.")}
   catch(er){const m=String(er&&er.message||"");E.textContent=m.includes("rate")?"امروز بیش از حد مجاز نظر فرستاده‌اید؛ فردا دوباره امتحان کنید.":m.includes("auth")?"نشست شما تمام شده است؛ لطفاً دوباره وارد شوید.":m.includes("stars")?"لطفاً امتیاز را با ستاره‌ها انتخاب کنید.":"ارسال نشد؛ دوباره امتحان کنید."}finally{btn.disabled=false}}}
 /* reviews inside a project window */
 function pmRevs(p,b){const el=$("#pmRev",b);if(!el)return;const l=REVS.filter(r=>r.project===p.code);
@@ -569,38 +578,18 @@ function cinfo(){const L=[];L.push(`<a class="l" href="${waLink("سلام، از
  if(SET.email)L.push(`<a class="l" href="mailto:${esc(SET.email)}"><i>✉️</i><span>ایمیل<br><b class="ltr">${esc(SET.email)}</b></span></a>`);
  $("#cinfo").innerHTML=`<h3>راه‌های ارتباط</h3>${L.join("")}<div class="ofcs">${officeHTML()}</div><p style="margin-top:10px">🕘 ${esc(SET.hours)}</p>
  <div class="warnbox">⚠️ فقط با شماره‌های همین صفحه در ارتباط باشید. ما هیچ‌وقت نمی‌خواهیم پول را به حساب شخصی واریز کنید؛ پرداخت‌ها فقط به حساب رسمی سازنده یا فروشنده انجام می‌شود. فرصت استانبول فقط از مسیرهای قانونی کار می‌کند.</div>`;
- $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact">فرم مشاورهٔ رایگان</a><a href="#support">پشتیبانی و تیکت</a><address class="fofc">${officeHTML()}</address>`;
+ $("#fcontact").innerHTML=`<h5>ارتباط</h5><a class="btn b-wa b-sm fwa" href="${waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}" target="_blank" rel="noopener">پیام در واتساپ</a><a href="#contact" data-consult="">درخواست مشاوره</a><a href="#support">پشتیبانی و تیکت</a><address class="fofc">${officeHTML()}</address>`;
  $("#mWa").href=$("#fWa").href=waLink("سلام، از سایت فرصت استانبول پیام می‌دهم.")}
 cinfo();
 let CMODE="req",SLOT={d:"",s:"",ch:"call"};
 function days(){const out=[];const d=new Date();for(let i=1;out.length<6&&i<12;i++){const x=new Date(d.getTime()+i*864e5);if(x.getDay()===5)continue;out.push(x)}return out}
-function cform(pre){const c=$("#cform");const ph=U?U.phone:"",nm=U?U.name:"";
- c.innerHTML=`<div class="atabs" style="margin-top:0"><button type="button" data-m="req" class="${CMODE==="req"?"on":""}">درخواست مشاوره</button><button type="button" data-m="call" class="${CMODE==="call"?"on":""}">رزرو زمان تماس</button></div>
- <form id="cF" novalidate><div class="frow"><label class="fld"><span>نام و نام خانوادگی</span><input type="text" id="fN" maxlength="60" value="${esc(nm)}" autocomplete="name"></label>
- <label class="fld"><span>شمارهٔ واتساپ (با کد کشور)</span><input type="tel" id="fP" class="ltr" maxlength="20" placeholder="+98 912 000 0000" value="${esc(ph)}" autocomplete="tel"></label></div>
- ${CMODE==="req"?`<div class="frow"><label class="fld"><span>هدف شما</span><select id="fPath"><option value="cz">پاسپورت ترکیه (۴۰۰ هزار دلار)</option><option value="rp">اقامت ملکی (۲۰۰ هزار دلار)</option><option value="inv">سرمایه‌گذاری و اجاره</option><option value="live">زندگی در استانبول</option><option value="?">هنوز نمی‌دانم</option></select></label>
- <label class="fld"><span>بودجه</span><select id="fB"><option value="">انتخاب کنید</option><option value="lt200">کمتر از ۲۰۰ هزار دلار</option><option value="200-400">۲۰۰ تا ۴۰۰ هزار دلار</option><option value="400-700">۴۰۰ تا ۷۰۰ هزار دلار</option><option value="700-1500">۷۰۰ هزار تا ۱٫۵ میلیون دلار</option><option value="gt1500">بیشتر از ۱٫۵ میلیون دلار</option></select></label></div>
- <label class="fld"><span>پروژهٔ مورد نظر (اختیاری)</span><select id="fC"><option value="">—</option>${P.map(p=>`<option value="${p.code}"${pre===p.code?" selected":""}>${p.code} · ${esc(p.fa)}</option>`).join("")}</select></label>
- <label class="fld"><span>پیام (اختیاری)</span><textarea id="fM" maxlength="700" placeholder="مثلاً: با همسر و دو فرزند، دنبال آپارتمان دوخوابه برای پاسپورت هستیم."></textarea></label>`
- :`<div class="fld"><span>روز (به وقت استانبول)</span><div class="slots" id="fD">${days().map((d,i)=>{const v=d.toISOString().slice(0,10);return `<button type="button" data-v="${v}" class="${(SLOT.d||(i?"":v))===v?"on":""}">${new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{weekday:"long",day:"numeric",month:"long"}).format(d)}</button>`}).join("")}</div></div>
- <div class="fld"><span>ساعت</span><div class="slots" id="fS">${["۱۰ تا ۱۲","۱۲ تا ۱۴","۱۴ تا ۱۶","۱۶ تا ۱۸"].map((s,i)=>`<button type="button" data-v="${s}" class="${(SLOT.s||(i?"":s))===s?"on":""}">${s}</button>`).join("")}</div></div>
- <div class="fld"><span>چطور تماس بگیریم؟</span><div class="seg" id="fCh">${[["call","تلفن"],["wa","واتساپ"],["video","تماس تصویری و بازدید آنلاین"]].map(x=>`<button type="button" data-v="${x[0]}" class="${SLOT.ch===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
- <input type="hidden" id="fC" value="${esc(pre||"")}">`}
- <p class="err" id="fE"></p><button class="btn b-gold" type="submit" id="fGo" style="width:100%">${CMODE==="req"?"ارسال درخواست مشاوره":"ثبت زمان تماس"}</button>
- <p class="sm mut" style="margin-top:10px">🔒 اطلاعات شما فقط برای تماس مشاور استفاده می‌شود و به کسی داده نمی‌شود.</p></form>`;
- $$(".atabs button",c).forEach(b=>b.onclick=()=>{CMODE=b.dataset.m;cform($("#fC")?$("#fC").value:pre)});
- if(CMODE==="call"){if(!SLOT.d)SLOT.d=days()[0].toISOString().slice(0,10);if(!SLOT.s)SLOT.s="۱۰ تا ۱۲";
-  [["#fD","d"],["#fS","s"],["#fCh","ch"]].forEach(([id,k])=>$$(id+" button",c).forEach(b=>b.onclick=()=>{SLOT[k]=b.dataset.v;$$(id+" button",c).forEach(x=>x.classList.toggle("on",x===b))}))}
- $("#cF").onsubmit=async e=>{e.preventDefault();const n=$("#fN").value.trim(),p=en($("#fP").value).trim(),err=$("#fE");
-  if(n.length<2){err.textContent="لطفاً نامتان را بنویسید.";return}
-  if(p.replace(/\D/g,"").length<9){err.textContent="شمارهٔ واتساپ را کامل و با کد کشور بنویسید.";return}
-  err.textContent="";const btn=$("#fGo");btn.disabled=true;btn.textContent="در حال ارسال…";
-  const o=CMODE==="req"?{name:n,phone:p,path:$("#fPath").value,bud:$("#fB").value,proj:$("#fC").value,msg:$("#fM").value.trim().slice(0,700)}:{name:n,phone:p,day:SLOT.d,slot:SLOT.s,ch:SLOT.ch,proj:$("#fC").value};
-  try{await lead(CMODE==="req"?"request":"call",o);const mine=LS.get("fi_mine",[]);mine.push({t:Date.now(),src:CMODE,o});LS.set("fi_mine",mine.slice(-20));
-   c.innerHTML=`<div class="ok-box"><div class="tick">✓</div><h3>${CMODE==="req"?"درخواست شما ثبت شد":"زمان تماس ثبت شد"}</h3><p class="mut">${CMODE==="req"?"مشاور فارسی‌زبان در ساعت کاری استانبول با شما تماس می‌گیرد.":"در \u2068"+esc(new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{weekday:"long",day:"numeric",month:"long"}).format(new Date(SLOT.d)))+"\u2069، ساعت "+esc(SLOT.s)+" به وقت استانبول با شما تماس می‌گیریم."}</p>
-   <p style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn b-wa b-sm" href="${waLink("سلام، "+n+" هستم. همین الان در سایت درخواست مشاوره ثبت کردم.")}" target="_blank" rel="noopener">پیگیری سریع در واتساپ</a><button class="btn b-ghost b-sm" type="button" id="fAgain">درخواست دیگر</button></p></div>`;
-   $("#fAgain").onclick=()=>cform()}
-  catch(er){btn.disabled=false;btn.textContent="دوباره امتحان کنید";err.textContent="ارسال نشد. اینترنت را چک کنید یا از واتساپ پیام بدهید."}}}
+/* consultation = one tap to WhatsApp with a ready message in the visitor's language (Ayda: no forms, no booking) */
+const trTxt=t=>{const d=window.FI_DICT;return d&&d[t]||t};
+const consultMsg=code=>code?trTxt("سلام، دربارهٔ این پروژه مشاوره می‌خواهم:")+" "+code:trTxt("سلام، برای خرید ملک در ترکیه مشاوره می‌خواهم.");
+function consultGo(code){const m=consultMsg(code||"");Promise.resolve().then(()=>lead("wa",{msg:m.slice(0,200),from:"consult"})).catch(()=>{});window.open(waLink(m),"_blank","noopener")}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-consult]");if(!a)return;e.preventDefault();consultGo(a.dataset.consult||"")});
+function cform(pre){const c=$("#cform");if(!c)return;
+ c.innerHTML=`<div class="cwa"><div class="ic" aria-hidden="true">💬</div><h3>درخواست مشاوره</h3><p class="mut">با یک دکمه واتساپ با پیام آماده باز می‌شود. بفرستید تا مشاور فارسی‌زبان در ساعت کاری جوابتان را بدهد.</p><a class="btn b-wa" href="#contact" data-consult="${esc(pre||"")}">درخواست مشاوره در واتساپ</a><p class="sm mut">برای پیگیری کاری که شروع کرده‌اید، <a href="#support">تیکت پشتیبانی</a> هم هست.</p></div>`}
 function contactPrefill(code){CMODE="req";cform(code)}
 cform();
 
@@ -634,14 +623,13 @@ const BUDS=[[250000,"تا ۲۵۰ هزار دلار"],[400000,"۲۵۰ تا ۴۰۰
 const ROOMS=[[1,"۱+۱"],[2,"۲+۱"],[3,"۳+۱"],[4,"۴+۱ و بزرگ‌تر"]];
 const SIDES=[["eu","بخش اروپایی"],["as","بخش آسیایی"],["any","فرقی ندارد"]];
 const WHEN=[["ready","آماده و تحویل فوری"],["build","پیش‌فروش با قیمت بهتر"],["any","فرقی ندارد"]];
-const SIDE_OF={sisli:"eu",maslak:"eu",besiktas:"eu",europe:"eu",asia:"as"};
 const prefOf=u=>({goals:[],rooms:[],side:"any",when:"any",...((u&&u.pref)||{})});
 const budLabel=v=>(BUDS.find(b=>b[0]===+v)||[0,v?"تا "+money(+v):"—"])[1];
 function match(p,u=U){if(!u)return {s:0,r:[]};const f=prefOf(u),r=[];let s=0,max=0;const bud=+u.bud||0;
  max+=3;if(bud){if(p.min&&p.min<=bud){s+=3;r.push("در بودجهٔ شما")}else if(p.min&&p.min<=bud*1.15){s+=1.5;r.push("کمی بالاتر از بودجه")}else if(!p.min){s+=1}}
  if(f.goals.length){max+=3;const g=f.goals;if(g.includes("pp")&&czOk(p)){s+=3;r.push("مناسب پاسپورت")}else if(g.includes("res")&&(!p.min||p.min>=200000)){s+=2;r.push("مناسب اقامت")}else if(g.includes("inv")||g.includes("live")){s+=1.5}}
  if(f.rooms.length){max+=2;const bs=(p.u||[]).map(x=>+x[1]).filter(Boolean);if(bs.some(b=>f.rooms.includes(Math.min(4,b)))){s+=2;r.push("تعداد خواب دلخواه")}}
- if(f.side!=="any"){max+=1;if(SIDE_OF[p.reg]===f.side){s+=1;r.push(f.side==="eu"?"بخش اروپایی":"بخش آسیایی")}}
+ if(f.side!=="any"){max+=1;if(sideOf(p)===f.side){s+=1;r.push(f.side==="eu"?"بخش اروپایی":"بخش آسیایی")}}
  if(f.when!=="any"){max+=1;if((f.when==="ready")===(p.stage==="ready")){s+=1;r.push(f.when==="ready"?"آماده تحویل":"پیش‌فروش")}}
  if(FAV.includes(p.code))r.push("♥ پسندیده‌اید");
  return {s:max?Math.round(s/max*100):0,r}}
