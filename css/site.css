@@ -861,3 +861,5 @@ html::-webkit-scrollbar-track{background:#04121b;border-inline-start:1px solid r
 *::-webkit-scrollbar-thumb{border-color:transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7fe7dc,#2cc4b6);background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
+/* assistant: lists that can be dragged with the mouse */
+@media(hover:hover){#aiS,#ai .msgs{cursor:grab}#aiS.drag,#aiS.drag button,#ai .msgs.drag,#ai .msgs.drag *{cursor:grabbing;user-select:none;-webkit-user-select:none}}

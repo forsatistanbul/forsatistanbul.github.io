@@ -736,6 +736,16 @@ function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
 function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
 function aiToggle(on){$("#ai").classList.toggle("on",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+/* drag a list with the mouse, sideways or up and down; touch already scrolls it. The click that ends a drag is ignored. */
+function grab(w){let x0=0,y0=0,s0=0,t0=0,on=false,moved=false;
+ w.addEventListener("pointerdown",e=>{moved=false;if(e.pointerType!=="mouse"||e.button)return;const r=w.getBoundingClientRect();if(w.scrollHeight>w.clientHeight&&w.offsetWidth-w.clientWidth>4&&(e.clientX<r.left+w.clientLeft||e.clientX>r.left+w.clientLeft+w.clientWidth))return;on=true;x0=e.clientX;y0=e.clientY;s0=w.scrollLeft;t0=w.scrollTop});
+ addEventListener("pointermove",e=>{if(!on)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(!moved&&Math.max(Math.abs(dx),Math.abs(dy))<6)return;if(!moved){moved=true;w.classList.add("drag")}const g=getSelection();if(g&&!g.isCollapsed)g.removeAllRanges();w.scrollLeft=s0-dx;w.scrollTop=t0-dy});
+ const end=()=>{on=false;w.classList.remove("drag")};addEventListener("pointerup",end);addEventListener("pointercancel",end);addEventListener("blur",end);
+ w.addEventListener("dragstart",e=>e.preventDefault());
+ w.addEventListener("click",e=>{if(moved){moved=false;e.preventDefault();e.stopPropagation()}},true)}
+/* the wheel moves a sideways row */
+function wheelX(w){w.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||w.scrollWidth<=w.clientWidth)return;e.preventDefault();w.scrollLeft+=e.deltaY*(getComputedStyle(w).direction==="rtl"?-1:1)},{passive:false})}
+grab($("#aiS"));wheelX($("#aiS"));grab($("#aiM"));
 $("#bAi").onclick=()=>aiToggle(!$("#ai").classList.contains("on"));$("#aiX").onclick=()=>aiToggle(false);
 aiChips(window.FIKB_SUG);
 async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a"),t0=Date.now();
