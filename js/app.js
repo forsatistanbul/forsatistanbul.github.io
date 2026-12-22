@@ -411,7 +411,7 @@ $("#distBox").innerHTML=DIST.map((d,i)=>`<div class="dist rv d${i%3+1}"><span cl
 const WHY=[["قیمت مستقیم سازنده","✓","گاهی"],["بررسی حقوقی سند پیش از هر پرداخت","✓","معمولاً بعد از قرارداد"],["ماشین‌حساب شفاف همهٔ هزینه‌ها","✓","—"],["قیمت به تومان با نرخ زنده","✓","—"],["بازدید تصویری زنده برای کسانی که سفر نمی‌کنند","✓","محدود"],["پیگیری اقامت، پاسپورت و حساب بانکی","✓","جداگانه"],["همراهی بعد از خرید: اجاره، قبوض، تمدید اقامت","✓","—"]];
 $("#cmpT").innerHTML=`<tr><th></th><th class="us">فرصت استانبول</th><th>روال معمول بازار</th></tr>`+WHY.map(w=>`<tr><td>${w[0]}</td><td class="us">${w[1]}</td><td class="th">${w[2]}</td></tr>`).join("");
 const SVC=[["@building","خرید ملک","مستقیم از سازنده"],["@passport","شهروندی ترکیه","با خرید ملک"],["@kimlik","اقامت ملکی","و تمدید آن"],["@bank","اقامت سرمایه‌گذاری","مسیر جدید"],["@receipt","شمارهٔ مالیاتی","در یک روز"],["@bank","افتتاح حساب بانکی","همراه شما"],["@deed","ترجمهٔ رسمی و وکالت","محضر"],["@video","بازدید تصویری","زنده"],["@key","مدیریت اجاره","پس از تحویل"],["@bulb","قبوض و بیمه","DASK، آب، برق"],["@brief","ثبت شرکت","در ترکیه"],["@resale","فروش مجدد","ملک شما"]];
-$("#svcs").innerHTML=SVC.map(s=>`<a class="svc" href="${waLink("سلام، دربارهٔ «"+s[1]+"» سؤال دارم.")}" target="_blank" rel="noopener"><i>${s[0][0]==="@"?ic(s[0].slice(1)):s[0]}</i><span>${s[1]}<small>${s[2]}</small></span></a>`).join("");
+if($("#svcs"))$("#svcs").innerHTML=SVC.map(s=>`<a class="svc" href="${waLink("سلام، دربارهٔ «"+s[1]+"» سؤال دارم.")}" target="_blank" rel="noopener"><i>${s[0][0]==="@"?ic(s[0].slice(1)):s[0]}</i><span>${s[1]}<small>${s[2]}</small></span></a>`).join("");
 
 /* ---------- FAQ ---------- */
 const FAQ=[["حداقل مبلغ خرید ملک برای پاسپورت ترکیه چقدر است؟","۴۰۰ هزار دلار. این ارزش باید در سند و در گزارش ارزیابی رسمی تأیید شود و ملک تا ۳ سال فروخته نشود. می‌شود این مبلغ را با خرید یک یا چند ملک جمع کرد."],
@@ -811,7 +811,24 @@ if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.fo
 (function(){const b=$("#bTheme");if(!b)return;const d=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
  const sync=()=>{const l=d.classList.contains("light");b.setAttribute("aria-pressed",l);b.title=l?"حالت شب":"حالت روز";if(meta)meta.content=l?"#f6f1e8":"#04121b"};sync();
  b.onclick=()=>{d.classList.add("tswap");const l=d.classList.toggle("light");try{localStorage.setItem("fi_theme",l?"light":"dark")}catch(e){}sync();setTimeout(()=>d.classList.remove("tswap"),600)}})();
-guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
+/* ---------- services: three groups of three ---------- */
+const SVG2=[["خرید ملک","#2cc4b6",[
+  ["building","انتخاب پروژه و بازدید","پروژه‌های بررسی‌شده با قیمت مستقیم سازنده؛ بازدید حضوری با همراه فارسی‌زبان یا بازدید تصویری زنده از ایران.",[["دیدن پروژه‌ها","#projects"],["بازدید تصویری","wa:بازدید تصویری"]]],
+  ["scale","بررسی حقوقی و قرارداد","پیش از هر پرداخت، سند، بدهی و مجوزهای ملک را وکیل دارای مجوز بررسی می‌کند و همهٔ بندهای قرارداد به فارسی توضیح داده می‌شود.",[["بپرسید","wa:بررسی حقوقی ملک"]]],
+  ["deed","انتقال سند (تاپو)","ارزیابی رسمی، پرداخت قابل‌ردیابی و انتقال سند در ادارهٔ ثبت به نام شما، با حضور خودتان یا با وکالت.",[["مراحل خرید","#steps"]]]]],
+ ["اقامت و پاسپورت","#c4182f",[
+  ["passport","شهروندی با خرید ملک","پاسپورت ترکیه برای شما، همسر و فرزندان زیر ۱۸ سال با خرید ملک از ۴۰۰ هزار دلار؛ پرونده از اول تا تحویل پاسپورت.",[["هزینه را حساب کنید","#calc"],["مسیرها","#paths"]]],
+  ["kimlik","اقامت ملکی و تمدید","کارت اقامت کوتاه‌مدت با خرید ملک از ۲۰۰ هزار دلار برای کل خانواده، و تمدید آن تا وقتی مالک هستید.",[["بپرسید","wa:اقامت ملکی"]]],
+  ["bank","اقامت سرمایه‌گذاری","مسیر تازهٔ اقامت با سرمایه‌گذاری مالی بدون خرید ملک؛ شرایط روز را دقیق برایتان توضیح می‌دهیم.",[["بپرسید","wa:اقامت سرمایه‌گذاری"]]]]],
+ ["کارهای اداری و بعد از خرید","#d4a94f",[
+  ["receipt","شمارهٔ مالیاتی و حساب بانکی","گرفتن شمارهٔ مالیاتی در یک روز و افتتاح حساب بانکی برای انتقال قابل‌ردیابی پول، همراه شما.",[["بپرسید","wa:شمارهٔ مالیاتی و حساب بانکی"]]],
+  ["key","مدیریت اجاره و قبوض","پیدا کردن مستأجر، قرارداد اجاره، بیمهٔ زلزله (DASK) و قبوض آب و برق و گاز، تا خیالتان از ایران راحت باشد.",[["بپرسید","wa:مدیریت اجاره"]]],
+  ["pen","ترجمه، وکالت و فروش مجدد","ترجمهٔ رسمی مدارک، وکالت‌نامهٔ محضری و فروش دوبارهٔ ملک شما در زمان مناسب.",[["بپرسید","wa:ترجمه و وکالت"]]]]]];
+function services(){const box=$("#svGroups");if(!box)return;let n=0;
+ box.innerHTML=SVG2.map(([g,c,L])=>`<h3 class="svg-h rv" style="--hc:${c}">${g}</h3><div class="svgrid">${L.map(([i,t,d,acts])=>`<div class="svc2 rv" style="--hc:${c};--i:${n++}"><span class="hi">${ic(i)}</span><h4>${t}</h4><p>${d}</p><div class="sva">${acts.map(([l,u])=>u.startsWith("wa:")?`<a href="${waLink("سلام، دربارهٔ «"+u.slice(3)+"» سؤال دارم.")}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}">${l}</a>`).join("")}</div></div>`).join("")}</div>`).join("");
+ const w=$("#svWa");if(w)w.href=waLink("سلام، دربارهٔ خدمات فرصت استانبول سؤال دارم.");
+ if(window.FI_RV)FI_RV()}
+services();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 if(location.hash.startsWith("#p/"))setTimeout(route,300);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
