@@ -336,6 +336,97 @@ function chat(q,n){q0=q;n=n.replace(/آ/g,"ا");
  if(!/[\u0600-\u06ffa-z0-9]/i.test(q))return{h:para(/[?؟]/.test(q)?"سؤالتان نیامد؛ یک بار دیگر بنویسید.":"😊 سؤالی دربارهٔ ترکیه دارید؟"),chips:GEN};
  return null}
 
+/* ---------- project adviser: full opinion on one project, then every next question stays on it ---------- */
+const FX={code:null,left:0,told:[]};/* project in focus, how many more questions may leave it unnamed, parts already told */
+/* average asking price per m2 and gross rent yield (listings, November 2026); same numbers as in general.txt */
+const HOOD={sisli:{n:"شیشلی",m:1800,y:[8,8],g:"مرکز تجاری شهر است و مترو، بیمارستان و خرید نزدیک است؛ مستأجر هم زیاد دارد.",b:"شلوغی و کمبود پارکینگ",who:"کسی که زندگی مرکزی یا درآمد اجاره می‌خواهد"},
+ besiktas:{n:"بشیکتاش و اتیلر",m:3600,y:[5,5],g:"از بهترین و مرکزی‌ترین محله‌هاست؛ نزدیک بسفر، دانشگاه‌ها و مراکز خرید، و ارزش ملک در آن خوب حفظ می‌شود.",b:"بازده اجاره پایین‌تر از شیشلی",who:"خانواده یا کسی که محلهٔ درجه‌یک و حفظ ارزش می‌خواهد"},
+ maslak:{n:"ساریر و ماسلاک",m:3200,y:[5,6],g:"مرکز مالی و برج‌های نو است، مترو دارد و به جنگل و بسفر نزدیک است.",b:"بازده اجارهٔ متوسط؛ روزهای کاری شلوغ و اداری",who:"مدیر و کارمند شرکت‌ها یا خانواده‌ای که برج مدرن نزدیک طبیعت می‌خواهد"}};
+const ds=(p,k)=>{const x=(p.desc||[]).find(y=>k.test(y[0]));return x?esc(x[1]):""};
+const bn=b=>b===0?"استودیو":["","یک","دو","سه","چهار","پنج","شش"][b]?["","یک","دو","سه","چهار","پنج","شش"][b]+"‌خوابه":fa(b)+" خوابه";
+const unitsOf=p=>(p.u||[]).filter(u=>u[4]!=="ng"&&u[3]);
+const uTxt=u=>`${bn(u[1])}${u[2]?" "+fa(u[2])+" متری":""}${u[5]&&u[5]!=="—"?"، طبقهٔ "+esc(u[5]):""}: <b>${money(u[3])}</b>`;
+const perM=p=>{const a=unitsOf(p).filter(u=>u[2]).map(u=>u[3]/u[2]);return a.length?Math.round(Math.min(...a)/100)*100:0};
+const cap=(s,t)=>`<p class="ai-core"><b>${s}:</b> ${t}</p>`,ul=a=>`<ul class="ai-l">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+const usdT=v=>grp(Math.round(v/1000)*1000)+" دلار";
+const askWa=p=>`<div class="ai-act"><a class="b1" href="${wa("سلام، دربارهٔ پروژهٔ "+p.code+" ("+p.fa+") راهنمایی می‌خواهم.")}" target="_blank" rel="noopener">پرسیدن از مشاور دربارهٔ ${p.code}</a><a class="b2" href="#p/${p.code}">صفحهٔ پروژه</a></div>`;
+const firmDel=p=>p.del&&!/(استعلام|تأیید|تایید|پیش‌بینی)/.test(p.del);
+const PART={
+ price(p){const us=unitsOf(p),m=perM(p),h=HOOD[p.reg];if(!p.min)return para("قیمت روز واحدهای این پروژه هنوز روی سایت ثبت نشده است. متراژ یا تعداد خوابی را که می‌خواهید بگویید تا مشاور قیمت همان واحد را بدهد.");
+  return para(`شروع قیمت <b>${money(p.min)}</b> است${R.irt?" (حدود "+conv(p.min)[0].replace(/<\/?b>|حدود /g,"")+")":""}.`)+(us.length>1?ul(us.slice(0,5).map(uTxt)):"")+(p.offer?para("پیشنهاد فعلی: "+esc(p.offer)+"."):"")+para(`هزینه‌های جانبی را هم حدود ${usdT(p.min*.06)} تا ${usdT(p.min*.08)} حساب کنید (۶ تا ۸٪).`)},
+ worth(p){const m=perM(p),h=HOOD[p.reg];return PART.price(p)+(m&&h?para(`ارزان‌ترین واحد ثبت‌شده حدود ${grp(m)} دلار برای هر متر است؛ میانگین آگهی‌های ${h.n} حدود ${grp(h.m)} دلار است. این میانگین ساختمان‌های قدیمی را هم دارد و برج نوساز لوکس همیشه بالاتر است؛ پس مقایسهٔ درست، با برج‌های هم‌رده است.`):"")+para("پیش از تصمیم، گزارش ارزیابی رسمی همان واحد را بخواهید؛ هم قیمت را می‌سنجد و هم برای پاسپورت لازم است.")},
+ pay(p){if(!p.plan)return para("شرایط قسطی این پروژه روی سایت ثبت نشده است؛ خرید نقدی یا شرایط پرداخت را مشاور برای هر واحد جدا می‌گوید."+(p.gv&&p.gv.m?" برای پاسپورت، دست‌کم ۴۰۰ هزار دلار باید پرداخت شده باشد.":""));
+  const d=p.plan.dp,n=p.plan.n,v=p.min;return para(`<b>${fa(d)}٪ پیش‌پرداخت</b> و باقی در <b>${fa(n)} قسط ماهانه</b>.`)+(v?para(`برای واحد ${money(v)}: پیش‌پرداخت حدود <b>${usdT(v*d/100)}</b> و هر قسط حدود <b>${usdT(v*(100-d)/100/n)}</b>. قیمت قسطی گاهی از نقدی بالاتر است؛ جدول قسط همان واحد را کتبی بگیرید.`):"")+(v?para(v*d/100>=4e5?"پیش‌پرداخت به ۴۰۰ هزار دلار می‌رسد؛ زمان شروع پروندهٔ پاسپورت را با وکیل بررسی کنید.":"این پیش‌پرداخت به‌تنهایی به ۴۰۰ هزار دلار لازم برای پاسپورت نمی‌رسد؛ اگر هدفتان پاسپورت است، زمان پرداخت‌ها را با وکیل تنظیم کنید."):"")},
+ cz(p){const g=p.gv||{};return para(g.t==="verify"||!g.t?"وضعیت پاسپورت این پروژه هنوز قطعی نیست. "+esc(g.x||""):(g.t==="claim"?"طبق اعلام فروشنده، بله. ":"از نظر قیمت، بله. ")+esc(g.x||""))+para("شرط‌ها: ارزش ارزیابی رسمی و پرداخت بانکی دست‌کم ۴۰۰ هزار دلار، و نفروختن ملک تا ۳ سال. همسر و فرزندان زیر ۱۸ سال هم در پرونده هستند.")+(p.stage==="build"?para("برای اقامت ملکی باید خانه قابل سکونت باشد؛ یعنی در این پروژه معمولاً بعد از تحویل."):"")},
+ rent(p){const h=HOOD[p.reg];if(!h)return para("آمار اجارهٔ این محله را ندارم؛ از مشاور اجارهٔ واقعی واحدهای مشابه را بخواهید.");const y=h.y[0]===h.y[1]?`حدود ${fa(h.y[0])}٪`:`${fa(h.y[0])} تا ${fa(h.y[1])}٪`;
+  return para(`میانگین بازده ناخالص اجاره در ${h.n} ${y} در سال است. این عدد برای خانهٔ معمولی است؛ در واحد لوکس معمولاً درصد کمتر می‌شود، چون قیمت خرید بالاست.`)+(p.min?para(`یک حساب ساده: برای رسیدن به ۵٪ در سال، واحد ${money(p.min)} باید ماهی حدود <b>${grp(Math.round(p.min*.05/12/50)*50)} دلار</b> اجاره برود. از مشاور بپرسید واحد مشابه الان چند اجاره می‌رود.`):"")+para(p.stage==="build"?"تا زمان تحویل درآمد اجاره ندارید. شارژ، مالیات و ماه‌های خالی را هم کم کنید؛ سود تضمینی وجود ندارد.":"شارژ، مالیات و ماه‌های خالی را هم کم کنید؛ سود تضمینی وجود ندارد.")},
+ area(p){const h=HOOD[p.reg];return para(ds(p,/موقعیت/)||esc(p.area))+(h?para(h.g+" نکتهٔ منفی: "+h.b+"."):"")+para("نشانی دقیق را مشاور هنگام هماهنگی بازدید می‌گوید.")},
+ amen(p,n){const t=JSON.stringify(p.desc||"")+JSON.stringify(p.facts||""),w=["استخر","پارکینگ","سونا","باشگاه","اسپا","سینما"].find(x=>(n||"").includes(x)),yes=w&&(t.includes(w)||w==="باشگاه"&&/مجموعهٔ ورزشی/.test(t));return(w?para(yes?`بله، ${w} در مشخصات این پروژه هست.`:`${w} در مشخصاتی که روی سایت داریم نوشته نشده؛ از مشاور بپرسید.`):"")+para(ds(p,/امکانات|ویژگی/)||"فهرست امکانات این پروژه را از مشاور بگیرید.")+para("امکانات بیشتر یعنی شارژ ماهانهٔ بیشتر؛ رقم تقریبی شارژ را پیش از خرید بپرسید.")},
+ units(p){const us=unitsOf(p);return para(ds(p,/تنوع/)||"فهرست واحدها را از مشاور بگیرید.")+(us.length?para("واحدهایی که قیمتشان روی سایت است:")+ul(us.slice(0,6).map(uTxt)):"")+para("موجودی عوض می‌شود؛ پیش از تصمیم، موجودی روز را بپرسید.")},
+ del(p){return para(p.stage==="build"?`پروژه در حال ساخت است. تحویل: <b>${esc(p.del||"در استعلام")}</b>.`:"این پروژه آمادهٔ تحویل است.")+(p.stage==="build"?para((firmDel(p)?"تاریخ را":"این تاریخ هنوز قطعی نیست؛ تاریخ نهایی را")+" همراه با جریمهٔ تأخیر در قرارداد بنویسید و مجوز ساخت و ضمانت تکمیل را ببینید."):"")},
+ pros(p){return cap("خوبی‌ها",ul(prosOf(p)))},
+ cons(p){return cap("چیزهایی که باید حواستان باشد",ul(consOf(p)))},
+ fam(p,n){const b=bedsOf(p).sort((a,c)=>a-c),us=unitsOf(p),m=(n||"").match(/(\d+) ?(?:نفر|تا بچه|بچه|فرزند)/)||[];let need=2;const pc=+m[1]||0;if(pc){const kids=/نفر/.test(m[0])?Math.max(0,pc-2):pc;need=Math.min(4,1+Math.max(1,Math.ceil(kids/2)))}
+  const fit=us.filter(u=>u[1]>=need).sort((x,y)=>x[3]-y[3]),t=ds(p,/تنوع/)+" "+(p.facts||[]).map(f=>f[1]).join(" "),has=fit.length||/(دو ?‌?خوابه|سه ?‌?خوابه|چهار|۲\+۱|۳\+۱|۶٫۵\+۱)/.test(t);
+  return para(`برای خانوادهٔ شما دست‌کم واحد ${bn(need)} لازم است. `+(fit.length?"در این پروژه، مناسب‌ترین گزینهٔ ثبت‌شده: "+uTxt(fit[0])+".":has?"این پروژه واحد بزرگ‌تر هم دارد، ولی قیمتش روی سایت نیست و باید استعلام شود.":"در این پروژه واحد به این بزرگی روی سایت نیست."))
+   +para(p.reg==="besiktas"?"محله آرام و خانوادگی است و به دانشگاه‌ها و مراکز خرید نزدیک است.":p.reg==="maslak"?"محیط برج و اداری دارد، ولی جنگل و بسفر نزدیک است و برای خانوادهٔ شهری مناسب است.":p.reg==="sisli"?"همه‌چیز نزدیک است، ولی محله شلوغ است؛ اگر بچهٔ کوچک دارید سر و صدا و پارکینگ را در بازدید ببینید.":"محله را در بازدید از نظر مدرسه و مترو ببینید.")
+   +(C.czOk(p)?para("همسر و فرزندان زیر ۱۸ سال در پروندهٔ پاسپورت همراه شما هستند."):"")+(pc?"":para("چند نفرید و بچه‌ها چند ساله‌اند؟ بگویید تا دقیق‌تر بگویم."))},
+ sim(p){const L=simOf(p);if(!L.length)return para("پروژهٔ مشابهی روی سایت نیست.");return para("نزدیک‌ترین پروژه‌ها به "+link(p)+":")+ul(L.map(x=>`${link(x)} · ${esc(x.fa)}: ${diff(p,x)}`))},
+ next(p){return para("قدم‌های بعدی برای "+link(p)+":")+`<ol class="ai-l">${["واحد، طبقه و قیمت روز را از مشاور بگیرید.","بازدید حضوری یا تصویری بگذارید.","سند، مجوز ساخت و قرارداد را پیش از بیعانه با وکیل مستقل ببینید.",C.czOk(p)?"گزارش ارزیابی رسمی را بگیرید تا حد ۴۰۰ هزار دلار روشن باشد.":"وضعیت پاسپورت همان واحد را کتبی بپرسید.","پول را فقط بانکی و با رسید پرداخت کنید."].map(x=>`<li>${x}</li>`).join("")}</ol>`+askWa(p)},
+ live(p){const h=HOOD[p.reg];return para(h?`برای زندگی، این‌جا مناسب ${h.who} است. ${h.g} نکتهٔ منفی: ${h.b}.`:esc(p.area))+(p.stage==="build"?para("یادتان باشد تا تحویل ("+esc(p.del||"در استعلام")+") باید جای دیگری زندگی کنید."):"")},
+ invest(p){return PART.rent(p)+para((p.stage==="build"?"خرید در زمان ساخت می‌تواند ارزان‌تر باشد، ولی ریسک تأخیر دارد. ":"")+"اگر با این ملک پاسپورت بگیرید، تا ۳ سال نباید آن را بفروشید؛ این را در برنامهٔ فروش حساب کنید.")}};
+function prosOf(p){const o=[],t=JSON.stringify(p.desc||"")+JSON.stringify(p.facts||""),h=HOOD[p.reg];
+ if(h)o.push("محله: "+h.g.replace(/\.$/,""));if((p.gv||{}).t==="ok")o.push("شروع قیمت از حد ۴۰۰ هزار دلاری پاسپورت بالاتر است");else if((p.gv||{}).t==="claim")o.push("فروشنده آن را مناسب پاسپورت اعلام کرده و قیمت‌ها بالای ۴۰۰ هزار دلار است");
+ if(p.plan)o.push(`امکان پرداخت قسطی: ${fa(p.plan.dp)}٪ اول و ${fa(p.plan.n)} قسط`);if(/(استخر|اسپا|باشگاه|مجموعهٔ ورزشی)/.test(t))o.push("امکانات مجموعه: "+["استخر","اسپا","باشگاه","مجموعهٔ ورزشی","سینما","رستوران","مرکز خرید","کنسیرج"].filter(x=>t.includes(x)).slice(0,3).join("، "));
+ if(/(چشم‌انداز|دید)[^.؛]{0,14}بسفر/.test(t))o.push("چشم‌انداز بسفر یا شهر در واحدهای منتخب");if(/کم‌ارتفاع/.test(t))o.push("ساختمان کم‌ارتفاع با تراس و فضای سبز؛ آرام‌تر از برج");
+ const c=P.filter(x=>x.min).sort((a,b)=>a.min-b.min)[0];if(c===p)o.push("پایین‌ترین شروع قیمت بین پروژه‌های سایت");return o.slice(0,5)}
+function consOf(p){const o=[],h=HOOD[p.reg];if(!p.min)o.push("قیمت روز هنوز ثبت نشده و باید استعلام شود");if(p.stage==="build")o.push("در حال ساخت است"+(firmDel(p)?"؛ تحویل "+esc(p.del):"؛ تاریخ تحویل هنوز قطعی نیست"));
+ if((p.gv||{}).t==="verify")o.push("مناسب بودن برای پاسپورت هنوز تأیید نشده");else if((p.gv||{}).t==="claim")o.push("مناسب بودن برای پاسپورت را وکیل باید برای همان واحد تأیید کند");
+ if(!p.plan)o.push("شرایط قسطی روی سایت ثبت نشده");if(h)o.push(h.b);if(/(استخر|اسپا|کنسیرج)/.test(JSON.stringify(p.desc||"")))o.push("امکانات زیاد، شارژ ماهانه را بالا می‌برد");return o.slice(0,5)}
+const simOf=p=>P.filter(x=>x!==p).map(x=>{let s=0;if(x.reg===p.reg)s+=3;if(p.min&&x.min)s+=3-Math.min(3,Math.abs(x.min-p.min)/p.min*6);if(!!x.plan===!!p.plan)s+=1;if(C.czOk(x)===C.czOk(p))s+=1;return[x,s]}).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+function diff(p,x){const o=[];if(x.reg===p.reg)o.push("همان محله");else o.push("محلهٔ "+esc(x.area));if(x.min&&p.min)o.push(Math.abs(x.min-p.min)<p.min*.03?"قیمت شروع نزدیک":x.min>p.min?"از "+money(x.min)+"، گران‌تر":"از "+money(x.min)+"، ارزان‌تر");else if(!x.min)o.push("قیمت با استعلام");if(x.plan&&!p.plan)o.push("قسطی دارد");if(!x.plan&&p.plan)o.push("قسطی ثبت نشده");if(x.plan&&p.plan&&x.plan.n!==p.plan.n)o.push(fa(x.plan.n)+" قسط");return o.join("، ")}
+const ASPQ={price:"قیمت و هزینه‌هایش",pay:"قسط‌هایش چقدر می‌شود؟",cz:"با این پاسپورت می‌گیرم؟",rent:"اجاره‌اش چقدر می‌ارزد؟",area:"محله‌اش چطور است؟",amen:"چه امکاناتی دارد؟",units:"چه واحدهایی دارد؟",del:"کی تحویل می‌دهند؟",cons:"ضعف‌هایش چیست؟",fam:"برای خانوادهٔ من مناسب است؟",sim:"پروژهٔ مشابه نشان بده",next:"قدم بعدی چیست؟",worth:"این قیمت می‌ارزد؟"};
+const ORDER=["fam","pay","rent","next","sim","cons","units","area","cz","worth","del","amen"];
+const pChips=(p,k)=>ORDER.filter(x=>x!==k&&!FX.told.includes(x)&&!(x==="pay"&&!p.plan)&&!(x==="worth"&&!p.min)).slice(0,4).map(x=>ASPQ[x]);
+function focus(p){if(FX.code!==p.code){FX.code=p.code;FX.told=[];FX.full=0}FX.left=6;M.code=p.code;CH.wiz=null}
+function part(p,k,n,pre){focus(p);FX.told.push(k);return{h:`<p class="ai-pj">${link(p)} · ${esc(p.fa)}</p>`+(pre||"")+PART[k](p,n),chips:pChips(p,k),topic:"p:"+p.code,facet:k}}
+/* the whole opinion */
+function opinion(p,n){const again=FX.code===p.code&&FX.full;focus(p);FX.full=1;if(!again)FX.told=["price","pros"];const h=HOOD[p.reg],m=C.match&&C.match(p),g=p.gv||{};
+ const verdict=(h?`بیشتر مناسب این خریدار است: ${h.who}. `:"")+(g.t==="ok"?"برای پاسپورت هم از نظر قیمت مناسب است.":g.t==="claim"?"فروشنده آن را مناسب پاسپورت اعلام کرده است.":"اگر هدفتان فقط پاسپورت است، اول قیمت و وضعیتش باید روشن شود.")+(p.stage==="build"?" چون در حال ساخت است، برای کسی که همین حالا خانه می‌خواهد مناسب نیست.":"");
+ const goals=["برای زندگی","برای اجاره","برای پاسپورت",p.plan?ASPQ.pay:ASPQ.next];
+ if(again&&!/(کامل|مفصل|دستیار)/.test(n||""))return{h:`<p class="ai-pj">${link(p)} · ${esc(p.fa)}</p>`+para(verdict)+para("تصمیم به هدف شما بستگی دارد؛ این را برای زندگی، اجاره یا پاسپورت می‌خواهید؟")+askWa(p),chips:goals,topic:"p:"+p.code,facet:"all"};
+ return{h:`<p class="ai-pj">${link(p)} · <b>${esc(p.fa)}</b><br><small>${esc(p.area)}</small></p>`+cap("نظر من",verdict)
+  +(m&&m.s?para(`با سلیقه و بودجه‌ای که در حسابتان ثبت کرده‌اید <b>${fa(m.s)}٪</b> جور است.`):"")
+  +cap("قیمت",(p.min?`از <b>${money(p.min)}</b>`:"با استعلام")+(p.plan?`؛ ${fa(p.plan.dp)}٪ پیش‌پرداخت و ${fa(p.plan.n)} قسط ماهانه`+(p.min?` (هر قسط حدود ${usdT(p.min*(100-p.plan.dp)/100/p.plan.n)})`:""):"")+(p.min?`. هزینهٔ جانبی حدود ${usdT(p.min*.06)} تا ${usdT(p.min*.08)}`:"")+".")
+  +(ds(p,/تنوع/)?cap("واحدها",ds(p,/تنوع/)):"")+cap("تحویل",esc(p.del||"در استعلام")+".")
+  +(h?cap("اجاره",`میانگین بازده محله ${h.y[0]===h.y[1]?"حدود "+fa(h.y[0]):fa(h.y[0])+" تا "+fa(h.y[1])}٪ در سال؛ در واحد لوکس معمولاً کمتر.`):"")
+  +PART.pros(p)+PART.cons(p)+para("این ملک را برای زندگی، اجاره یا پاسپورت می‌خواهید؟ بگویید تا دقیق‌تر راهنمایی کنم.")+askWa(p),chips:goals,topic:"p:"+p.code,facet:"all"}}
+const SECRETF=/(^|\s)(اسم(ش|ه)?|نام(ش)?)( |$)|کی (ساخته|میسازه)|(سازنده|سازندش|شرکت سازنده)|(کدوم|کدام|چه) (شرکت|برند)|مال کی|(ادرس|نشانی|لوکیشن|موقعیت دقیق)|کجاست دقیق|دقیقا کجا|(گوگل مپ|google map|نقشه)/;
+const ASPECT=[["next",/(قدم بعد|مرحله بعد|چیکار کنم|چطور (بخرم|رزرو|بگیرم)|میخوامش|میخرمش|رزرو|بازدید|ببینمش|از کجا شروع|اقدام)/],["sim",/(مشابه|شبیه|جایگزین|مقایسه|گزینه دیگه|بهتر از این|مثل این)/],["fam",/(خانواد|بچه|فرزند|همسر|زنم|شوهرم|\d+ ?نفر)/],
+ ["cons",/(ضعف|بدی|ایراد|عیب|مشکل|ریسک|خطر|منفی|حواسم)/],["pros",/(خوبی|مزیت|نقاط قوت|قوت)/],["worth",/(می ?ارز|ارزش|گرون|گران|منصفانه|ارزون|قیمت خوب|تخفیف داره)/],["pay",/(قسط|اقساط|پیش ?پرداخت|شرایط پرداخت|پرداختش|نقدی)/],
+ ["rent",/(اجار|بازده|درامد)/],["invest",/(سرمایه|سود|رشد|فروش)/],["cz",/(پاسپورت|شهروندی|تابعیت|اقامت)/],["del",/(تحویل|اماده میشه|کی تموم|کی اماده|ساخته شده|در حال ساخت)/],["amen",/(امکانات|استخر|پارکینگ|باشگاه|سونا|شارژ|ایدات)/],
+ ["units",/(واحد|متراژ|چند متر|خواب|طبقه|منظره|ویو|پلان)/],["area",/(محله|منطقه|موقعیت|مترو|مدرسه|نزدیک|کجاست|اطراف|دسترسی)/],["price",/(قیمت|چنده|چند است|هزینه|چقدر)/],["live",/(زندگی|سکونت|بشینم)/]];
+const ALLQ=/(نظر|توضیح|معرفی|جزییات|جزئیات|اطلاعات|بگو|چطور|خوبه|بررسی|تحلیل|درباره|راجع|پیشنهاد میکنی|بخرم|بگیرم|ارزش خرید)/;
+const REFW=/(^| )(این|اون|همین|همون|اینو|اونو|اینجا|ایشون)( |$)|(پروژه|واحد|محله|قیمت|قسط|اقساط|اجاره|ضعف|خوبی|تحویل|امکانات|بازده|هزینه|متراژ)(ه?ا?ی?)?ش( |$)/;
+/* words that show the question is about the law in general, not about the project */
+const LAWQ=/(^(قیمت |نرخ )?(دلار|لیر|یورو|تومن|طلا|ارز)|هزینه زندگی|ترکیه|تمدید|دانشجو|تحصیل|مجوز کار|کیملیک|ازدواج|طلاق|رد شد|اخراج|مدارک|مدرک|سربازی|گواهینامه|بیمه|مالیات|وکیل|نوتر|وکالت|چقدر طول|چند ماه|شهر |بهترین محله|کدوم محله|کدام محله|پروژه ?ها|زیر \d|لیست|چندتا|ارزون ?ترین|ارزان ?ترین|گرون ?ترین)/;
+function focusQ(q,n0){const n=n0.replace(/آ/g,"ا"),cs=[...n.matchAll(/tr ?(\d{1,3})(?!\d)/g)].map(m=>"TR-"+m[1].padStart(3,"0")).filter((x,i,a)=>a.indexOf(x)===i);
+ if(cs.length>1)return null;let p=cs[0]&&P.find(x=>x.code===cs[0]);if(cs[0]&&!p)return null;const named=!!p;
+ if(!p){if(!FX.code||FX.left<=0)return null;p=P.find(x=>x.code===FX.code);if(!p)return null;FX.left--}
+ const ref=named||REFW.test(n),short=n.split(" ").length<=9;
+ if(SECRETF.test(n)&&(ref||short)&&!/(سند|پاسپورت|کیملیک|به نام|نقشه راه|شما|خودت|اسمت)/.test(n)){if(/^کجاست$/.test(n))return part(p,"area",n);focus(p);return projects("",norm("نام واقعی پروژه "+p.code),[])}
+ if(!named){
+  if(/^((اره|بله|باشه|خب|اوکی) ?)*(بیشتر( توضیح\S*( بده)?| بگو)?|ادامه( بده)?|توضیح بیشتر|دیگه چی|بگو)$/.test(n)||/^(اره|بله)$/.test(n)){const k=ORDER.find(x=>!FX.told.includes(x)&&!(x==="pay"&&!p.plan));if(k)return part(p,k,n)}
+  if(/^(خلاصه|ساده|کوتاه)|^(نفهمیدم|متوجه نشدم|یعنی چی)$/.test(n))return{h:para(`خلاصهٔ ${link(p)}: ${esc(p.fa)} در ${esc(p.area)}؛ ${p.min?"از "+money(p.min):"قیمت با استعلام"}؛ تحویل ${esc(p.del||"در استعلام")}؛ ${C.czOk(p)?"از نظر قیمت مناسب پاسپورت":"وضعیت پاسپورت در حال بررسی"}.`),chips:pChips(p,""),topic:"p:"+p.code}}
+ const am=amounts(n).filter(a=>a.c||a.mul).map(toUsd).filter(v=>v>=2e4)[0];
+ if(am&&p.min&&(ref||short&&/(دارم|داریم|بودجه|پول|با |میرسه|کافی|میشه)/.test(n))&&!(!named&&/(پروژه ?ها|پروژه (زیر|تا))/.test(n))){focus(p);M.budget=am;const us=unitsOf(p).filter(u=>u[3]*1.06<=am).sort((a,b)=>b[3]-a[3]),dp=p.plan?p.min*p.plan.dp/100:0;
+  return{h:`<p class="ai-pj">${link(p)} · ${esc(p.fa)}</p>`+(am>=p.min*1.06?para("بله، با "+money(am)+" و با حساب هزینه‌های جانبی، این پروژه در بودجه‌تان هست.")+(us.length?ul(us.slice(0,3).map(uTxt)):""):am>=p.min?para("بودجه به قیمت شروع می‌رسد، ولی هزینه‌های جانبی (حدود "+usdT(p.min*.06)+" تا "+usdT(p.min*.08)+") را پوشش نمی‌دهد."):para(money(am)+" از شروع قیمت این پروژه ("+money(p.min)+") کمتر است.")+(dp&&am>=dp?para(`ولی به پیش‌پرداخت می‌رسد: حدود ${usdT(dp)} اول و هر ماه حدود ${usdT((p.min-dp)/p.plan.n)}.`):"")+(am<p.min&&!(dp&&am>=dp)?para(status(am)):"")),chips:pChips(p,"price"),topic:"p:"+p.code,facet:"budget"}}
+ if(!ref&&(!short||LAWQ.test(n)))return null;if(named&&/(مقایسه|با هم)/.test(n)&&/(پروژه ?ها)/.test(n))return null;
+ if(!named&&LAWQ.test(n)&&!/(این پروژه|این واحد|همین پروژه)/.test(n))return null;
+ for(const[k,r]of ASPECT)if(r.test(n))return part(p,k,n);
+ if(named||ref&&ALLQ.test(n)||/^(نظرت چیه|نظرت|خوبه|چطوره|بخرم|بگیرمش|بخرمش|پیشنهاد میکنی|توضیح بده|کامل توضیح بده|معرفی کن)$/.test(n))return opinion(p,n);
+ return null}
+
 /* ---------- main ---------- */
 const other=()=>({h:para("تخصص من ترکیه است و دربارهٔ کشورهای دیگر جواب دقیق نمی‌دهم. اگر بین ترکیه و جای دیگری شک دارید، بگویید هدفتان سفر، زندگی یا سرمایه است تا مزیت‌ها و ضعف‌های ترکیه را بگویم."),chips:["مزایا و معایب زندگی در ترکیه",...GEN.slice(0,2)]});
 const FOLLOW=/^(و |پس |خب |حالا |بعد |اگه |اگر )?(برای |واسه |مال )?(این|اون|همین|همون|اونم|اینم|همسر\S*|بچه\S*|خانواده\S*|چی|چطور|چقدر|کی|کجا|چرا|بیشتر|ادامه|مدارکش|هزینش|هزینه\S*|قیمتش|مهلتش|چند)(?= |$)/;
@@ -347,6 +438,7 @@ function one(q){
  const n=norm(q);if(!n)return{h:para("سؤالتان را بنویسید؛ مثلاً «با ۴۰۰ هزار دلار پاسپورت می‌گیرم؟»"),chips:GEN};
  let r=safe(n);if(r)return r;
  const G=greet(q);if(G.cut){if(!G.r)return talk(q,n)||{h:para(G.g?hi():"بفرمایید، در خدمتم."),chips:GEN};const x=one(G.r);if(G.g&&x.h&&!CH.hi)x.h=para("سلام!")+x.h;CH.hi=1;return x}
+ if(!M.phone&&(r=focusQ(q,n)))return r;
  r=!M.phone&&chat(q,n)||talk(q,n);if(r)return r;
  if(q.replace(/[\s-]/g,"").match(/[\d۰-۹٠-٩]{16}/)||/(پسورد|رمز|کد پیامک)\S* (من )?(اینه|هست|\d)/.test(n)||/^[a-z]\d{7,9}$/.test(n))return{h:para("لطفاً شمارهٔ کارت بانکی، پاسپورت، رمز یا کد پیامک را اینجا ننویسید. من برای جواب دادن به آن‌ها نیازی ندارم و ذخیره‌شان نمی‌کنم."),chips:GEN,priv:1};
  if(M.phone&&/^(بله|اره|آره|اوکی|ok|yes|باشه|بله با این شماره تماس بگیرید)/.test(n)){const ph=M.phone;M.phone="";return{wait:C.lead("call",{phone:ph,msg:"درخواست تماس از داخل دستیار سایت"}).then(()=>({h:para("شمارهٔ شما ثبت شد و پشتیبانی با شما تماس می‌گیرد. ساعت کار: "+esc(SET.hours||"")+"."),chips:GEN.slice(0,3)}),()=>({h:para("ثبت شماره انجام نشد. لطفاً مستقیم در واتساپ پیام بدهید.")+supBtns("لطفاً با من تماس بگیرید")}))}}
@@ -398,4 +490,4 @@ function reply(q){
  if(M.sup&&!r.chips)r.chips=GEN.slice(0,3);
  return r.wait||Promise.resolve(r)}
 const mask=q=>dig(q).replace(/[a-zA-Z]?\d[\d\s-]{7,}\d/g,"•••").slice(0,300);
-return{reply,one,hi,mask,GEN,M,search,norm,amounts}};
+return{focus:c=>{const p=P.find(x=>x.code===c);if(p)focus(p)},reply,one,hi,mask,GEN,M,search,norm,amounts}};

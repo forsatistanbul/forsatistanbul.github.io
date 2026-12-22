@@ -83,7 +83,7 @@ const ovl=$("#ovl"),box=$("#box");let onClose=null;
 function open(html,cls=""){box.className="box "+cls;box.innerHTML='<button class="x" type="button" aria-label="بستن">✕</button>'+html;ovl.classList.add("on");document.body.classList.add("lock");box.querySelector(".x").onclick=close;ovl.scrollTop=0;return box}
 function close(){ovl.classList.remove("on");document.body.classList.remove("lock");if(onClose){const f=onClose;onClose=null;f()}if(location.hash.startsWith("#p/"))history.replaceState(null,"",location.pathname+location.search)}
 ovl.addEventListener("click",e=>{if(e.target===ovl)close()});
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(ovl.classList.contains("on"))close();else if($("#ai").classList.contains("on"))aiToggle(false)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#ai").classList.contains("top"))aiToggle(false);else if(ovl.classList.contains("on"))close();else if($("#ai").classList.contains("on"))aiToggle(false)}});
 
 /* ---------- visitor id + visit log ---------- */
 const VID=LS.get("fi_vid",null)||(()=>{const v=Math.random().toString(36).slice(2,10);LS.set("fi_vid",v);return v})();
@@ -253,13 +253,13 @@ function card(p){const img=(p.img||[])[0]||"";return `<article class="card rv" d
  <div class="ov"><span class="code">${p.code}</span><span class="imgs">📷 ${fa((p.img||[]).length)}</span></div></div>
  <div class="bd"><h3>${esc(p.fa)}</h3><div class="loc">📍 ${esc(p.area)}</div>
  <div class="facts">${(p.facts||[]).slice(0,2).map(f=>`<span>${esc(f[0])}: ${esc(f[1])}</span>`).join("")}</div>
- <div class="row"><div class="price"><small>${p.min?"شروع قیمت":"قیمت"}</small><b>${money(p.min)}</b></div><button class="cmp${CMP.includes(p.code)?" on":""}" type="button">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button></div></div></article>`}
+ <div class="row"><div class="price"><small>${p.min?"شروع قیمت":"قیمت"}</small><b>${money(p.min)}</b></div><button class="cmp${CMP.includes(p.code)?" on":""}" type="button">${CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"}</button></div><button class="aib" type="button"><i aria-hidden="true">✦</i> <span>نظر دستیار</span></button></div></article>`}
 function renderGrid(){const a=list(),g=$("#grid");
  g.innerHTML=a.length?a.map(card).join(""):`<div class="empty">پروژه‌ای با این فیلترها پیدا نشد. <button class="chip" type="button" id="fAll">نمایش همه</button></div>`;
  const fa_=$("#fAll");if(fa_)fa_.onclick=()=>{FLT="all";RG="";ONLYFAV=false;ptools();renderGrid()};
  $$(".card",g).forEach(c=>{const code=c.dataset.c;
-  c.addEventListener("click",e=>{if(e.target.closest(".fav")){favToggle(code,e.target.closest(".fav"));return}if(e.target.closest(".cmp")){cmpToggle(code);return}location.hash="p/"+code});
-  c.addEventListener("keydown",e=>{if(e.key==="Enter")location.hash="p/"+code});
+  c.addEventListener("click",e=>{if(e.target.closest(".fav")){favToggle(code,e.target.closest(".fav"));return}if(e.target.closest(".cmp")){cmpToggle(code);return}if(e.target.closest(".aib")){aiProject(code);return}location.hash="p/"+code});
+  c.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===c)location.hash="p/"+code});
   if(!reduce&&matchMedia("(hover:hover)").matches){c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-4px)`});c.addEventListener("mouseleave",()=>c.style.transform="")}
   /* show the other photos while hovering */
   let hv=0;const p=P.find(x=>x.code===code);c.addEventListener("mouseenter",()=>{if(!p||(p.img||[]).length<2)return;let k=0;hv=setInterval(()=>{k=(k+1)%p.img.length;const i=c.querySelector(".ph img"),s=c.querySelector(".ph source[type='image/webp']");const a=im(p.img[k],"p");if(s&&a.w)s.srcset=a.w;i.src=a.j},1300)});
@@ -303,6 +303,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  ${imgs.length>1?`<div class="thumbs">${imgs.map((f,i)=>`<img src="${im(f,"p").j}" alt="" class="${i?"":"on"}" data-i="${i}" loading="lazy">`).join("")}</div>`:""}
  <div class="in"><div class="grid2"><div>
  <div class="hd"><div><span class="eyebrow">${p.code} · ${esc(p.area)}</span><h2>${esc(p.fa)}</h2></div><button class="ib fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button></div>
+ <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
  <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
  ${units}
  <div class="ds">${(p.desc||[]).slice(1).map(d=>`<div><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join("")}</div>${similar(p)}
@@ -318,6 +319,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  $$(".thumbs img",b).forEach(t=>t.onclick=()=>show(+t.dataset.i));
  let sx=0;const g=$(".gal",b);g.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});g.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(gi+(d>0?1:-1))});
  $(".fav",b).onclick=e=>favToggle(p.code,e.currentTarget);
+ $("#pmAi").onclick=()=>aiProject(p.code);
  $("#pmCall").onclick=()=>{close();contactPrefill(p.code);document.getElementById("contact").scrollIntoView({behavior:"smooth"})};
  const pc=$("#pmCalc");if(pc)pc.onclick=()=>{close();CV.price=p.min;calcTab("cost");document.getElementById("calc").scrollIntoView({behavior:"smooth"})};
  $("#pmCmp").onclick=e=>{cmpToggle(p.code);e.target.textContent=CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"};
@@ -735,7 +737,7 @@ function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js
  AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
 function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
-function aiToggle(on){$("#ai").classList.toggle("on",on);$("#fab").classList.toggle("open",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+function aiToggle(on){$("#ai").classList.toggle("on",on);$("#ai").classList.toggle("top",on&&ovl.classList.contains("on"));$("#fab").classList.toggle("open",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
 /* drag a list with the mouse, sideways or up and down; touch already scrolls it. The click that ends a drag is ignored. */
 function grab(w){let x0=0,y0=0,s0=0,t0=0,on=false,moved=false;
  w.addEventListener("pointerdown",e=>{moved=false;if(e.pointerType!=="mouse"||e.button)return;const r=w.getBoundingClientRect();if(w.scrollHeight>w.clientHeight&&w.offsetWidth-w.clientWidth>4&&(e.clientX<r.left+w.clientLeft||e.clientX>r.left+w.clientLeft+w.clientWidth))return;on=true;x0=e.clientX;y0=e.clientY;s0=w.scrollLeft;t0=w.scrollTop});
@@ -751,9 +753,14 @@ aiChips(window.FIKB_SUG);
 async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const t=aiAdd('<span class="typing"><span></span><span></span><span></span></span>',"a"),t0=Date.now();
  let r=null;if(aiFa(q)){await aiLoad();if(AI2)try{r=await AI2.reply(q)}catch(e){console.error(e)}}
  if(!r)r={h:answer(q)};
- setTimeout(()=>{if(r.chips)t.dir="rtl";t.innerHTML=r.h;$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
+ setTimeout(()=>{if(r.chips)t.dir="rtl";t.innerHTML=r.h;$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);
   const m=$("#aiM"),u=t.previousElementSibling;m.scrollTop=t.offsetHeight>m.clientHeight-60&&u?u.offsetTop-m.offsetTop-8:1e6},Math.max(0,450-(Date.now()-t0)));
  if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
+/* the assistant's full opinion on one project (cards and project page). Next questions stay on that project. */
+function aiProject(code){const p=P.find(x=>x.code===code);if(!p)return;const fresh=!$("#aiM").children.length;aiToggle(true);if(fresh)$("#aiM").textContent="";
+ if(LANG==="fa"){ask("نظر دستیار دربارهٔ "+code);return}
+ aiAdd("✦ "+code,"u");const t=aiAdd(`<p><b>${p.code}</b> · <b>${esc(p.fa)}</b></p><p>${esc(p.area)}</p><p>${money(p.min)}</p>${(p.desc||[]).slice(1).map(d=>`<p><b>${esc(d[0])}</b><br><span>${esc(d[1])}</span></p>`).join("")}${p.gv?`<p>${esc(p.gv.s)}</p>`:""}<div class="ai-act"><a class="b1" href="${waLink(p.code)}" target="_blank" rel="noopener">WhatsApp</a></div>`,"a");
+ $("#aiM").scrollTop=t.offsetTop-$("#aiM").offsetTop-8;lead("ai",{q:"✦ "+code}).catch(()=>{})}
 $("#aiF").onsubmit=e=>{e.preventDefault();const i=$("#aiI");ask(i.value);i.value=""};
 
 /* ---------- start ---------- */

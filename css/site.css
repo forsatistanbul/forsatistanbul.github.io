@@ -865,3 +865,13 @@ html::-webkit-scrollbar-track{background:#04121b;border-inline-start:1px solid r
 @media(hover:hover){#aiS,#ai .msgs{cursor:grab}#aiS.drag,#aiS.drag button,#ai .msgs.drag,#ai .msgs.drag *{cursor:grabbing;user-select:none;-webkit-user-select:none}}
 /* panel open: only the AI button stays, in the corner under the panel */
 #fab.open .wa{display:none}
+
+/* "assistant's opinion" button on cards and the project page */
+.aib{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid rgba(233,207,154,.45);background:linear-gradient(120deg,rgba(196,24,47,.28),rgba(233,207,154,.12));color:#f6e7c8;font-size:14px;font-weight:700;transition:background .25s,border-color .25s,transform .25s}
+.aib i{font-style:normal;color:#e9cf9a}
+.aib:hover,.aib:focus-visible{background:linear-gradient(120deg,#c4182f,#8e0f22);border-color:#e9cf9a;color:#fff}
+.aib.big{margin:4px 0 16px;padding:14px 18px;font-size:15.5px;background:linear-gradient(120deg,#c4182f,#8e0f22);color:#fff}
+#ai.top{z-index:130}
+.msg.a .ai-pj{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(233,207,154,.25)}.msg.a .ai-pj small{opacity:.75}
+.msg.a ol.ai-l{list-style:decimal}
+.pm .grid2>*{min-width:0}
