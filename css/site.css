@@ -849,3 +849,15 @@ html.lgx-out #hero{animation:lgxRise .9s .15s cubic-bezier(.22,.61,.36,1) both}
 #fab .ai:after{border-color:rgba(233,207,154,.6)}
 #fab .ai .lbl{border-color:rgba(233,207,154,.45);color:#f6e7c8}
 #fab .wa{border-color:#e9cf9a;box-shadow:0 12px 30px -8px rgba(34,184,132,.6),0 0 0 4px rgba(233,207,154,.12),0 2px 8px rgba(0,0,0,.35)}
+/* scrollbars in the site palette */
+html{color-scheme:dark;scrollbar-color:#1f8f88 #04121b}
+*{scrollbar-width:thin;scrollbar-color:rgba(44,196,182,.55) transparent}
+html{scrollbar-width:auto}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:#04121b}
+*::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-track{background:#04121b;border-inline-start:1px solid rgba(255,255,255,.05)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2cc4b6,#127a77);border-radius:10px;border:2px solid #04121b}
+*::-webkit-scrollbar-thumb{border-color:transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7fe7dc,#2cc4b6);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
