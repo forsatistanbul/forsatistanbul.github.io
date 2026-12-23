@@ -16,16 +16,16 @@ const FN={
  zh:{main:"条件",cost:"总费用",time:"多久",docs:"文件",family:"家人",deadline:"期限",stay:"必须住在土耳其吗",work:"工作",sell:"出售"}};
 /* interface lines */
 const UI={
- en:{thx:"You're welcome. Ask whenever you want.",ab:"About: ",which:"Which one do you mean? The answer is different for each.",uns:"I'm not sure what this question is about, and I don't want to guess. Did you mean one of these? You can also ask our team.",miss:"I don't have a reliable answer to this and I don't want to guess. Our team can give you an exact one.",wa:"Ask on WhatsApp",calc:"Cost calculator",src:"Official source",
+ en:{con:"The first consultation is free. If you need further services, our team tells you the price in writing before starting.",thx:"You're welcome. Ask whenever you want.",ab:"About: ",which:"Which one do you mean? The answer is different for each.",uns:"I'm not sure what this question is about, and I don't want to guess. Did you mean one of these? You can also ask our team.",miss:"I don't have a reliable answer to this and I don't want to guess. Our team can give you an exact one.",wa:"Ask on WhatsApp",calc:"Cost calculator",src:"Official source",
   rows:["Property price","Title deed fee (4%)","Valuation, translation, registration and earthquake insurance: about","Estimated total"],
   chg:"Rules and fees can change. Please confirm with our team before you decide."},
- tr:{thx:"Rica ederim. İstediğiniz zaman sorun.",ab:"Konu: ",which:"Hangisini soruyorsunuz? Cevap her biri için farklı.",uns:"Bu sorunun hangi konuyla ilgili olduğundan emin değilim ve tahmin etmek istemem. Bunlardan birini mi kastettiniz? Ekibimize de sorabilirsiniz.",miss:"Bunun için güvenilir bir cevabım yok ve tahmin etmek istemem. Ekibimiz size kesin cevap verebilir.",wa:"WhatsApp'tan sorun",calc:"Maliyet hesaplayıcı",src:"Resmî kaynak",
+ tr:{con:"İlk danışmanlık ücretsizdir. Başka hizmetlere ihtiyacınız olursa ekibimiz ücreti başlamadan önce yazılı olarak bildirir.",thx:"Rica ederim. İstediğiniz zaman sorun.",ab:"Konu: ",which:"Hangisini soruyorsunuz? Cevap her biri için farklı.",uns:"Bu sorunun hangi konuyla ilgili olduğundan emin değilim ve tahmin etmek istemem. Bunlardan birini mi kastettiniz? Ekibimize de sorabilirsiniz.",miss:"Bunun için güvenilir bir cevabım yok ve tahmin etmek istemem. Ekibimiz size kesin cevap verebilir.",wa:"WhatsApp'tan sorun",calc:"Maliyet hesaplayıcı",src:"Resmî kaynak",
   rows:["Mülk fiyatı","Tapu harcı (%4)","Değerleme, tercüme, tescil ve deprem sigortası: yaklaşık","Tahmini toplam"],
   chg:"Kurallar ve ücretler değişebilir. Karar vermeden önce ekibimize teyit ettirin."},
- ar:{thx:"على الرحب والسعة. اسأل متى شئت.",ab:"الموضوع: ",which:"أيّها تقصد؟ الجواب يختلف من موضوع إلى آخر.",uns:"لست متأكدًا من موضوع هذا السؤال ولا أريد أن أخمّن. هل تقصد أحد هذه المواضيع؟ يمكنك أيضًا سؤال فريقنا.",miss:"ليس لدي جواب موثوق عن هذا ولا أريد أن أخمّن. فريقنا يعطيك جوابًا دقيقًا.",wa:"اسأل على واتساب",calc:"حاسبة التكاليف",src:"المصدر الرسمي",
+ ar:{con:"الاستشارة الأولى مجانية. إذا احتجت إلى خدمات أخرى يخبرك فريقنا بالسعر كتابةً قبل البدء.",thx:"على الرحب والسعة. اسأل متى شئت.",ab:"الموضوع: ",which:"أيّها تقصد؟ الجواب يختلف من موضوع إلى آخر.",uns:"لست متأكدًا من موضوع هذا السؤال ولا أريد أن أخمّن. هل تقصد أحد هذه المواضيع؟ يمكنك أيضًا سؤال فريقنا.",miss:"ليس لدي جواب موثوق عن هذا ولا أريد أن أخمّن. فريقنا يعطيك جوابًا دقيقًا.",wa:"اسأل على واتساب",calc:"حاسبة التكاليف",src:"المصدر الرسمي",
   rows:["سعر العقار","رسوم الطابو (4%)","التقييم والترجمة والتسجيل وتأمين الزلازل: نحو","المجموع التقريبي"],
   chg:"القوانين والرسوم قد تتغير. تأكد من فريقنا قبل أن تقرر."},
- zh:{thx:"不客气，有问题随时问我。",ab:"主题：",which:"您问的是哪一项？每一项的答案不同。",uns:"我不确定这个问题指的是什么，也不想猜测。您是指下面这些吗？也可以直接问我们的团队。",miss:"这个问题我没有可靠的答案，也不想猜测。我们的团队可以给您准确答复。",wa:"在 WhatsApp 上咨询",calc:"费用计算器",src:"官方来源",
+ zh:{con:"首次咨询免费。如需后续服务，我们的团队会在开始前书面告知价格。",thx:"不客气，有问题随时问我。",ab:"主题：",which:"您问的是哪一项？每一项的答案不同。",uns:"我不确定这个问题指的是什么，也不想猜测。您是指下面这些吗？也可以直接问我们的团队。",miss:"这个问题我没有可靠的答案，也不想猜测。我们的团队可以给您准确答复。",wa:"在 WhatsApp 上咨询",calc:"费用计算器",src:"官方来源",
   rows:["房产价格","过户税（4%）","评估、翻译、登记和地震保险：约","估计总额"],
   chg:"规定和费用可能变化，决定之前请先向我们的团队确认。"}};
 /* answers: one text or several paragraphs. A cost text is [before the table, after the table, …] */
@@ -153,7 +153,7 @@ const SUB=[
  ["inv",/invest\w* (residen|permit)|residen\w* (by|through|for|via) invest|yatirim\w* (ikamet|oturum)|اقامه (ال)?(استثمار|مستثمر)|الاقامه الاستثمار|投资(者)?居留/],
  ["cz",/citizen|passport|nationalit|vatandas|pasaport|جنسي|جواز|تجنيس|مواطن|入籍|护照|国籍|公民|\b400 ?(k|000|bin|الف)|40万/],
  ["ik",/residen|(?<!work )permit|ikamet|oturum|اقام|居留|居住证|\b200 ?(k|000|bin|الف)|20万/],
- ["buy",/\b(buy|buying|purchas\w*|propert\w*|house|home|flat|apartment|tapu|title deed|deed)\b|satin al|\bev (al|icin)|gayrimenkul|konut|daire|\bmulk|شراء|اشتري|عقار|منزل|بيت|شقه|طابو|买房|购房|购买|房产|房子|地契/]];
+ ["buy",/\b(buy|buying|purchas\w*|propert\w*|house|home|flat|apartment|tapu|title deed|deed)\b|satin al|\balim\b|\bev (al|icin)|gayrimenkul|konut|daire|\bmulk|شراء|اشتري|عقار|منزل|بيت|شقه|طابو|买房|购房|购买|房产|房子|地契/]];
 const FAC=[
  ["sell",/\b(keep|hold) (it|the)|elde tut|اي مدي|يجب الاحتفاظ|持有/],
  ["deadline",/deadline|until when|last date|by when|\bexpir|\bvalid|\bend date|son (tarih|gun|basvuru)|ne zamana kadar|suresi (dol|bit)|gecerli|مهله|موعد|مواعيد|تنتهي|ينتهي|حتي متي|صلاحي|截止|期限|到期|有效期/],
@@ -162,14 +162,14 @@ const FAC=[
  ["cost",/\bcosts?\b|\bfees?\b|\bprices?\b|how much|\btotal\b|expens|\btax(es)?\b|charges?\b|\bbudget|cheap|ne kadar(?! (sur|zaman|vakit))|kac (para|tl|dolar|lira|bin)|\bkaca\b|ucret|maliyet|masraf|harc|vergi|fiyat|butce|toplam|المجموع|تكل|تكاليف|رسوم|رسم|سعر|ضريب|مصاريف|بكم|ثمن|^(و )?كم( |$)(?!(من الوقت|شهر|يوم|سن|مده))|总共|多少|费|成本|税|价格|花/],
  ["sell",/\b(re)?(sell|sale|selling|sold)\b|\bsat(mak|abil|is|ar|sam|may)|بيع|ابيع|卖|出售|转售/],
  ["work",/\bwork(ing)?\b|\bjob|calis|\bis (bul|izni)|العمل|اعمل|عمل|工作|上班/],
- ["stay",/(live|living|stay|staying|move|reside|be) (there|in turkey|in the)|(leave|outside|abroad|away)|yasamak|yasamam|kalmak|kalmam|yurt disi|disinda|العيش|اعيش|البقاء|ابقي|خارج|السفر|必须住|住在|住满|离开|境外|居住要求/],
+ ["stay",/(live|living|stay|staying|move|reside|be) (there|in turk\w*|in the)|without (travel|visit|com)\w*|gelmeden|yasamam|(leave|outside|abroad|away)|yasamak|yasamam|kalmak|kalmam|yurt disi|disinda|العيش|اعيش|البقاء|ابقي|خارج|السفر|دون السفر|不去|居住吗|必须住|住在|住满|离开|境外|居住要求/],
  ["family",/famil|\bwife|husband|spouse|child|\bkids?\b|\bson\b|daughter|parent|mother|father|\baile|\bes(im|imi|ime|i)\b|cocu|\bcocug|\bkiz(im|i)|oglu|\banne|\bbaba|عايل|اسرت|زوج|طفل|اطفال|اولاد|ابن|بنت|والد|امي|ابي|家人|家庭|家属|妻|老婆|老公|丈夫|配偶|孩子|子女|父母|儿子|女儿/],
  ["main",/requirement|condition|\bhow (do|can|to)|minimum|eligib|qualify|\bsart|kosul|nasil|شروط|شرط|كيف|الحد الادني|条件|要求|怎么|如何|最低/]];
 /* other subjects: the short list in kb.js answers the first group, the team answers the second */
 const LIST=/\b(rent\w*|lease|yield|instal\w*|down payment|payment plan|district\w*|neighbou?rhood\w*|area|exchange|rate|toman|bank\w*|transfer|visit\w*|video|viewing|scam|safe|trust|fraud|school\w*|office|address|hello|hi|hey|projects?)\b|\bkira|getiri|taksit|pesinat|odeme plani|semt|\bbolge|\bkur\b|doviz|banka|havale|ziyaret|goruntulu|guven|dolandir|okul|\bofis|adres|merhaba|selam|proje|ايجار|عايد|قسط|اقساط|دفعه|منطقه|الاحياء|صرف|بنك|تحويل|زياره|معاينه|احتيال|امن|مدرس|مكتب|عنوان|مرحبا|السلام|اهلا|مشروع|مشاريع|租|分期|首付|区域|街区|汇率|银行|汇款|看房|视频|诈骗|安全|学校|办公室|地址|你好|您好|项目/;
 const OUT=/cost of living|living costs?|universit|tuition|student|hospital|doctor|health|driv(e|ing)|licen[cs]e|flight|ticket|taxi|metro|hotel|weather|food|restaurant|visa\b|military|army|marri|divorce|compan(y|ies)|business|tax number|phone|internet|yasam (maliyet|masraf)|gecim|universite|ogrenci|hastane|doktor|saglik|ehliyet|ucak|bilet|otel|hava durumu|yemek|vize|asker|evlen|bosan|sirket|vergi numarasi|telefon|تكاليف المعيشه|المعيشه|جامع|طالب|مستشفي|طبيب|صحي|رخصه|طيران|تذكر|فندق|الطقس|طعام|مطعم|تاشير|فيزا|عسكر|خدمه العلم|زواج|طلاق|شركه|رقم ضريبي|هاتف|生活费|生活成本|大学|学生|医院|医生|驾照|机票|出租车|酒店|天气|餐|签证|兵役|结婚|离婚|公司|税号|手机/;
 /* "the property" inside a passport talk stays on the passport; "buying a house" is its own subject */
-const BUYING=/\b(buying|purchas\w*|when (i|you|we) buy)\b|satin al|شراء|买房|购房|购买房/;
+const BUYING=/\balim\b|\b(buying|purchas\w*|when (i|you|we) buy)\b|satin al|شراء|买房|购房|购买房/;
 const CMP=/differen|compare|\bvs\b|versus|better|which (one|is)|\bfark|hangisi|karsilastir|الفرق|مقارن|افضل|ايهما|区别|哪个|比较|不同/;
 const OK=/^(the|and|what|whats|about|for|for me|this|that|these|those|does|did|will|would|should|could|have|need|needed|want|with|from|again|also|then|total|altogether|everything|all|they|them|their|there|take|takes|tell|please|okay|many|much|more|turkey|turkish|apply|application|include|included|including|get|gets|pay|years?|months?|days?|weeks?|when|long|which|where|after|before|under|over|same|must|still|whole|process|government|main|exactly|roughly|approximately|extra|other|side|toplam|hepsi|bunun|bunu|icin|peki|nedir|neler|hangi|gerekli|gerekiyor|lazim|gerekir|olur|alir|alabilir|miyim|misin|bana|benim|bizim|turkiye|turkiyede|zorunda|later|sonradan|surer|surecek|aliyor|تستغرق|var|yok|yil|yilda|sonra|once|basvuru|basvurusu|tarihi|basvurular|basvurmak|tarihi|هل|ماذا|هي|هو|عن|في|من|الي|علي|لي|معي|هذا|هذه|ذلك|كله|كلها|المطلوبه|المطلوب|اللازمه|يجب|يمكن|يمكنني|ان|تركيا|كامل|الكامل|الكليه|اجمالي|سنوات|يحصل|يحصلون|احتاج|ايضا|وماذا|يكلف)$/;
 const THX=/^(thanks?|thank you|thx|ok(ay)?|great|perfect|bye|goodbye|tesekkur\w*|sagol|tamam|شكرا|حسنا|مع السلامه|谢谢|好的|再见)( |$)/,SURE=/\b(sure|certain|correct|true)\b|emin mi|dogru mu|متاكد|صحيح|确定|真的/;
@@ -189,6 +189,7 @@ window.FIML_MAKE=function(C){const L=SN[C.L]?C.L:"en",U=UI[L],T=TX[L],M={s:null,
    chips:s==="inv"?[name("cz","main"),name("ik","main"),name("buy","main")]:NEXT[f].filter(x=>T[s][x]&&!fs.includes(x)).map(x=>name(s,x))}};
  const which=f=>{M.p=f;return{ml:1,facet:f,ask:1,h:P(U.which),chips:["cz","ik","buy"].map(s=>name(s,f))}};
  return{M,reply(q){const n=nz(q);if(!n)return null;
+  if(/consult|danisma|استشار|咨询/.test(n)&&n.length<60)return{ml:1,talk:1,h:P(U.con)+btn(""),chips:["cz","ik","buy"].map(s=>name(s,"main"))};
   if(n.split(" ").length<4&&THX.test(n))return{ml:1,talk:1,h:P(U.thx),chips:(M.s&&M.s!=="inv"?["cost","docs","time"].map(f=>name(M.s,f)):["cz","ik","buy"].map(s=>name(s,"main")))};
   if(n.split(" ").length<6&&SURE.test(n)&&!SUB.some(x=>x[1].test(n)))return{ml:1,talk:1,h:P(U.chg)+btn(q),chips:(M.s&&M.s!=="inv"?["cost","docs","deadline"].map(f=>name(M.s,f)):[])};
   let subs=SUB.filter(x=>x[1].test(n)).map(x=>x[0]);if(subs.includes("inv"))subs=subs.filter(s=>s!=="ik"&&s!=="buy");
