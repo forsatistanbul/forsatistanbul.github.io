@@ -983,6 +983,12 @@ function services(){const box=$("#svGroups");if(!box)return;let n=0;
 services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
+/* used by the tutorial (js/learn-tour.js): open a page without adding to the history, set the calculator's example and put the visitor's own price back */
+{let mine=null;window.FI_SITE={close:()=>{if(ovl.classList.contains("on"))close()},ai:on=>{if($("#ai").classList.contains("on")!==on)aiToggle(on)},
+ go(id){history.replaceState(history.state,"",location.pathname+location.search+(id==="top"?"":"#"+id));pgRoute()},
+ calc(o){if(o.restore){if(mine==null)return;const m=mine;mine=null;if(CV.price===400000&&m!==400000)CV.price=m;CV.tab="cost";calcTab("cost");return}
+  if(o.price){if(mine==null)mine=CV.price;CV.price=o.price}if(CV.tab!==o.tab||o.price)calcTab(o.tab);
+  if(o.grow&&!reduce&&!lite()){const c=$("#cP"),r=$("#cR"),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100),v=Math.round((200000+200000*(1-Math.pow(1-k,3)))/1000)*1000;if(CV.price!==400000||!c.isConnected||document.activeElement===c)return;c.value=v.toLocaleString("en-US");r.value=v;if(k<1)requestAnimationFrame(f)})(t0)}}}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 /* floating assistant and WhatsApp buttons: they slide away while reading down the page and come back on scrolling up,

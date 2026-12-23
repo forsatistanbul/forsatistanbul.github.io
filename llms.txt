@@ -13,6 +13,7 @@
 - [Home](https://forsatistanbul.github.io/en/): projects, citizenship and residence paths, cost, instalment and rental-yield calculators, district guide
 - [Questions and answers](https://forsatistanbul.github.io/faq/en/)
 - [Our services](https://forsatistanbul.github.io/services/en/), [projects](https://forsatistanbul.github.io/projects/en/), [residence and passport routes](https://forsatistanbul.github.io/residency/en/), [Istanbul districts](https://forsatistanbul.github.io/districts/en/)
+- [How the website and buying with us work](https://forsatistanbul.github.io/learn/en/): short lessons on the site, the calculator, the buying steps and the company
 - [About](https://forsatistanbul.github.io/about/) and [contact](https://forsatistanbul.github.io/contact/) (in Persian)
 - [Sitemap](https://forsatistanbul.github.io/sitemap.xml)
 

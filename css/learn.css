@@ -1,0 +1,60 @@
+/* tutorial: edge tab, home line, lesson chooser and guided lesson (js/learn.js, js/learn-tour.js) */
+.lrn-tab{position:fixed;left:0;top:46%;z-index:54;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 7px 13px;border-radius:0 16px 16px 0;background:#0b7a73;color:#fff;--lk:#fff;box-shadow:0 10px 26px -10px rgba(4,18,27,.6);transform:translateY(-50%);transition:transform .35s var(--ease),padding .25s,background .25s}
+.lrn-tab svg{width:21px;height:21px}
+.lrn-tab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
+html:lang(zh) .lrn-tab span{writing-mode:horizontal-tb;transform:none;width:1em;line-height:1.25;white-space:normal;word-break:break-all}
+.lrn-tab:hover{padding-inline:11px;background:#096860}
+.lrn-tab.off{transform:translate(-110%,-50%)}
+.lrn-tab.new svg{animation:lrnN 1.8s ease-in-out 1.5s 3}
+@keyframes lrnN{0%,100%{transform:none}30%{transform:translateY(-4px) rotate(-8deg)}60%{transform:translateY(0) rotate(5deg)}}
+html.lrn-on .lrn-tab,body.ledit .lrn-tab,body:has(#pwa.on) .lrn-tab,body.lock .lrn-tab,body:has(#ai.on) .lrn-tab{visibility:hidden}
+@media(max-width:900px){.lrn-tab{top:auto;bottom:88px;transform:none;padding:10px 4px;border-radius:0 12px 12px 0}.lrn-tab svg{width:18px;height:18px}.lrn-tab span{font-size:11.5px}.lrn-tab.off{transform:translateX(-110%)}}
+.lrn-band{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 18px;margin:0 0 26px;padding:16px 20px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.lrn-band i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(44,196,182,.16);color:var(--gold)}
+.lrn-band i svg{width:26px;height:26px}
+.lrn-band b{font-size:16.5px;color:var(--ink)}
+.lrn-band p{margin:2px 0 0;font-size:14px;line-height:1.8;color:var(--mut)}
+.lrn-band a{font-size:14px;font-weight:700;color:var(--gold2);--lk:var(--gold2);white-space:nowrap}
+.lrn-band a:hover,.lrn-f a:hover{text-decoration:underline}
+@media(max-width:760px){.lrn-band{grid-template-columns:auto 1fr;padding:16px}.lrn-band .btn{grid-column:1/-1;margin-top:8px;padding-block:11px}.lrn-band a{grid-column:1/-1;justify-self:center;padding:6px}}
+header.nav #menu.glass a.lrn-mi{display:none}
+@media(max-width:1050px){header.nav #menu.glass a.lrn-mi{display:flex}}
+header.nav.tight #menu.glass a.lrn-mi{display:flex}
+/* chooser */
+.lrn-ov{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:16px;background:rgba(4,18,27,.62);animation:lrnF .25s}
+@keyframes lrnF{from{opacity:0}}
+@keyframes lrnU{from{transform:translateY(26px);opacity:0}}
+.lrn-box{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:26px 22px 18px;border-radius:26px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);animation:lrnU .35s var(--ease)}
+.lrn-box h3{font-size:21px;line-height:1.5;padding-inline-end:40px}
+.lrn-box>p{margin:4px 0 16px;font-size:14px;line-height:1.9;color:var(--mut)}
+.lrn-x{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:var(--mut);background:rgba(120,140,150,.14)}
+.lrn-row{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:10px;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);--lk:var(--ink);text-align:start;transition:border-color .2s,background .2s}
+.lrn-row:hover,.lrn-row:focus-visible{border-color:var(--gold);background:rgba(44,196,182,.08)}
+.lrn-row i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(44,196,182,.16);color:var(--gold)}
+.lrn-row svg{width:23px;height:23px}
+.lrn-row span{flex:1;min-width:0}
+.lrn-row b{display:block;font-size:15.5px;line-height:1.6}
+.lrn-row small{display:block;font-size:13px;line-height:1.7;color:var(--mut)}
+.lrn-row em{flex:none;width:22px;color:var(--gold)}
+.lrn-row.vid i{background:#0b7a73;color:#fff}
+.lrn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:4px}
+.lrn-f a,.lrn-f button{padding:9px 2px;font-size:14px;font-weight:700;color:var(--gold2);--lk:var(--gold2);background:none}
+/* guided lesson */
+.lrn-t{position:fixed;inset:0;z-index:200;pointer-events:none}
+.lrn-hole{position:fixed;box-shadow:0 0 0 3px #2cc4b6,0 0 0 9999px rgba(4,18,27,.66);transition:opacity .2s}
+.lrn-tip{position:fixed;width:min(370px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -16px rgba(0,0,0,.6);pointer-events:auto;outline:0;overflow:hidden;transition:opacity .2s}
+.lrn-tip.sw{opacity:0}
+.lrn-bar{position:absolute;top:0;inset-inline:0;height:4px;background:rgba(120,140,150,.2)}
+.lrn-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s var(--ease)}
+.lrn-tip .lrn-x{top:12px;inset-inline-end:12px;width:36px;height:36px}
+.lrn-tip small{display:block;padding-inline-end:44px;font-size:12.5px;color:var(--mut)}
+.lrn-tip h4{margin:4px 0 2px;padding-inline-end:30px;font-size:18px;line-height:1.6}
+.lrn-tip p{font-size:14.5px;line-height:1.95;color:var(--ink)}
+.lrn-nav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.lrn-nav button{min-height:44px;padding:8px 22px;border-radius:40px;font-size:14.5px;font-weight:700}
+.lrn-nav .nx{background:#0b7a73;color:#fff}.lrn-nav .nx:hover{background:#096860}
+.lrn-nav .pv{color:var(--mut);background:rgba(120,140,150,.14)}.lrn-nav .pv:disabled{visibility:hidden}
+html.lrn-on #nav{transform:none!important}html.lrn-on #fab{transform:none!important;opacity:1!important}
+html.lrn-on #cmpBar,html.lrn-on #pwa,html.lrn-on #toast{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.lrn-tab,.lrn-ov,.lrn-box,.lrn-tab svg{animation:none!important;transition:none!important}}
+.lite .lrn-tab svg,.lite .lrn-ov,.lite .lrn-box{animation:none!important}
