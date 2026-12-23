@@ -30,6 +30,9 @@ var CSS=
 "@keyframes tfxTw{0%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1.15)}100%{opacity:.85;transform:scale(1)}}"+
 "#tfx .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:18px;white-space:nowrap;font-weight:700;font-size:15px;line-height:1;padding:9px 16px;border-radius:999px;background:rgba(4,18,27,.62);color:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}"+
 "#tfx.day .lb{background:rgba(255,255,255,.88);color:#0b2433;border:1px solid rgba(11,36,51,.1)}"+
+"html.tfx-soft::view-transition-new(root){animation:tfxF .55s ease both}@keyframes tfxF{from{opacity:0}to{opacity:1}}"+
+"html.tfx-soft #tfx .sc,#tfx.soft .sc{animation:tfxFd 1.4s ease both!important}@keyframes tfxFd{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}"+
+"html.tfx-soft #tfx .ry,html.tfx-soft #tfx .st,#tfx.soft .ry,#tfx.soft .st{animation:none}"+
 "@media(max-width:600px){#tfx .sc{width:130px;height:130px}}";
 var SUN='<div class="gl"></div><svg viewBox="0 0 150 150"><defs><radialGradient id="tfxS" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fbe3a2"/><stop offset=".55" stop-color="#e9b949"/><stop offset="1" stop-color="#c98f22"/></radialGradient></defs>'+
  '<g class="ry" stroke="#e0a93a" stroke-width="6" stroke-linecap="round">'+
@@ -48,7 +51,6 @@ function scene(day){var e=document.createElement("div");e.id="tfx";e.setAttribut
  e.innerHTML='<div class="sc">'+(day?SUN:MOON)+'<span class="lb">'+t+'</span></div>';return e}
 window.fiThemeSwap=function(btn,apply,toDay){
  var still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
- if(still){apply();return}
  css();
  if(cur){try{cur.skipTransition()}catch(e){}cur=null}
  rm();
@@ -56,11 +58,11 @@ window.fiThemeSwap=function(btn,apply,toDay){
  var x=r&&r.width?r.left+r.width/2:W/2,y=r&&r.height?r.top+r.height/2:0;
  d.style.setProperty("--tfx-x",x+"px");d.style.setProperty("--tfx-y",y+"px");
  d.style.setProperty("--tfx-r",Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+"px");
- var run=function(){apply();ov=scene(toDay);document.body.appendChild(ov)};
+ var run=function(){apply();ov=scene(toDay);if(still)ov.className+=" soft";document.body.appendChild(ov)};
  if(document.startViewTransition){
-  d.classList.add("tfx-vt");
-  try{var t=cur=document.startViewTransition(run);t.finished.then(done,done);function done(){if(cur===t)cur=null;if(!cur)d.classList.remove("tfx-vt")}}
-  catch(e){d.classList.remove("tfx-vt");cur=null;run()}
+  d.classList.add(still?"tfx-soft":"tfx-vt");
+  try{var t=cur=document.startViewTransition(run);t.finished.then(done,done);function done(){if(cur===t)cur=null;if(!cur)d.classList.remove("tfx-vt","tfx-soft")}}
+  catch(e){d.classList.remove("tfx-vt","tfx-soft");cur=null;run()}
  }else{d.classList.add("tswap");run();setTimeout(function(){d.classList.remove("tswap")},700)}
  tm=setTimeout(rm,1600)};
 })();
