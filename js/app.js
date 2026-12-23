@@ -143,6 +143,8 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]
 if(SET.ann){const b=document.createElement("div");b.id="ann";b.textContent=SET.ann;document.body.prepend(b);$("#tick").style.top=b.offsetHeight+"px";$("#nav").style.top=(b.offsetHeight+34)+"px"}
 
 /* ---------- ticker: Istanbul clock + live rates ---------- */
+/* when the dollar price was read; the day is added when it is not from today */
+const rateAt=()=>{if(!R.at)return "";const d=new Date(R.at),o={hour:"2-digit",minute:"2-digit",hour12:false};if(Date.now()-R.at>72e6||d.getDate()!==new Date().getDate())Object.assign(o,{day:"numeric",month:"long"});return new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",o).format(d)};
 function ist(){return new Intl.DateTimeFormat((window.FI_LOC||"fa-IR"),{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())}
 function openNow(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Istanbul",weekday:"short",hour:"numeric",hour12:false}).formatToParts(new Date());const d=p.find(x=>x.type==="weekday").value,h=+p.find(x=>x.type==="hour").value;return d!=="Fri"&&h>=9&&h<19}
 let TK="",TA=null;
@@ -151,6 +153,7 @@ function tick(){const on=openNow();
  if(R.irt)items.push(`<span>دلار آمریکا <b>${grp(R.irt)}</b> ${R.live?"تومان":"تومان (آخرین نرخ)"}</span>`);
  if(R.try)items.push(`<span>هر دلار <b>${fa(R.try.toFixed(2)).replace(".","٫")}</b> لیر ترکیه</span>`);
  if(R.irt&&R.try)items.push(`<span>هر لیر <b>${grp(R.irt/R.try)}</b> تومان</span>`);
+ if(R.irt&&R.at)items.push(`<span>آخرین به‌روزرسانی نرخ <b translate="no">${rateAt()}</b></span>`);
  items.push(`<span>حد شهروندی ترکیه <b>۴۰۰ هزار دلار</b></span>`);
  const key=items.slice(1).join("")+on;
  if(key===TK){$$("#tickIn .clk").forEach(c=>c.textContent=ist());return}
@@ -169,7 +172,7 @@ function tickRun(){const box=$("#tickIn"),g=box.children;if(g.length<2)return;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  TA=box.animate([{transform:"translate3d(0,0,0)"},{transform:`translate3d(${dir*w}px,0,0)`}],{duration:w*28,iterations:Infinity});TA.currentTime=(px%w)*28}
 tick();setInterval(tick,15000);addEventListener("resize",tickRun);
-window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun()});
+window.FIRATES&&FIRATES.start(R,()=>{tick();if(CUR!=="usd")renderGrid();calcRun()},SET.rates);
 
 /* ---------- nav ---------- */
 let lastY=scrollY,acc=0,hTick=0;const hdr=()=>{hTick=0;const y=Math.max(0,scrollY),n=$("#nav");if(!n)return;const d=y-lastY;lastY=y;n.classList.toggle("solid",y>40||document.body.dataset.page!=="home");
@@ -496,6 +499,7 @@ function calcRun(){const o=$("#cOut");if(!o)return;const p=CV.price||0;LS.set("f
   <div class="bars"><div class="brow"><span>اجارهٔ سالانه</span><span class="tr"><i style="width:100%"></i></span><b class="ltr">${usd(yr)}</b></div><div class="brow"><span>هزینه‌های سالانه</span><span class="tr"><i style="width:${Math.min(100,(p*CV.exp/100)/yr*100)}%"></i></span><b class="ltr">${usd(p*CV.exp/100)}</b></div><div class="brow"><span>درآمد خالص</span><span class="tr"><i style="width:${Math.max(0,net/yr*100)}%"></i></span><b class="ltr">${usd(net)}</b></div></div>
   <div class="verdict mid"><i>⏱</i><div>${pb?`برگشت سرمایه از اجاره حدود <b>${fa(pb.toFixed(1)).replace(".","٫")} سال</b>، بدون حساب افزایش قیمت ملک.`:"با این اعداد درآمد خالصی نمی‌ماند."}</div></div>
   <p class="sm mut" style="margin-top:10px">اجارهٔ واقعی به محله، طبقه و مبلمان بستگی دارد. درآمد اجاره در ترکیه مشمول مالیات است. تخمین اجارهٔ هر پروژه را از مشاور بپرسید.</p>`}
+ if(R.irt)h+=`<p class="sm mut" id="cRt" style="margin-top:10px"><span>هر دلار</span> <b>${grp(R.irt)}</b> <span>تومان</span>${R.at?` · <span>آخرین به‌روزرسانی نرخ</span> <bdi translate="no">${rateAt()}</bdi>`:""}</p>`;
  o.innerHTML=h}
 calcForm();
 
@@ -943,7 +947,9 @@ async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");con
  else if(!special(q)){await mlLoad();if(ML)try{r=ML.reply(q)}catch(e){console.error(e)}}
  if(!r)r={h:answer(q)};
  k.done(r.h,()=>{if(r.chips&&!r.ml)t.dir="rtl";$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);});
- if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
+ /* the panel shows each question with the beginning of the answer it got */
+ const mk=x=>AI2?AI2.mask(x):x.slice(0,300),pl=document.createElement("div");pl.innerHTML=r.h.replace(/<\/(p|li|div)>|<br>/g," $&");
+ if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+mk(q),a:r.miss?"":mk(pl.textContent.replace(/\s+/g," ").trim().slice(0,280)),l:LANG}).catch(()=>{})}
 /* the assistant's full opinion on one project (cards and project page). Next questions stay on that project. */
 function aiProject(code){const p=P.find(x=>x.code===code);if(!p)return;const fresh=!$("#aiM").children.length;aiToggle(true);if(fresh)$("#aiM").textContent="";
  if(LANG==="fa"){ask("نظر دستیار دربارهٔ "+code);return}

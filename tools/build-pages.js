@@ -4,7 +4,7 @@
    assistants) and sitemap.xml with the language versions linked together.
    Run after changing data/projects.js, lang/*.js or the FAQ in js/app.js:  node tools/build-pages.js  */
 const fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
-const {lockHtml}=require("./lock-colors.js"),{themeHtml}=require("./static-theme.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&typeof d==="string"?lockHtml(themeHtml(d)):d,...r);
+const {lockHtml}=require("./lock-colors.js"),{themeHtml}=require("./static-theme.js");const _w=fs.writeFileSync;fs.writeFileSync=(f,d,...r)=>_w(f,/\.html$/.test(f)&&!/admin\.html$/.test(f)/* the panel has its own look */&&typeof d==="string"?lockHtml(themeHtml(d)):d,...r);
 const _app=fs.readFileSync(path.join(__dirname,"..","js","app.js"),"utf8");
 const AMEN=Function("return "+_app.match(/const AMEN=(\{[^}]*\})/)[1])(),SIDEMAP=Function("return "+_app.match(/const SIDE_OF=(\{[^}]*\})/)[1])();
 const pSide=p=>{if(!/استانبول|istanbul/i.test(p.city||"استانبول"))return "";const v=p.side==="as"||p.side==="eu"?p.side:SIDEMAP[p.reg];return v==="eu"?"بخش اروپایی":v==="as"?"بخش آسیایی":""};
