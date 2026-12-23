@@ -179,7 +179,7 @@ const MINI={
  calc:'<span class="mn mn-c" aria-hidden="true"><img src="{r}img/ic/s/calc.webp" alt=""><span class="mn-bars"><strong dir="ltr">{n}</strong><u style="--w:92%"></u><u style="--w:46%"></u><u style="--w:64%"></u></span></span>',
  work:'<span class="mn mn-w" aria-hidden="true"><img src="{r}img/ic/s/building.webp" alt=""><span class="mn-dots"><u></u><u></u><u></u><u></u></span><img class="mn-key" src="{r}img/ic/s/key.webp" alt=""></span>',
  about:'<span class="mn mn-a" aria-hidden="true"><img src="{r}img/logo192.webp" alt=""></span>',
- vid:'<span class="mn mn-v" aria-hidden="true"><img src="{r}img/learn/poster-{l}.webp" alt=""><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></span>'};
+ vid:'<span class="mn mn-v" aria-hidden="true"><img src="{r}img/learn/poster-{l}.webp?v=2" alt=""><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></span>'};
 const mini=k=>MINI[k].replace(/\{r\}/g,"").replace("{l}",L).replace("{n}","$418,900");
 let root=null,cur=null,back=null;
 const MAIN=()=>D.querySelector("main");
@@ -198,7 +198,7 @@ function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_L
  cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-row").focus({preventScroll:true})}
 /* the film, one file per language; nothing is downloaded before this opens */
 function film(){wipe();S.close();S.ai(false);root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
- root.innerHTML=`<div class="lrn-box lrn-film" role="dialog" aria-modal="true" aria-label="${UI.vid[0]}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><video src="${window.FI_LEARN_VIDEO}" poster="img/learn/poster-${L}.webp" controls autoplay playsinline></video></div>`;
+ root.innerHTML=`<div class="lrn-box lrn-film" role="dialog" aria-modal="true" aria-label="${UI.vid[0]}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><video src="${window.FI_LEARN_VIDEO}" poster="img/learn/poster-${L}.webp?v=2" controls autoplay playsinline></video></div>`;
  D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));const v=root.querySelector("video");v.play().catch(()=>{});
  const end=()=>{v.pause();menu()};v.onended=end;root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")){v.pause();shut()}};
  const key=e=>{if(e.key==="Escape"){e.stopPropagation();v.pause();shut()}};cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-x").focus({preventScroll:true})}

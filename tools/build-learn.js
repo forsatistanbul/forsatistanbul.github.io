@@ -60,7 +60,7 @@ const ABOUT="ما تیمی فارسی‌زبان در استانبول هستی�
 const COST=[["قیمت ملک",400000],["انتقال سند (تاپو) ۴٪",16000],["گزارش ارزیابی رسمی (تقریبی)",1500],["ترجمه، محضر و وکالت",700],["هزینهٔ اداری ثبت",650],["بیمهٔ زلزله (DASK)",50]];
 const CSS=`<style>${miniCss}
 main.learn{max-width:1060px}
-main.learn .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:18px 44px;align-items:center}
+main.learn .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:18px 44px;align-items:center}
 main.learn h1{margin-bottom:6px;font-size:clamp(28px,5vw,44px);line-height:1.4}
 main.learn .toc{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0;margin:22px 0 0;list-style:none}
 main.learn .toc li{margin:0}
@@ -82,15 +82,15 @@ main.learn .ex h3{margin:0 0 6px;border:0;padding:0}
 main.learn .ex td{border-width:0 0 1px;background:none}main.learn .ex td:last-child{text-align:end;white-space:nowrap}
 main.learn .ex tr:last-child td{border-bottom:0;font-weight:800;color:var(--acc);--lk:var(--acc);font-size:17px}
 main.learn #video{padding:0;text-align:center}
-main.learn .film{position:relative;display:block;width:100%;aspect-ratio:3/4;margin:0;padding:0;border:0;border-radius:30px;overflow:hidden;background:#04121b;cursor:pointer;font:inherit;box-shadow:0 34px 70px -34px rgba(4,30,40,.75)}
-main.learn .film img,main.learn .film video{display:block;width:100%;height:100%;object-fit:cover}
+main.learn .film{position:relative;display:block;width:100%;aspect-ratio:9/16;margin:0;padding:0;border:0;border-radius:30px;overflow:hidden;background:#04121b;cursor:pointer;font:inherit;box-shadow:0 34px 70px -34px rgba(4,30,40,.75)}
+main.learn .film img,main.learn .film video{display:block;width:100%;height:100%;object-fit:contain}
 main.learn .film b{position:absolute;inset:0;width:84px;height:84px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#0b7a73;color:#fff;--lk:#fff;animation:mnPlay 2.6s ease-out infinite!important}
 main.learn .film b svg{width:42px;height:42px}
 main.learn #video .m{margin:10px 0 0}
 main.learn .up{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.9,.25,1)!important}
 main.learn .up.on{opacity:1;transform:none}
 main.learn .btn{margin-top:4px}
-@media(max-width:820px){main.learn .top{grid-template-columns:minmax(0,1fr)}main.learn .top>div{display:contents}main.learn .toc{order:3;margin-top:6px}main.learn .top>div>p{margin:0}main.learn #video{max-width:400px;width:100%;margin:0 auto}main.learn .toc .mn{height:92px}}</style>`;
+@media(max-width:820px){main.learn .top{grid-template-columns:minmax(0,1fr)}main.learn .top>div{display:contents}main.learn .toc{order:3;margin-top:6px}main.learn .top>div>p{margin:0}main.learn #video{max-width:340px;width:100%;margin:0 auto}main.learn .toc .mn{height:92px}}</style>`;
 /* parts rise softly while scrolling; without JavaScript everything is simply visible */
 const JS=`<script>(function(){if(!("IntersectionObserver" in window))return;var o=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add("on");o.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});document.querySelectorAll("main.learn .cards li,main.learn .ex,main.learn section>h2").forEach(function(e){if(e.getBoundingClientRect().top>innerHeight){e.classList.add("up");o.observe(e)}})})()</script>`;
 const alt=LANGS.map(([l])=>[l,BASE+"learn/"+(l==="fa"?"":l+"/")]);
@@ -100,7 +100,7 @@ for(const [l,dir,hl] of LANGS){const x=X[l],up=l==="fa"?"../":"../../",home=up+(
  const usd=v=>`<bdi dir="ltr">$${v.toLocaleString("en-US")}</bdi>`,ids=["site","calc","work","about"];
  const body=`<div class="top"><div><h1>${esc(x.h)}</h1><p>${esc(x.d)}</p>
 <ul class="toc">${ids.map((id,i)=>`<li><a href="#${id}">${mini(id,up)}${esc(x.L[i])}</a></li>`).join("")}</ul></div>
-${fs.existsSync(path.join(root,`vid/learn-${l}.mp4`))?`<section id="video"><button type="button" class="film" aria-label="${esc(x.play)}" onclick="var v=document.createElement('video');v.src='${up}vid/learn-${l}.mp4';v.controls=v.autoplay=v.playsInline=true;v.poster='${up}img/learn/poster-${l}.webp';var d=document.createElement('div');d.className='film';d.appendChild(v);this.replaceWith(d);v.play()"><img src="${up}img/learn/poster-${l}.webp" alt="${esc(x.v)}" width="720" height="960"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></button><p class="m">${esc(x.vd)}</p></section>`:""}</div>
+${fs.existsSync(path.join(root,`vid/learn-${l}.mp4`))?`<section id="video"><button type="button" class="film" aria-label="${esc(x.play)}" onclick="var v=document.createElement('video');v.src='${up}vid/learn-${l}.mp4?v=2';v.controls=v.autoplay=v.playsInline=true;v.poster='${up}img/learn/poster-${l}.webp?v=2';var d=document.createElement('div');d.className='film';d.appendChild(v);this.replaceWith(d);v.play()"><img src="${up}img/learn/poster-${l}.webp?v=2" alt="${esc(x.v)}" width="720" height="1280"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></button><p class="m">${esc(x.vd)}</p></section>`:""}</div>
 ${sec(1,"site",cards(TX[l].site)+go("site"))}
 ${sec(2,"calc",cards(TX[l].calc)+`<div class="ex"><h3>${esc(x.ex)}</h3><table>${COST.map(c=>`<tr><td>${t(c[0])}</td><td>${usd(c[1])}</td></tr>`).join("")}<tr><td>${t("جمع کل تقریبی")}</td><td>${usd(COST.reduce((s,c)=>s+c[1],0))}</td></tr></table><p class="m">${esc(x.exn)}</p></div>`+go("calc"))}
 ${sec(3,"work",`<h3>${esc(x.w0[0])}</h3><p>${esc(x.w0[1])}</p><h3>${esc(x.w1)}</h3><ol>${STEPS.map(s=>`<li><b>${t(s[1])}</b>: ${t(s[2])}</li>`).join("")}</ol><h3>${esc(x.w2[0])}</h3><p>${esc(x.w2[1])}</p>`+go("work"))}

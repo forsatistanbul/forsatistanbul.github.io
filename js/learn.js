@@ -16,7 +16,7 @@ const CAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 let job=null;
 function load(){return job||(job=new Promise((ok,no)=>{const s=D.createElement("script"),f="js/learn-tour.js";s.src=f+(V[f]?"?v="+V[f]:"");s.onload=ok;s.onerror=()=>{job=null;no()};D.head.appendChild(s)}))}
 function start(k){load().then(()=>window.FI_TOUR(k||"")).catch(()=>{location.href=PAGE})}
-window.FI_LEARN_PAGE=PAGE;window.FI_LEARN_VIDEO="vid/learn-"+L+".mp4";window.FI_LEARN_START=start;
+window.FI_LEARN_PAGE=PAGE;window.FI_LEARN_VIDEO="vid/learn-"+L+".mp4?v=2";window.FI_LEARN_START=start;
 const el=(tag,cls,html)=>{const e=D.createElement(tag);e.className=cls;e.setAttribute("translate","no");e.innerHTML=html;return e};
 /* edge tab */
 const tab=el("button","lrn-tab",CAP+"<span>"+X[0]+"</span>");tab.type="button";tab.id="lrnTab";tab.onclick=()=>start();

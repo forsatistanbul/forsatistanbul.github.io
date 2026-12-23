@@ -2,7 +2,7 @@
    V = pages and code, IMGC = photos and the font; photos stay when V changes, so returning visitors do not download them again.
    Pages and files without ?v= : network first, saved copy when offline.
    Files with ?v=<hash> (see tools/stamp.js), photos and the font: saved copy at once, checked again in the background when it is old. */
-const V="fi-v54",IMGC="fi-img-1",CORE=["./","img/icon64.png","img/logo192.webp"];
+const V="fi-v55",IMGC="fi-img-1",CORE=["./","img/icon64.png","img/logo192.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^fi-v\d+$/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const good=r=>r&&r.ok&&!r.redirected;
