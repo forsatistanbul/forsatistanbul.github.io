@@ -875,12 +875,17 @@ if(!LS.get("fi_known",null)){LS.set("fi_known",P.map(p=>p.code));const pr={};P.f
 /* ---------- assistant ---------- */
 const norm=s=>en(String(s)).toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u200c]/g," ").replace(/[؟?!.,،]/g," ").replace(/\s+/g," ").trim();
 const WHOAMI={en:"I'm the Forsat Istanbul assistant, an automated helper on this site and not a human. Ask me about property, citizenship or residence in Turkey, or message our team on WhatsApp.",tr:"Ben Forsat Istanbul'un otomatik asistanıyım, insan değilim. Türkiye'de gayrimenkul, vatandaşlık veya ikamet hakkında sorabilir ya da WhatsApp'tan ekibimize yazabilirsiniz.",ar:"أنا المساعد الآلي لموقع فرصت إسطنبول ولست إنسانًا. اسألني عن العقارات أو الجنسية أو الإقامة في تركيا، أو راسل فريقنا على واتساب.",zh:"我是 Forsat Istanbul 网站的自动助手，不是真人。您可以问我土耳其房产、入籍或居留的问题，也可以通过 WhatsApp 联系我们的团队。"};
+const isWho=n=>/who (are|r) (you|u)|who am i (talking|speaking|chatting)|your name|are you (a |an )?(human|robot|bot|ai|real)|kimsin|adın ne|robot mu|insan mı|kiminle (konuş|görüş)|من (أنت|انت)|مع من (أتحدث|اتحدث)|ما اسمك|هل (أنت|انت) (روبوت|إنسان|انسان)|你是谁|你叫什么|机器人|真人|我在和谁/i.test(n);
+/* a budget in dollars: "under 500k", «زیر ۸۰۰ هزار», "50万以下". An age such as "under 18" is not a budget. */
+const budget=n=>{if(!/(زیر|کمتر|تا|پروژه|بودجه|under|budget|below|altında|bütçe|أقل من|اقل من|میزانیة|以下|预算)/.test(n))return 0;
+ const m=n.match(/(\d[\d,]*)\s*(هزار|k\b|bin|ألف|الف|万|میلیون|ملیون|milyon|million|m\b)?/);if(!m)return 0;const v=+m[1].replace(/,/g,""),u=m[2]||"";
+ return /^(میلیون|ملیون|m)/.test(u)?v*1e6:u==="万"?v*1e4:u?v*1e3:v>=1e4?v:LANG==="fa"&&v>=100?v*1e3:0};
+/* who are you, a project code, a budget: answer() handles these */
+const special=q=>{const n=norm(q);return WHOAMI[LANG]&&isWho(n)||/tr[- ]?\d{3}/i.test(n)||!!budget(n)};
 function answer(q){const n=norm(q);
- if(WHOAMI[LANG]&&/who (are|r) (you|u)|who am i (talking|speaking|chatting)|your name|are you (a |an )?(human|robot|bot|ai|real)|kimsin|adın ne|robot mu|insan mı|kiminle (konuş|görüş)|من (أنت|انت)|مع من (أتحدث|اتحدث)|ما اسمك|هل (أنت|انت) (روبوت|إنسان|انسان)|你是谁|你叫什么|机器人|真人|我在和谁/i.test(n))return esc(WHOAMI[LANG])+' <a href="'+waLink("")+'" target="_blank" rel="noopener">WhatsApp</a>';
+ if(WHOAMI[LANG]&&isWho(n))return esc(WHOAMI[LANG])+' <a href="'+waLink("")+'" target="_blank" rel="noopener">WhatsApp</a>';
  const code=n.match(/tr[- ]?(\d{3})/i);if(code){const p=P.find(x=>x.code==="TR-"+code[1]);if(p)return `<b>${p.code}</b> · ${esc(p.fa)} در ${esc(p.area)}. ${p.min?"شروع قیمت "+money(p.min)+".":"قیمت با استعلام."} ${czOk(p)?"مناسب شهروندی.":""} <a href="#p/${p.code}">جزئیات پروژه</a>`}
- const num=n.match(/(\d[\d,]*)\s*(هزار|k|میلیون|m)?/);
- if(num&&/(زیر|کمتر|تا|پروژه|بودجه|under|budget)/.test(n)){let v=+num[1].replace(/,/g,"");if(/میلیون|m/.test(num[2]||""))v*=1e6;else if(/هزار|k/.test(num[2]||"")||v<10000)v*=1000;
-  const a=P.filter(p=>p.min&&p.min<=v);return a.length?`پروژه‌های تا ${money(v)}: `+a.map(p=>`<a href="#p/${p.code}">${p.code}</a> (از ${money(p.min)})`).join("، ")+".":`پروژه‌ای با شروع قیمت تا ${money(v)} فعلاً در سایت نداریم. ارزان‌ترین از ${money(Math.min(...P.filter(p=>p.min).map(p=>p.min)))} است. <a href="#contact">مشاوره</a> بگیرید تا گزینه‌های خارج از سایت را هم ببینیم.`}
+ const v=budget(n);if(v){const a=P.filter(p=>p.min&&p.min<=v);return a.length?`پروژه‌های تا ${money(v)}: `+a.map(p=>`<a href="#p/${p.code}">${p.code}</a> (از ${money(p.min)})`).join("، ")+".":`پروژه‌ای با شروع قیمت تا ${money(v)} فعلاً در سایت نداریم. ارزان‌ترین از ${money(Math.min(...P.filter(p=>p.min).map(p=>p.min)))} است. <a href="#contact">مشاوره</a> بگیرید تا گزینه‌های خارج از سایت را هم ببینیم.`}
  let best=null,bs=0;KB.forEach(e=>{let s=0;(e.k||[]).forEach(k=>{const kk=norm(k);if(kk&&n.includes(kk))s+=kk.length>3?2:1});if(s>bs){bs=s;best=e}});
  if(best){if(best.a==="__RATE__")return R.irt?`نرخ امروز: هر دلار حدود <b>${grp(R.irt)} تومان</b>${R.try?` و <b>${fa(R.try.toFixed(2)).replace(".","٫")} لیر</b>`:""}. قیمت پروژه‌ها را با دکمهٔ «تومان» بالای پروژه‌ها ببینید.`:"نرخ زنده هنوز دریافت نشده؛ چند لحظه بعد دوباره بپرسید.";return best.a}
  return `این را دقیق نمی‌دانم و نمی‌خواهم حدس بزنم. مشاوران ما جواب دقیق می‌دهند: <a href="${waLink("سلام، سؤالم این است: "+q)}" target="_blank" rel="noopener">پرسیدن در واتساپ</a>`}
@@ -910,9 +915,12 @@ const aiRoot=(()=>{const s=document.querySelector('script[src*="js/app.js"]');re
 const aiJs=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=aiRoot+src+(window.FI_V&&FI_V[src]?"?v="+FI_V[src]:"");s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 function aiLoad(){return aiP||(aiP=aiJs("js/ai-data.js").then(()=>aiJs("js/ai.js")).then(()=>{const base=new Set(window.FIKB.map(e=>e.a));
  AI2=window.FIAI_MAKE({esc,P,money,wa:waLink,R,SET,offices,czOk,custom:Array.isArray(KV.kb)?KV.kb.filter(e=>e&&e.a&&!base.has(e.a)):[],lead,name:U?U.name:""})}).catch(()=>{aiP=null}))}
+/* the other languages have their own small engine (js/ai-ml.js), which keeps the subject between questions; what it leaves open goes to answer() */
+let ML=null,mlP=null;
+const mlLoad=()=>mlP||(mlP=aiJs("js/ai-ml.js").then(()=>{ML=window.FIML_MAKE({L:LANG,wa:waLink,R,SET})}).catch(()=>{mlP=null}));
 const aiFa=q=>LANG==="fa"||/[پچژگکی]/.test(q);
 function aiChips(a){const s=$("#aiS");s.textContent="";(a||[]).slice(0,4).forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(b.textContent);s.appendChild(b)});s.scrollLeft=0}
-function aiToggle(on){$("#ai").classList.toggle("on",on);$("#ai").classList.toggle("top",on&&ovl.classList.contains("on"));$("#fab").classList.toggle("open",on);if(on&&LANG==="fa")aiLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
+function aiToggle(on){$("#ai").classList.toggle("on",on);$("#ai").classList.toggle("top",on&&ovl.classList.contains("on"));$("#fab").classList.toggle("open",on);if(on)LANG==="fa"?aiLoad():mlLoad();if(on&&!$("#aiM").children.length){aiAdd("سلام"+(U?" \u2068"+esc(U.name)+"\u2069":"")+(LANG==="fa"?"! من دستیار فرصت استانبول هستم، دستیار خودکار سایت. هر سؤالی دربارهٔ ترکیه دارید بپرسید؛ اگر نمی‌دانید از کجا شروع کنید، بنویسید «راهنماییم کن».":"! 👋 من دستیار فرصت استانبول هستم. دربارهٔ پروژه‌ها، پاسپورت و اقامت ترکیه، هزینه‌ها یا محله‌ها بپرسید."),"a")}if(on)setTimeout(()=>$("#aiI").focus(),300)}
 /* drag a list with the mouse, sideways or up and down; touch already scrolls it. The click that ends a drag is ignored. */
 function grab(w){let x0=0,y0=0,s0=0,t0=0,on=false,moved=false;
  w.addEventListener("pointerdown",e=>{moved=false;if(e.pointerType!=="mouse"||e.button)return;const r=w.getBoundingClientRect();if(w.scrollHeight>w.clientHeight&&w.offsetWidth-w.clientWidth>4&&(e.clientX<r.left+w.clientLeft||e.clientX>r.left+w.clientLeft+w.clientWidth))return;on=true;x0=e.clientX;y0=e.clientY;s0=w.scrollLeft;t0=w.scrollTop});
@@ -932,8 +940,9 @@ function aiThink(){const t=aiAdd('<span class="typing" role="status"><b>در ح�
   setTimeout(()=>{clearTimeout(n);const h0=t.offsetHeight;t.innerHTML=h;f();/* a tick later: js/i18n.js has translated the rows by then */Promise.resolve().then(()=>softIn(t,$("#aiM"),h0,LANG!=="fa"))},Math.max(0,ms-(Date.now()-t0)))}}}
 async function ask(q){q=q.trim().slice(0,600);if(!q)return;aiAdd(esc(q),"u");const k=aiThink(),t=k.t;
  let r=null;if(aiFa(q)){await aiLoad();if(AI2)try{r=await AI2.reply(q)}catch(e){console.error(e)}}
+ else if(!special(q)){await mlLoad();if(ML)try{r=ML.reply(q)}catch(e){console.error(e)}}
  if(!r)r={h:answer(q)};
- k.done(r.h,()=>{if(r.chips)t.dir="rtl";$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);});
+ k.done(r.h,()=>{if(r.chips&&!r.ml)t.dir="rtl";$$("a[href^='#']",t).forEach(a=>a.addEventListener("click",()=>{if(ovl.classList.contains("on")&&!a.hash.startsWith("#p/"))close();if(innerWidth<700||a.hash.startsWith("#p/"))aiToggle(false)}));if(r.chips&&r.chips.length)aiChips(r.chips);});
  if(!r.priv)lead("ai",{q:(r.miss?"❓ بی‌پاسخ: ":"")+(AI2?AI2.mask(q):q.slice(0,300))}).catch(()=>{})}
 /* the assistant's full opinion on one project (cards and project page). Next questions stay on that project. */
 function aiProject(code){const p=P.find(x=>x.code===code);if(!p)return;const fresh=!$("#aiM").children.length;aiToggle(true);if(fresh)$("#aiM").textContent="";
