@@ -1,4 +1,4 @@
-/* Guide on the live site: a chooser and three guided parts. Each step opens the right page, lights up one part and explains it.
+/* Guide on the live site: three guided parts, started from the guide page (learn/), which it returns to at the end. Each step opens the right page, lights up one part and explains it.
    Needs window.FI_SITE from js/app.js ({go, calc, ai, close}). A step whose part is not on the page is skipped.
    Step: [page id, selectors (first visible one wins), title, text, options {live: the visitor may use the part, run: do this first, tab: calculator tab it needs}] */
 (function(){
@@ -6,16 +6,16 @@
 const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa";
 const num=n=>L==="fa"?String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):String(n);
 const UI={
- fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",h:"با کدام بخش آشنا شویم؟",p:"راهنما روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این بخش تمام شد",dp:"هر وقت خواستید، از دکمهٔ «راهنمای سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ بخش‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی راهنما","همه‌چیز در یک دقیقه، با صدا"],
-  l:{site:["کار با سایت","پروژه‌ها، مقایسه، دستیار، حساب و واتساپ"],calc:["ماشین‌حساب چیست؟","با یک مثال ۴۰۰ هزار دلاری"],work:["ما که هستیم و چطور کار می‌کنیم","از اولین پیام تا کلید"]}},
- en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",h:"What would you like to see?",p:"The guide runs on the site itself, and you can close it at any time.",done:"This part is finished",dp:"You can watch it again at any time with the “How it works” button at the side of the page.",page:"Everything on one page",wa:"Ask on WhatsApp",vid:["Guide video","Everything in about a minute, with voice"],
-  l:{site:["Using the site","Projects, compare, assistant, account, WhatsApp"],calc:["What is the calculator?","With a $400,000 example"],work:["Who we are and how we work","From the first message to the key"]}},
- tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",h:"Neyi görmek istersiniz?",p:"Rehber sitenin üzerinde çalışır; istediğiniz an kapatabilirsiniz.",done:"Bu bölüm tamamlandı",dp:"Sayfanın kenarındaki “Nasıl çalışır?” düğmesiyle istediğiniz zaman yeniden izleyebilirsiniz.",page:"Tüm bölümler tek sayfada",wa:"WhatsApp'tan sorun",vid:["Rehber videosu","Her şey yaklaşık bir dakikada, sesli"],
-  l:{site:["Siteyi kullanmak","Projeler, karşılaştırma, asistan, hesap, WhatsApp"],calc:["Hesaplayıcı nedir?","400.000 dolarlık bir örnekle"],work:["Biz kimiz, nasıl çalışırız?","İlk mesajdan anahtara"]}},
- ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",h:"ما الذي تودّ التعرّف عليه؟",p:"يعمل الدليل على الموقع نفسه، ويمكنك إغلاقه متى شئت.",done:"انتهى هذا القسم",dp:"يمكنك مشاهدته مجددًا في أي وقت من زر «دليل الموقع» على جانب الصفحة.",page:"كل الأقسام في صفحة واحدة",wa:"اسأل عبر واتساب",vid:["فيديو الدليل","كل شيء في نحو دقيقة، مع الصوت"],
-  l:{site:["استخدام الموقع","المشاريع والمقارنة والمساعد والحساب وواتساب"],calc:["ما هي الحاسبة؟","مع مثال بقيمة 400 ألف دولار"],work:["من نحن وكيف نعمل","من أول رسالة حتى المفتاح"]}},
- zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭导览",of:"/",h:"您想了解什么？",p:"导览直接在网站上演示，您可以随时关闭。",done:"本部分已完成",dp:"随时可以通过页面侧边的“网站导览”按钮重新观看。",page:"在一个页面查看全部内容",wa:"WhatsApp 咨询",vid:["导览视频","约一分钟，配有语音讲解"],
-  l:{site:["如何使用网站","项目、对比、助手、账户、WhatsApp"],calc:["计算器是什么？","以 40 万美元为例"],work:["我们是谁、如何工作","从第一条消息到拿到钥匙"]}}}[L];
+ fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",
+  l:{site:"کار با سایت",calc:"ماشین‌حساب چیست؟",work:"ما که هستیم و چطور کار می‌کنیم"}},
+ en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",
+  l:{site:"Using the site",calc:"What is the calculator?",work:"Who we are and how we work"}},
+ tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",
+  l:{site:"Siteyi kullanmak",calc:"Hesaplayıcı nedir?",work:"Biz kimiz, nasıl çalışırız?"}},
+ ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",
+  l:{site:"استخدام الموقع",calc:"ما هي الحاسبة؟",work:"من نحن وكيف نعمل"}},
+ zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭导览",of:"/",
+  l:{site:"如何使用网站",calc:"计算器是什么？",work:"我们是谁、如何工作"}}}[L];
 /* step texts: [title, text] per language, in the order of STEPS */
 const TX={
 fa:{site:[
@@ -171,37 +171,18 @@ const STEPS={
   ["calc",["#calcBox"],1,ex({tab:"inst"}),"inst"],["calc",["#calcBox"],1,ex({tab:"rent"}),"rent"]],
  work:[["about",["#about .ab-t"]],["about",["#about .ab-v"]],["paths",["#quiz"],1],["paths",["#stepsBox"]],["services",["#svGroups"]],["contact",["#cform"]]]};
 const LS={get(){try{return JSON.parse(localStorage.getItem("fi_learn"))||{}}catch(e){return{}}},done(k){const o=this.get();o[k]=1;try{localStorage.setItem("fi_learn",JSON.stringify(o))}catch(e){}}};
-const IC={ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
-const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-/* small moving pictures of the real parts; css between the "mini" marks in css/learn.css. {r} = path to the site root, {n} = the calculator's answer */
+/* small moving pictures of the real parts; used by the guide page (tools/build-learn.js), css between the "mini" marks in css/learn.css. {r} = path to the site root, {n} = the calculator's answer */
 const MINI={
  site:'<span class="mn mn-s" aria-hidden="true"><span class="mn-ph"><span class="mn-roll"><img src="{r}img/w4/TR-001_0.webp" alt=""><img src="{r}img/w4/TR-003_0.webp" alt=""><img src="{r}img/w4/TR-004_0.webp" alt=""><img src="{r}img/w4/TR-001_0.webp" alt=""></span><u></u></span><b class="mn-tap"></b></span>',
  calc:'<span class="mn mn-c" aria-hidden="true"><img src="{r}img/ic/s/calc.webp" alt=""><span class="mn-bars"><strong dir="ltr">{n}</strong><u style="--w:92%"></u><u style="--w:46%"></u><u style="--w:64%"></u></span></span>',
  work:'<span class="mn mn-w" aria-hidden="true"><img src="{r}img/ic/s/building.webp" alt=""><span class="mn-dots"><u></u><u></u><u></u><u></u></span><img class="mn-key" src="{r}img/ic/s/key.webp" alt=""></span>',
- about:'<span class="mn mn-a" aria-hidden="true"><img src="{r}img/logo192.webp" alt=""></span>',
- vid:'<span class="mn mn-v" aria-hidden="true"><img src="{r}img/learn/poster-{l}.webp?v=2" alt=""><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></span>'};
-const mini=k=>MINI[k].replace(/\{r\}/g,"").replace("{l}",L).replace("{n}","$418,900");
+ about:'<span class="mn mn-a" aria-hidden="true"><img src="{r}img/logo192.webp" alt=""></span>'};
 let root=null,cur=null,back=null;
 const MAIN=()=>D.querySelector("main");
 const FULL=()=>`transform:translate(-30px,-30px);width:${innerWidth+60}px;height:${innerHeight+60}px;border-radius:40px`;
 /* the old layer leaves softly: the light opens over the whole page, the box sinks away */
 function wipe(){if(root){const o=root,h=o.querySelector(".lrn-hole");root=null;o.classList.add("bye");if(h&&o.classList.contains("on")){void h.offsetWidth;h.style.cssText=FULL()}setTimeout(()=>o.remove(),620)}if(cur){cancelAnimationFrame(cur.raf);removeEventListener("keydown",cur.key,true);D.removeEventListener("click",cur.guard,true);cur=null}const m=MAIN();if(m)m.classList.remove("lrn-out");D.documentElement.classList.remove("lrn-on")}
 function shut(){wipe();if(back&&back.focus)try{back.focus({preventScroll:true})}catch(e){}}
-/* ---------- guide chooser ---------- */
-function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_LEARN_VIDEO;
- root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
- const row=k=>`<button type="button" class="lrn-row${d[k]?" ok":""}" data-k="${k}">${mini(k)}<span class="tx"><b>${UI.l[k][0]}</b><small>${UI.l[k][1]}</small></span><em>${d[k]?svg("ok"):""}</em></button>`;
- root.innerHTML=`<div class="lrn-box" role="dialog" aria-modal="true" aria-label="${UI.h}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><h3>${doneK?UI.done:UI.h}</h3><p>${doneK?UI.dp:UI.p}</p><div class="lrn-g${V?"":" t3"}">${V?`<button type="button" class="lrn-row vid" data-k="video">${mini("vid")}<span class="tx"><b>${UI.vid[0]}</b><small>${UI.vid[1]}</small></span><em></em></button>`:""}${["site","calc","work"].map(row).join("")}</div><div class="lrn-f"><a href="${window.FI_LEARN_PAGE}">${UI.page}</a><button type="button" data-consult="">${UI.wa}</button></div></div>`;
- D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));
- root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")||e.target.closest("[data-consult]")){shut();return}const b=e.target.closest("[data-k]");if(b)b.dataset.k==="video"?film():tour(b.dataset.k)};
- const key=e=>{if(e.key==="Escape"){e.stopPropagation();shut()}else if(e.key==="Tab"){const f=[...root.querySelectorAll("button,a")],i=f.indexOf(D.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
- cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-row").focus({preventScroll:true})}
-/* the film, one file per language; nothing is downloaded before this opens */
-function film(){wipe();S.close();S.ai(false);root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
- root.innerHTML=`<div class="lrn-box lrn-film" role="dialog" aria-modal="true" aria-label="${UI.vid[0]}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><video src="${window.FI_LEARN_VIDEO}" poster="img/learn/poster-${L}.webp?v=2" controls autoplay playsinline></video></div>`;
- D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));const v=root.querySelector("video");v.play().catch(()=>{});
- const end=()=>{v.pause();menu()};v.onended=end;root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")){v.pause();shut()}};
- const key=e=>{if(e.key==="Escape"){e.stopPropagation();v.pause();shut()}};cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-x").focus({preventScroll:true})}
 /* ---------- guided part ---------- */
 const seen=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=="hidden"};
 const find=s=>{for(const q of s[1])for(const e of D.querySelectorAll(q))if(seen(e))return e;return null};
@@ -210,7 +191,7 @@ const spring=a=>{const n=1-(1+a)*Math.exp(-a);return t=>t<=0?0:t>=1?1:(1-(1+a*t)
    When a step needs another page (or another calculator tab), the page fades out, changes and fades in under the moving frame. */
 function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("lrn-on");const A=STEPS[k],T=TX[k];let i=-1,run=0,G=null,sh=null,from=null,t0=0,dur=1,goal=null,size="",tipH=0;
  root=D.createElement("div");root.className="lrn-t";root.setAttribute("translate","no");
- root.innerHTML=`<div class="lrn-hole"><i></i></div><div class="lrn-tip" role="dialog" aria-label="${UI.l[k][0]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><div class="lrn-in"><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div></div>`;
+ root.innerHTML=`<div class="lrn-hole"><i></i></div><div class="lrn-tip" role="dialog" aria-label="${UI.l[k]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><div class="lrn-in"><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div></div>`;
  D.body.appendChild(root);const hole=root.firstChild,tip=root.lastChild,q=s=>tip.querySelector(s);
  const NAV=118,maxY=()=>Math.max(0,D.documentElement.scrollHeight-innerHeight),fixed=e=>!!e.closest("#nav,#fab,#mbar");
  /* where the frame and the box belong once the page has finished scrolling: [top,left,width,height,round, box left, box top] */
@@ -223,9 +204,9 @@ function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("l
  function loop(now){if(!cur)return;cur.raf=requestAnimationFrame(loop);if(G==null)return;const e=find(A[G]);if(!e)return;if(!sh)return;const f=(now-t0)/dur,k=ease(f),k2=trail(Math.max(0,f-.045)/.955);
   if(goal!=null){if(f>=1){if(cur.s0!=null)scrollTo(0,goal);goal=null;cur.s0=null}else if(cur.s0!=null)scrollTo(0,cur.s0+(goal-cur.s0)*k)}
   const v=spot(e);paint(from&&f<1?v.map((n,j)=>from[j]+(n-from[j])*(j<5?k:k2)):v)}
- function text(){const o=tip.offsetHeight;q("small").textContent=`${UI.l[k][0]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
+ function text(){const o=tip.offsetHeight;q("small").textContent=`${UI.l[k]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
   tip.style.height="auto";tipH=tip.offsetHeight;if(sh){tip.style.height=o+"px";void tip.offsetHeight}tip.style.height=tipH+"px"}
- async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");menu(k);S.calc({restore:1});return}
+ async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");S.calc({restore:1});wipe();location.href=window.FI_LEARN_PAGE+"#"+({site:"calc",calc:"work",work:"about"})[k];return}
   const my=++run,dir=n>=i?1:-1,s=A[n],page=!cur.pg||s[0]!==cur.pg||(s[4]&&s[4]!==cur.tab),first=G==null&&!sh,ok=()=>my===run&&cur;i=n;
   tip.classList.add("sw");const m=MAIN(),fade=page&&!(first&&!s[3]&&find(s));if(fade){m.classList.add("lrn-out");G=null;goal=null}
   await wait(first?60:fade?300:190);for(let c=0;fade&&c<20&&+getComputedStyle(m).opacity>.03;c++)await wait(30);if(!ok())return;
@@ -250,5 +231,5 @@ function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("l
  cur={raf:0,key,guard,pg:null,tab:null,s0:null};addEventListener("keydown",key,true);D.addEventListener("click",guard,true);
  tip.onclick=e=>{if(e.target.closest(".lrn-x"))quit();else if(e.target.closest(".nx"))show(i+1);else if(e.target.closest(".pv"))show(i-1)};
  cur.raf=requestAnimationFrame(loop);show(0)}
-window.FI_TOUR=k=>{back=D.activeElement;if(STEPS[k])tour(k);else if(k==="video"&&window.FI_LEARN_VIDEO)film();else menu()};
+window.FI_TOUR=k=>{back=D.activeElement;if(STEPS[k])tour(k)};
 })();
