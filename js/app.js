@@ -423,10 +423,10 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  $$(".sim button",b).forEach(x=>x.onclick=()=>{location.hash="p/"+x.dataset.c});
  seen(p.code)}
 /* ---------- pages: each part of the site has its own page and address (#services, #projects ...) ---------- */
-const PG={home:["hero","story","hub","guide","reviews"],services:["services"],projects:["projects","districts"],compare:["compare"],paths:["paths","steps"],calc:["calc"],about:["about","why"],faq:["faq"],support:["support"],contact:["contact"],reviews:["reviews"]};
-const PGN={services:"خدمات ما",projects:"پروژه‌ها",compare:"مقایسهٔ پروژه‌ها",paths:"اقامت و پاسپورت",calc:"ماشین‌حساب هزینه",about:"درباره ما",faq:"سؤال‌های پرتکرار",support:"پشتیبانی",contact:"تماس با ما",reviews:"نظرات مشتریان"};
+const PG={home:["hero","story","hub","guide","reviews"],services:["services"],projects:["projects","districts"],compare:["compare"],paths:["paths","steps"],calc:["calc"],about:["about","why"],faq:["faq"],support:["support"],learn:["learn"],contact:["contact"],reviews:["reviews"]};
+const PGN={services:"خدمات ما",projects:"پروژه‌ها",compare:"مقایسهٔ پروژه‌ها",paths:"اقامت و پاسپورت",calc:"ماشین‌حساب هزینه",about:"درباره ما",faq:"سؤال‌های پرتکرار",support:"پشتیبانی",learn:"راهنمای سایت",contact:"تماس با ما",reviews:"نظرات مشتریان"};
 const SECS=$$("main>section[id]");let CURPG=null;const T0=document.title;
-function pageOf(id){if(!id||id==="top"||id==="hero")return"home";if(PG[id])return id;for(const k in PG)if(PG[k].includes(id))return k;
+function pageOf(id){if(!id||id==="top"||id==="hero")return"home";if(PG[id])return id;if(id.startsWith("learn-"))return"learn";for(const k in PG)if(PG[k].includes(id))return k;
  const el=document.getElementById(id),s=el&&el.closest("main>section[id]");if(s&&s.id!==id)return pageOf(s.id);return null}
 function goPage(id){setTimeout(()=>{if(location.hash==="#"+id)pgRoute();else location.hash=id},PD||MO?260:0)}
 function pgRoute(first){let id=decodeURIComponent(location.hash.slice(1));if(id.startsWith("p/"))id=first?"projects":"";
@@ -437,7 +437,7 @@ function pgRoute(first){let id=decodeURIComponent(location.hash.slice(1));if(id.
   if(pg!=="home"){const s=document.getElementById(PG[pg][0]),w=s&&s.querySelector(".wrap");if(w){const d=document.createElement("nav");d.className="pghead";d.setAttribute("aria-label","مسیر");d.innerHTML=`<a href="#top">خانه</a><span aria-hidden="true">‹</span><b>${PGN[pg]}</b>`;w.prepend(d)}}
   {const t=pg==="home"?T0:PGN[pg]+" | فرصت استانبول";document.title=window.T?window.T(t):t}
   $$("#mbar a[href^='#']").forEach(x=>x.classList.toggle("on",pageOf(x.getAttribute("href").slice(1))===pg));
-  if(window.FI_MENU)FI_MENU();if(pg==="compare")cmpPage();if(pg==="projects")drawDMap();const nv=$("#nav");if(nv)nv.classList.toggle("solid",scrollY>40||pg!=="home")}
+  if(window.FI_MENU)FI_MENU();if(pg==="learn"&&window.FI_LEARN_PAGE)FI_LEARN_PAGE();if(pg==="compare")cmpPage();if(pg==="projects")drawDMap();const nv=$("#nav");if(nv)nv.classList.toggle("solid",scrollY>40||pg!=="home")}
  const tgt=id&&PG[pg][0]!==id&&id!=="top"?document.getElementById(id):null;
  document.documentElement.style.scrollBehavior="auto";
  if(tgt)setTimeout(()=>tgt.scrollIntoView({behavior:changed?"auto":"smooth"}),30);else if(changed)scrollTo(0,0);else scrollTo({top:0,behavior:"smooth"});

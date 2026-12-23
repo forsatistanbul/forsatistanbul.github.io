@@ -7,7 +7,7 @@ html:lang(zh) .lrn-tab span{writing-mode:horizontal-tb;transform:none;width:1em;
 .lrn-tab.off{transform:translate(-110%,-50%)}
 .lrn-tab.new svg{animation:lrnN 1.8s ease-in-out 1.5s 3}
 @keyframes lrnN{0%,100%{transform:none}30%{transform:translateY(-4px) rotate(-8deg)}60%{transform:translateY(0) rotate(5deg)}}
-html.lrn-on .lrn-tab,body.ledit .lrn-tab,body:has(#pwa.on) .lrn-tab,body.lock .lrn-tab,body:has(#ai.on) .lrn-tab{visibility:hidden}
+body[data-page=learn] .lrn-tab,html.lrn-on .lrn-tab,body.ledit .lrn-tab,body:has(#pwa.on) .lrn-tab,body.lock .lrn-tab,body:has(#ai.on) .lrn-tab{visibility:hidden}
 @media(max-width:900px){.lrn-tab{top:auto;bottom:88px;transform:none;padding:10px 4px;border-radius:0 12px 12px 0}.lrn-tab svg{width:18px;height:18px}.lrn-tab span{font-size:11.5px}.lrn-tab.off{transform:translateX(-110%)}}
 .lrn-band{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 18px;margin:0 0 26px;padding:16px 20px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
 .lrn-band i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(44,196,182,.16);color:var(--gold)}

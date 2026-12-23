@@ -206,7 +206,7 @@ function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("l
   const v=spot(e);paint(from&&f<1?v.map((n,j)=>from[j]+(n-from[j])*(j<5?k:k2)):v)}
  function text(){const o=tip.offsetHeight;q("small").textContent=`${UI.l[k]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
   tip.style.height="auto";tipH=tip.offsetHeight;if(sh){tip.style.height=o+"px";void tip.offsetHeight}tip.style.height=tipH+"px"}
- async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");S.calc({restore:1});wipe();location.href=window.FI_LEARN_PAGE+"#"+({site:"calc",calc:"work",work:"about"})[k];return}
+ async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");S.calc({restore:1});wipe();location.hash="learn-"+({site:"calc",calc:"work",work:"about"})[k];return}
   const my=++run,dir=n>=i?1:-1,s=A[n],page=!cur.pg||s[0]!==cur.pg||(s[4]&&s[4]!==cur.tab),first=G==null&&!sh,ok=()=>my===run&&cur;i=n;
   tip.classList.add("sw");const m=MAIN(),fade=page&&!(first&&!s[3]&&find(s));if(fade){m.classList.add("lrn-out");G=null;goal=null}
   await wait(first?60:fade?300:190);for(let c=0;fade&&c<20&&+getComputedStyle(m).opacity>.03;c++)await wait(30);if(!ok())return;
