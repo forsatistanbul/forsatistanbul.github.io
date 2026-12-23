@@ -159,7 +159,7 @@ ${(p.desc||[]).slice(1).map(s=>`<h2>${esc(T(l,s[0]))}</h2><p>${esc(T(l,s[1]))}</
    const ld={"@context":"https://schema.org","@type":slug==="about"?"AboutPage":"ContactPage","url":alt.find(x=>x[0]===l)[1],"name":title,"description":a.desc,"inLanguage":hl,"mainEntity":{"@id":BASE+"#org"}};
    fs.writeFileSync(path.join(d,"index.html"),frame({l,dir,hl,up,slug,title,desc:a.desc,alt,ld,body:`<h1>${esc(a.h1)}</h1><p>${esc(a.lead)}</p>\n${a.body.map(b=>`<h2>${esc(b[0])}</h2>${text(b[1])}`).join("\n")}<p><a class="btn" href="https://wa.me/905555256752" target="_blank" rel="noopener">${esc(PX[l][2])}</a></p>`}))}
   urls.push(...alt.slice(1).map(a=>[a[1],alt]))}}
-/* learn/: the tutorial page */
+/* learn/: the guide page */
 require("./build-learn.js")({root,BASE,LANGS,W,T,esc,fa,frame,STEPS,urls});
 fs.writeFileSync(path.join(root,"llms.txt"),`# Forsat Istanbul (فرصت استانبول)
 
@@ -176,7 +176,7 @@ fs.writeFileSync(path.join(root,"llms.txt"),`# Forsat Istanbul (فرصت است�
 - [Home](${BASE}en/): projects, citizenship and residence paths, cost, instalment and rental-yield calculators, district guide
 - [Questions and answers](${BASE}faq/en/)
 - [Our services](${BASE}services/en/), [projects](${BASE}projects/en/), [residence and passport routes](${BASE}residency/en/), [Istanbul districts](${BASE}districts/en/)
-- [How the website and buying with us work](${BASE}learn/en/): short lessons on the site, the calculator, the buying steps and the company
+- [How the website and buying with us work](${BASE}learn/en/): a short guide to the site, the calculator, the buying steps and the company
 - [About](${BASE}about/) and [contact](${BASE}contact/) (in Persian)
 - [Sitemap](${BASE}sitemap.xml)
 

@@ -1,20 +1,20 @@
-/* Tutorial on the live site: a lesson chooser and three guided lessons. Each step opens the right page, lights up one part and explains it.
+/* Guide on the live site: a chooser and three guided parts. Each step opens the right page, lights up one part and explains it.
    Needs window.FI_SITE from js/app.js ({go, calc, ai, close}). A step whose part is not on the page is skipped.
-   Step: [page id, selectors (first visible one wins), title, text, options {live: the visitor may use the part, run: do this first}] */
+   Step: [page id, selectors (first visible one wins), title, text, options {live: the visitor may use the part, run: do this first, tab: calculator tab it needs}] */
 (function(){
 "use strict";
-const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa",R=matchMedia("(prefers-reduced-motion:reduce)").matches||D.documentElement.classList.contains("lite");
+const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa",R=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const num=n=>L==="fa"?String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):String(n);
 const UI={
- fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن آموزش",of:"از",h:"چه چیزی را یاد بگیرید؟",p:"هر درس روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این درس تمام شد",dp:"هر وقت خواستید، از دکمهٔ «آموزش سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ درس‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی آموزش","همه‌چیز در یک فیلم کوتاه با زیرنویس فارسی"],
+ fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",h:"با کدام بخش آشنا شویم؟",p:"راهنما روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این بخش تمام شد",dp:"هر وقت خواستید، از دکمهٔ «راهنمای سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ بخش‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی راهنما","همه‌چیز در یک فیلم کوتاه با زیرنویس فارسی"],
   l:{site:["کار با سایت","پروژه‌ها، مقایسه، دستیار، حساب و واتساپ"],calc:["ماشین‌حساب چیست؟","با یک مثال ۴۰۰ هزار دلاری"],work:["ما که هستیم و چطور کار می‌کنیم","از اولین پیام تا کلید"]}},
- en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",h:"What would you like to learn?",p:"Each lesson runs on the site itself, and you can close it at any time.",done:"Lesson finished",dp:"You can watch it again at any time with the “How it works” button at the side of the page.",page:"All lessons on one page",wa:"Ask on WhatsApp",vid:["Tutorial video","Everything in one short film (Persian captions)"],
+ en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",h:"What would you like to see?",p:"The guide runs on the site itself, and you can close it at any time.",done:"This part is finished",dp:"You can watch it again at any time with the “How it works” button at the side of the page.",page:"Everything on one page",wa:"Ask on WhatsApp",vid:["Guide video","Everything in one short film (Persian captions)"],
   l:{site:["Using the site","Projects, compare, assistant, account, WhatsApp"],calc:["What is the calculator?","With a $400,000 example"],work:["Who we are and how we work","From the first message to the key"]}},
- tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",h:"Ne öğrenmek istersiniz?",p:"Her ders sitenin üzerinde çalışır; istediğiniz an kapatabilirsiniz.",done:"Ders tamamlandı",dp:"Sayfanın kenarındaki “Nasıl çalışır?” düğmesiyle istediğiniz zaman yeniden izleyebilirsiniz.",page:"Tüm dersler tek sayfada",wa:"WhatsApp'tan sorun",vid:["Eğitim videosu","Her şey kısa bir filmde (Farsça altyazılı)"],
+ tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",h:"Neyi görmek istersiniz?",p:"Rehber sitenin üzerinde çalışır; istediğiniz an kapatabilirsiniz.",done:"Bu bölüm tamamlandı",dp:"Sayfanın kenarındaki “Nasıl çalışır?” düğmesiyle istediğiniz zaman yeniden izleyebilirsiniz.",page:"Tüm bölümler tek sayfada",wa:"WhatsApp'tan sorun",vid:["Rehber videosu","Her şey kısa bir filmde (Farsça altyazılı)"],
   l:{site:["Siteyi kullanmak","Projeler, karşılaştırma, asistan, hesap, WhatsApp"],calc:["Hesaplayıcı nedir?","400.000 dolarlık bir örnekle"],work:["Biz kimiz, nasıl çalışırız?","İlk mesajdan anahtara"]}},
- ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",h:"ماذا تريد أن تتعلّم؟",p:"كل درس يعمل على الموقع نفسه، ويمكنك إغلاقه متى شئت.",done:"انتهى الدرس",dp:"يمكنك مشاهدته مجددًا في أي وقت من زر «دليل الموقع» على جانب الصفحة.",page:"كل الدروس في صفحة واحدة",wa:"اسأل عبر واتساب",vid:["فيديو تعليمي","كل شيء في فيلم قصير (بترجمة فارسية)"],
+ ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",h:"ما الذي تودّ التعرّف عليه؟",p:"يعمل الدليل على الموقع نفسه، ويمكنك إغلاقه متى شئت.",done:"انتهى هذا القسم",dp:"يمكنك مشاهدته مجددًا في أي وقت من زر «دليل الموقع» على جانب الصفحة.",page:"كل الأقسام في صفحة واحدة",wa:"اسأل عبر واتساب",vid:["فيديو الدليل","كل شيء في فيلم قصير (بترجمة فارسية)"],
   l:{site:["استخدام الموقع","المشاريع والمقارنة والمساعد والحساب وواتساب"],calc:["ما هي الحاسبة؟","مع مثال بقيمة 400 ألف دولار"],work:["من نحن وكيف نعمل","من أول رسالة حتى المفتاح"]}},
- zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭教程",of:"/",h:"您想了解什么？",p:"每节课都直接在网站上演示，您可以随时关闭。",done:"本课已完成",dp:"随时可以通过页面侧边的“使用教程”按钮重新观看。",page:"在一个页面查看全部课程",wa:"WhatsApp 咨询",vid:["教程视频","一部短片讲清全部内容（波斯语字幕）"],
+ zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭导览",of:"/",h:"您想了解什么？",p:"导览直接在网站上演示，您可以随时关闭。",done:"本部分已完成",dp:"随时可以通过页面侧边的“网站导览”按钮重新观看。",page:"在一个页面查看全部内容",wa:"WhatsApp 咨询",vid:["导览视频","一部短片讲清全部内容（波斯语字幕）"],
   l:{site:["如何使用网站","项目、对比、助手、账户、WhatsApp"],calc:["计算器是什么？","以 40 万美元为例"],work:["我们是谁、如何工作","从第一条消息到拿到钥匙"]}}}[L];
 /* step texts: [title, text] per language, in the order of STEPS */
 const TX={
@@ -27,7 +27,7 @@ fa:{site:[
  ["افزودن به مقایسه","دکمهٔ «مقایسه» روی هر کارت، پروژه را کنار می‌گذارد تا بعد با بقیه مقایسه‌اش کنید."],
  ["مقایسهٔ پروژه‌ها","دو تا چهار پروژه را انتخاب کنید. قیمت، محله، پرداخت و شرایط شهروندی کنار هم می‌آید."],
  ["ماشین‌حساب","قیمت ملک را بنویسید و هدفتان را انتخاب کنید. ما برای مثال ۴۰۰ هزار دلار گذاشتیم."],
- ["جواب ماشین‌حساب","جمع کل و تک‌تک هزینه‌های جانبی همین‌جا دیده می‌شود. درس جداگانه‌ای هم برایش داریم."],
+ ["جواب ماشین‌حساب","جمع کل و تک‌تک هزینه‌های جانبی همین‌جا دیده می‌شود. ماشین‌حساب راهنمای جداگانه‌ای هم دارد."],
  ["نظر مشتری‌ها","نظرها و امتیازها را بخوانید. اگر حساب دارید، نظر خودتان را هم بنویسید."],
  ["دستیار هوشمند","سؤالتان دربارهٔ ملک، اقامت یا پاسپورت را بنویسید تا همان لحظه جواب بگیرید. دستیار یک برنامهٔ خودکار است."],
  ["حساب شما","با ساختن حساب، پروژه‌های پسندیده‌تان می‌ماند و پیشنهادهای مناسب بودجه‌تان را می‌بینید."],
@@ -56,7 +56,7 @@ en:{site:[
  ["Add to compare","The Compare button on each card puts a project aside, so you can compare it with others later."],
  ["Compare projects","Choose two to four projects. Price, district, payment and citizenship terms appear side by side."],
  ["Calculator","Enter the property price and choose your goal. We put in $400,000 as an example."],
- ["The result","The total and every extra cost are listed here. There is a separate lesson about it too."],
+ ["The result","The total and every extra cost are listed here. The calculator has its own guide too."],
  ["Client reviews","Read the reviews and ratings. With an account you can write your own."],
  ["Smart assistant","Type a question about property, residence or citizenship and get an answer at once. The assistant is an automated program."],
  ["Your account","With an account, your favourite projects are kept and you see suggestions that fit your budget."],
@@ -85,7 +85,7 @@ tr:{site:[
  ["Karşılaştırmaya ekle","Karttaki “Karşılaştır” düğmesi projeyi ayırır; sonra diğerleriyle karşılaştırırsınız."],
  ["Projeleri karşılaştırın","İki ila dört proje seçin. Fiyat, semt, ödeme ve vatandaşlık koşulları yan yana gelir."],
  ["Hesaplayıcı","Mülk fiyatını yazın ve amacınızı seçin. Örnek olarak 400.000 dolar girdik."],
- ["Sonuç","Toplam tutar ve tüm ek masraflar burada görünür. Bunun için ayrı bir dersimiz de var."],
+ ["Sonuç","Toplam tutar ve tüm ek masraflar burada görünür. Hesaplayıcının ayrı bir rehberi de var."],
  ["Müşteri yorumları","Yorumları ve puanları okuyun. Hesabınız varsa kendi yorumunuzu da yazabilirsiniz."],
  ["Akıllı asistan","Mülk, oturum veya vatandaşlık sorunuzu yazın, hemen yanıt alın. Asistan otomatik bir programdır."],
  ["Hesabınız","Hesap açınca beğendiğiniz projeler saklanır ve bütçenize uygun öneriler görürsünüz."],
@@ -114,7 +114,7 @@ ar:{site:[
  ["أضف إلى المقارنة","زر «مقارنة» على كل بطاقة يحفظ المشروع جانبًا لتقارنه بغيره لاحقًا."],
  ["مقارنة المشاريع","اختر من مشروعين إلى أربعة، فيظهر السعر والحي والدفع وشروط الجنسية جنبًا إلى جنب."],
  ["الحاسبة","اكتب سعر العقار واختر هدفك. وضعنا 400 ألف دولار مثالًا."],
- ["النتيجة","هنا ترى المجموع وكل تكلفة إضافية على حدة. ولها درس مستقل أيضًا."],
+ ["النتيجة","هنا ترى المجموع وكل تكلفة إضافية على حدة. وللحاسبة دليل مستقل أيضًا."],
  ["آراء العملاء","اقرأ الآراء والتقييمات. وإن كان لديك حساب يمكنك كتابة رأيك."],
  ["المساعد الذكي","اكتب سؤالك عن العقار أو الإقامة أو الجنسية واحصل على الجواب فورًا. المساعد برنامج آلي."],
  ["حسابك","مع الحساب تبقى مشاريعك المفضلة محفوظة وترى اقتراحات تناسب ميزانيتك."],
@@ -143,7 +143,7 @@ zh:{site:[
  ["加入对比","点击卡片上的“对比”按钮先保存项目，稍后与其他项目对比。"],
  ["对比项目","选择两到四个项目，价格、区域、付款方式和入籍条件并排显示。"],
  ["计算器","输入房价并选择目的。这里以 40 万美元为例。"],
- ["计算结果","这里列出总额和每一项附加费用。我们还有一节单独的课程。"],
+ ["计算结果","这里列出总额和每一项附加费用。计算器还有单独的导览。"],
  ["客户评价","阅读评价和评分。拥有账户后，您也可以写下自己的评价。"],
  ["智能助手","输入有关房产、居留或入籍的问题，立即得到回答。助手是自动程序。"],
  ["您的账户","注册后可保存喜欢的项目，并看到符合预算的推荐。"],
@@ -166,17 +166,19 @@ work:[
 const ex=o=>()=>S.calc(o),EX=400000;
 const STEPS={
  site:[["top",["#menu","#burger"]],["top",["#lsw","#bLang"]],["projects",["#ptools"],1],["projects",["#ptools .cur"],1],["projects",["#grid .card"]],["projects",["#grid .card .cmp"]],["compare",["#cmpPick"],1],
-  ["calc",["#calcBox .panel"],1,ex({tab:"cost",price:EX})],["calc",["#cOut"],1],["reviews",["#reviews .rvtop","#reviews .sh"]],["top",["#bAi"]],["top",["#bAcc"]],["top",["#fWa","#mWa"]]],
- calc:[["calc",["#calcBox .fld"],1,ex({tab:"cost",price:EX,grow:1})],["calc",["#cG"],1,ex({tab:"cost"})],["calc",["#cB"],1,ex({tab:"cost"})],["calc",["#calcBox .frow"],1,ex({tab:"cost"})],["calc",["#cOut"],1,ex({tab:"cost"})],
-  ["calc",["#calcBox"],1,ex({tab:"inst"})],["calc",["#calcBox"],1,ex({tab:"rent"})]],
+  ["calc",["#calcBox .panel"],1,ex({tab:"cost",price:EX}),"cost"],["calc",["#cOut"],1,0,"cost"],["reviews",["#reviews .rvtop","#reviews .sh"]],["top",["#bAi"]],["top",["#bAcc"]],["top",["#fWa","#mWa"]]],
+ calc:[["calc",["#calcBox .fld"],1,ex({tab:"cost",price:EX,grow:1}),"cost"],["calc",["#cG"],1,ex({tab:"cost"}),"cost"],["calc",["#cB"],1,ex({tab:"cost"}),"cost"],["calc",["#calcBox .frow"],1,ex({tab:"cost"}),"cost"],["calc",["#cOut"],1,ex({tab:"cost"}),"cost"],
+  ["calc",["#calcBox"],1,ex({tab:"inst"}),"inst"],["calc",["#calcBox"],1,ex({tab:"rent"}),"rent"]],
  work:[["about",["#about .ab-t"]],["about",["#about .ab-v"]],["paths",["#quiz"],1],["paths",["#stepsBox"]],["services",["#svGroups"]],["contact",["#cform"]]]};
 const LS={get(){try{return JSON.parse(localStorage.getItem("fi_learn"))||{}}catch(e){return{}}},done(k){const o=this.get();o[k]=1;try{localStorage.setItem("fi_learn",JSON.stringify(o))}catch(e){}}};
 const IC={site:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',work:'<circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M15.5 7.5l2.5 2.5M18 5l2 2"/>',vid:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 let root=null,cur=null,back=null;
-function wipe(){if(root){root.remove();root=null}if(cur){cancelAnimationFrame(cur.raf);removeEventListener("keydown",cur.key,true);D.removeEventListener("click",cur.guard,true);cur=null}D.documentElement.classList.remove("lrn-on")}
+const MAIN=()=>D.querySelector("main");
+/* the old layer fades away while the next one fades in, so the page never flashes */
+function wipe(){if(root){const o=root;root=null;o.classList.add("bye");setTimeout(()=>o.remove(),320)}if(cur){cancelAnimationFrame(cur.raf);removeEventListener("keydown",cur.key,true);D.removeEventListener("click",cur.guard,true);cur=null}const m=MAIN();if(m)m.classList.remove("lrn-out");D.documentElement.classList.remove("lrn-on")}
 function shut(){wipe();if(back&&back.focus)try{back.focus({preventScroll:true})}catch(e){}}
-/* ---------- lesson chooser ---------- */
+/* ---------- guide chooser ---------- */
 function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_LEARN_VIDEO;
  root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
  const row=k=>`<button type="button" class="lrn-row${d[k]?" ok":""}" data-k="${k}"><i>${svg(k)}</i><span><b>${UI.l[k][0]}</b><small>${UI.l[k][1]}</small></span><em>${d[k]?svg("ok"):""}</em></button>`;
@@ -185,39 +187,52 @@ function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_L
  root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")||e.target.closest("[data-consult]")){shut();return}const b=e.target.closest("[data-k]");if(b)tour(b.dataset.k)};
  const key=e=>{if(e.key==="Escape"){e.stopPropagation();shut()}else if(e.key==="Tab"){const f=[...root.querySelectorAll("button,a")],i=f.indexOf(D.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
  cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-row").focus({preventScroll:true})}
-/* ---------- guided lesson ---------- */
+/* ---------- guided part ---------- */
 const seen=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=="hidden"};
 const find=s=>{for(const q of s[1])for(const e of D.querySelectorAll(q))if(seen(e))return e;return null};
-function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("lrn-on");const A=STEPS[k],T=TX[k];let i=-1,run=0,dir=1,box=null;
+const ease=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+/* From step to step nothing jumps: the lit frame and the box glide to their next place while the page scrolls along with them.
+   When a step needs another page (or another calculator tab), the page fades out, changes and fades in under the moving frame. */
+function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("lrn-on");const A=STEPS[k],T=TX[k];let i=-1,run=0,G=null,sh=null,from=null,t0=0,dur=1,goal=null,size="",tipH=0;
  root=D.createElement("div");root.className="lrn-t";root.setAttribute("translate","no");
- root.innerHTML=`<div class="lrn-hole"></div><div class="lrn-tip sw" role="dialog" aria-label="${UI.l[k][0]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div>`;
+ root.innerHTML=`<div class="lrn-hole"></div><div class="lrn-tip" role="dialog" aria-label="${UI.l[k][0]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><div class="lrn-in"><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div></div>`;
  D.body.appendChild(root);const hole=root.firstChild,tip=root.lastChild,q=s=>tip.querySelector(s);
- const NAV=118;
- function place(){if(!cur)return;cur.raf=requestAnimationFrame(place);if(cur.wait)return;const e=find(A[i]);if(!e)return;
-  const r=e.getBoundingClientRect(),W=innerWidth,H=innerHeight,p=8,t=Math.max(r.top-p,4),b=Math.min(r.bottom+p,H-4),l=Math.max(r.left-p,4),x=Math.min(r.right+p,W-4);
-  const key=[t,b,l,x,W,H,tip.offsetHeight].map(Math.round).join();if(key===box)return;box=key;
-  hole.style.cssText=`top:${t}px;left:${l}px;width:${Math.max(0,x-l)}px;height:${Math.max(0,b-t)}px;border-radius:${Math.min(22,(b-t)/2)}px`;
-  const w=tip.offsetWidth,h=tip.offsetHeight,g=14;let y,z;
-  if(H-b>=h+g+8)y=b+g;else if(t>=h+g+8)y=t-g-h;else y=null;
-  if(y==null){/* tall part: beside it, or over its far end */y=Math.max(8,Math.min(H-h-12,(t+b)/2-h/2));if(l>=w+g+8)z=l-g-w;else if(W-x>=w+g+8)z=x+g;else{y=H-h-12;z=(W-w)/2}}
-  else z=(l+x)/2-w/2;
-  tip.style.top=y+"px";tip.style.left=Math.max(12,Math.min(W-w-12,z))+"px"}
- function show(n){if(n<0)return;if(n>=A.length){LS.done(k);D.getElementById("lrnTab")&&D.getElementById("lrnTab").classList.remove("new");S.calc({restore:1});menu(k);return}
-  dir=n>=i?1:-1;const old=i<0?null:A[i][0];i=n;const s=A[i],my=++run;cur.wait=1;tip.classList.add("sw");if(s[0]!==old)hole.style.opacity="0";
-  if(s[0]!==old)S.go(s[0]);if(s[3])s[3]();
-  let tries=0;(function wait(){if(my!==run||!cur)return;const e=find(s);
-   if(!e){if(++tries<25)return setTimeout(wait,100);return show(i+dir)}
-   setTimeout(()=>{if(my!==run||!cur)return;const r=e.getBoundingClientRect(),H=innerHeight,fixed=!!e.closest("#nav,#fab,#mbar");
-    if(!fixed){const room=innerWidth<900?H-tip.offsetHeight-30:H-40,want=r.height<room-NAV?Math.max(NAV,NAV+(room-NAV-r.height)/2.5):NAV,to=Math.max(0,scrollY+r.top-want);
-     const h=D.documentElement;h.style.scrollBehavior="auto";scrollTo({top:to,behavior:R||s[0]!==old?"auto":"smooth"});setTimeout(()=>h.style.scrollBehavior="",700)}
-    q("small").textContent=`${UI.l[k][0]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
-    cur.wait=0;box=null;hole.style.opacity="1";tip.classList.remove("sw");tip.focus({preventScroll:true})},s[0]!==old?260:40)})()}
- const quit=()=>{S.calc({restore:1});shut()};
+ const NAV=118,maxY=()=>Math.max(0,D.documentElement.scrollHeight-innerHeight),fixed=e=>!!e.closest("#nav,#fab,#mbar");
+ /* where the frame and the box belong once the page has finished scrolling: [top,left,width,height,round, box left, box top] */
+ function spot(e){const r=e.getBoundingClientRect(),W=innerWidth,H=innerHeight,p=8,d=goal==null||fixed(e)?0:scrollY-goal,t=Math.max(Math.min(r.top+d-p,H-40),4),b=Math.max(t+20,Math.min(r.bottom+d+p,H-4)),l=Math.max(r.left-p,4),x=Math.min(r.right+p,W-4),w=tip.offsetWidth,h=tipH,g=14;let y,z=null;
+  if(H-b>=h+g+8)y=b+g;else if(t>=h+g+8)y=t-g-h;
+  else{y=Math.max(8,Math.min(H-h-12,(t+b)/2-h/2));if(l>=w+g+8)z=l-g-w;else if(W-x>=w+g+8)z=x+g;else{y=H-h-12;z=(W-w)/2}}
+  if(z==null)z=(l+x)/2-w/2;
+  return[t,l,Math.max(0,x-l),b-t,Math.min(22,(b-t)/2),Math.max(12,Math.min(W-w-12,z)),y]}
+ function paint(v){const s=v.map(n=>n.toFixed(1)).join();if(s===size)return;size=s;sh=v;hole.style.cssText=`transform:translate(${v[1]}px,${v[0]}px);width:${v[2]}px;height:${v[3]}px;border-radius:${v[4]}px`;tip.style.transform=`translate(${v[5]}px,${v[6]}px)`}
+ function loop(now){if(!cur)return;cur.raf=requestAnimationFrame(loop);if(G==null)return;const e=find(A[G]);if(!e)return;const f=(now-t0)/dur,k=ease(f);
+  if(goal!=null){if(f>=1){if(cur.s0!=null)scrollTo(0,goal);goal=null;cur.s0=null}else if(cur.s0!=null)scrollTo(0,cur.s0+(goal-cur.s0)*k)}
+  const v=spot(e);paint(from&&f<1?v.map((n,j)=>from[j]+(n-from[j])*k):v)}
+ function text(){const o=tip.offsetHeight;q("small").textContent=`${UI.l[k][0]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
+  tip.style.height="auto";tipH=tip.offsetHeight;if(sh){tip.style.height=o+"px";void tip.offsetHeight}tip.style.height=tipH+"px"}
+ async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");menu(k);S.calc({restore:1});return}
+  const my=++run,dir=n>=i?1:-1,s=A[n],page=!cur.pg||s[0]!==cur.pg||(s[4]&&s[4]!==cur.tab),first=!sh,ok=()=>my===run&&cur;i=n;
+  tip.classList.add("sw");const m=MAIN(),fade=page||R;if(fade){m.classList.add("lrn-out");G=null;goal=null}
+  await wait(first?60:fade?230:140);for(let c=0;fade&&c<20&&+getComputedStyle(m).opacity>.03;c++)await wait(30);if(!ok())return;
+  if(page){if(s[0]!==cur.pg)S.go(s[0]);cur.pg=s[0];if(s[4])cur.tab=s[4]}if(s[3])s[3]();
+  let e=null;for(let c=0;c<25&&!(e=find(s));c++){await wait(80);if(!ok())return}
+  if(!e)return show(n+dir);
+  await frame();await frame();if(!ok())return;
+  text();const r=e.getBoundingClientRect(),H=innerHeight;let to=null;
+  if(!fixed(e)){const room=innerWidth<900?H-tipH-30:H-40,want=r.height<room-NAV?NAV+(room-NAV-r.height)/2.5:NAV;to=Math.min(maxY(),Math.max(0,Math.round(scrollY+r.top-want)))}
+  const far=to==null?0:Math.abs(to-scrollY);from=sh;goal=to;cur.s0=null;
+  if(to!=null){if(fade){scrollTo(0,to)}else cur.s0=scrollY}
+  dur=first||R?1:fade?750:Math.min(1100,620+far*.45);t0=performance.now();G=n;
+  if(fade)m.classList.remove("lrn-out");
+  if(first)root.classList.add("on");
+  await wait(first?0:dur*.35);if(!ok())return;tip.classList.remove("sw");tip.focus({preventScroll:true})}
+ addEventListener("resize",function f(){if(!root||!root.contains(tip)){removeEventListener("resize",f);return}tip.style.height="auto";tipH=tip.offsetHeight;tip.style.height=tipH+"px"});
+ const quit=()=>{shut();S.calc({restore:1})};
  const key=e=>{const f=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.nodeName);if(e.key==="Escape"){e.stopPropagation();quit()}else if(!f&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const fw=(e.key==="ArrowRight")!==(D.documentElement.dir==="rtl");show(fw?i+1:i-1)}};
- /* only the lit part can be used, and only where the step allows it; its links never leave the lesson */
+ /* only the lit part can be used, and only where the step allows it; its links never leave the guide */
  const guard=e=>{if(!root||root.contains(e.target))return;const x=A[i]&&find(A[i]);if(x&&A[i][2]&&x.contains(e.target)&&!e.target.closest("a[href]")&&!e.target.closest("#fTour"))return;e.preventDefault();e.stopPropagation()};
- cur={raf:0,key,guard,wait:1};addEventListener("keydown",key,true);D.addEventListener("click",guard,true);
+ cur={raf:0,key,guard,pg:null,tab:null,s0:null};addEventListener("keydown",key,true);D.addEventListener("click",guard,true);
  tip.onclick=e=>{if(e.target.closest(".lrn-x"))quit();else if(e.target.closest(".nx"))show(i+1);else if(e.target.closest(".pv"))show(i-1)};
- place();show(0)}
+ cur.raf=requestAnimationFrame(loop);show(0)}
 window.FI_TOUR=k=>{back=D.activeElement;if(STEPS[k])tour(k);else menu()};
 })();

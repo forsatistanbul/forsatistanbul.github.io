@@ -39,11 +39,19 @@ header.nav.tight #menu.glass a.lrn-mi{display:flex}
 .lrn-row.vid i{background:#0b7a73;color:#fff}
 .lrn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:4px}
 .lrn-f a,.lrn-f button{padding:9px 2px;font-size:14px;font-weight:700;color:var(--gold2);--lk:var(--gold2);background:none}
-/* guided lesson */
-.lrn-t{position:fixed;inset:0;z-index:200;pointer-events:none}
-.lrn-hole{position:fixed;box-shadow:0 0 0 3px #2cc4b6,0 0 0 9999px rgba(4,18,27,.66);transition:opacity .2s}
-.lrn-tip{position:fixed;width:min(370px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -16px rgba(0,0,0,.6);pointer-events:auto;outline:0;overflow:hidden;transition:opacity .2s}
-.lrn-tip.sw{opacity:0}
+/* guided lesson: js moves the frame and the box with transforms, one eased movement per step */
+.lrn-t{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;transition:opacity .3s}
+.lrn-t.on{opacity:1}
+.lrn-t.bye,.lrn-ov.bye{opacity:0!important;pointer-events:none!important;transition:opacity .28s}
+.lrn-hole{position:absolute;top:0;left:0;box-shadow:0 0 0 3px #2cc4b6,0 0 0 9999px rgba(4,18,27,.66);will-change:transform}
+.lrn-tip{position:absolute;top:0;left:0;width:min(370px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -16px rgba(0,0,0,.6);pointer-events:auto;outline:0;overflow:hidden;will-change:transform;transition:height .5s var(--ease)}
+.lrn-in>small,.lrn-in h4,.lrn-in p{transition:opacity .3s}
+.lrn-tip.sw small,.lrn-tip.sw h4,.lrn-tip.sw p{opacity:0;transition-duration:.13s}
+main{transition:opacity .38s ease}
+main.lrn-out{opacity:0;transition-duration:.2s}
+html.lrn-on{scroll-behavior:auto!important}
+html.lrn-on main>section{animation:none!important}
+html.lrn-on .rv{transform:none!important;opacity:1!important}
 .lrn-bar{position:absolute;top:0;inset-inline:0;height:4px;background:rgba(120,140,150,.2)}
 .lrn-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s var(--ease)}
 .lrn-tip .lrn-x{top:12px;inset-inline-end:12px;width:36px;height:36px}
