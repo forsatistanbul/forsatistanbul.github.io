@@ -710,7 +710,7 @@ function signStep2(){const b=drawer(`<div class="dh"><img src="img/logo192.webp"
   U={un:SU.un,...prof,alerts:{newp:true,price:true},since:new Date().toISOString().slice(0,10)};SU=null;AM="in";AT="sug";saveUser();afterLogin(true);accPanel()}}
 /* forms that show the visitor's name are drawn again for the account that is signed in now */
 function formsFresh(){try{revForm()}catch(e){}try{support()}catch(e){}try{bell()}catch(e){}}
-function afterLogin(isNew){LS.set("fi_owner",U?U.un:"");formsFresh();if(RVBACK){RVBACK=false;setTimeout(()=>goPage("reviews"),300);setTimeout(()=>{const f=$("#rvBox");f&&f.scrollIntoView({behavior:"smooth",block:"center"})},900)}accLabel();$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();(SEC&&SEC.adminOn&&SEC.adminOn()?0:welcome(isNew?"new":"back"))}
+function afterLogin(isNew){if(isNew){try{if(!localStorage.getItem("fi_goffer"))localStorage.setItem("fi_goffer","wait")}catch(e){}dispatchEvent(new Event("fi-new"))}LS.set("fi_owner",U?U.un:"");formsFresh();if(RVBACK){RVBACK=false;setTimeout(()=>goPage("reviews"),300);setTimeout(()=>{const f=$("#rvBox");f&&f.scrollIntoView({behavior:"smooth",block:"center"})},900)}accLabel();$("#nFav").textContent=FAV.length?fa(FAV.length):"";ptools();renderGrid();cform();(SEC&&SEC.adminOn&&SEC.adminOn()?0:welcome(isNew?"new":"back"))}
 async function logout(){try{if(DB.cloud)await Promise.race([DB.userLogout(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{if(DB.isAdmin&&DB.isAdmin())await Promise.race([DB.adminLogout(),new Promise(r=>setTimeout(r,2000))])}catch(e){}
  LS.set("fi_local_sess",null);try{localStorage.removeItem("fi_user")}catch(e){}U=null;wipePersonal();LS.set("fi_owner","");AT="sug";close();const a=$("#navAdm");if(a)a.remove();
@@ -867,11 +867,14 @@ function bell(){const known=LS.get("fi_known",null),prices=LS.get("fi_prices",{}
  ssAll().forEach(x=>ssMatch(x).filter(c=>!(x.seen||[]).includes(c)&&!N.some(n=>n.c===c)).forEach(c=>N.push({h:`🔔 <span>پروژهٔ تازه برای هشدار شما</span>: <bdi>${c}</bdi>`,c})));
  const ns=LS.get("fi_news",[]);NEWS.items.slice(0,8).forEach(n=>N.push({t:"📰 "+(isFa?n.fa:n.en||n.fa),l:n.link,old:ns.includes(n.id)}));
  if(SET.ann)N.push({t:"📣 "+SET.ann});
+ /* the site guide (js/learn.js) always has its place here; it counts as new until the bell is opened once */
+ if(!EMB)N.push({g:1,old:!!LS.get("fi_gbell",0)});
  return N}
 function bellBadge(){const n=bell().filter(x=>!x.old).length;$("#nBell").textContent=n?fa(n):""}
 bellBadge();
-$("#bBell").onclick=()=>{const N=bell();const b=open(`<div class="in"><h3>اعلان‌ها</h3>${N.length?N.map(n=>`<div class="bell-i"${n.c?` data-c="${n.c}" style="cursor:pointer"`:n.l?` data-l="${esc(n.l)}" style="cursor:pointer"`:""}>${n.h||esc(n.t)}</div>`).join(""):'<p class="mut" style="margin-top:10px">اعلان تازه‌ای ندارید. با ساختن حساب، از پروژه‌های جدید و تغییر قیمت‌ها باخبر می‌شوید.</p>'}</div>`);
+$("#bBell").onclick=()=>{const N=bell().filter(n=>!n.g);const b=open(`<div class="in"><h3>اعلان‌ها</h3>${window.FI_GUIDE_BELL||""}${N.length?N.map(n=>`<div class="bell-i"${n.c?` data-c="${n.c}" style="cursor:pointer"`:n.l?` data-l="${esc(n.l)}" style="cursor:pointer"`:""}>${n.h||esc(n.t)}</div>`).join(""):'<p class="mut" style="margin-top:10px">اعلان تازه‌ای ندارید. با ساختن حساب، از پروژه‌های جدید و تغییر قیمت‌ها باخبر می‌شوید.</p>'}</div>`);
  $$(".bell-i[data-l]",b).forEach(x=>x.onclick=()=>{close();location.hash=x.dataset.l});LS.set("fi_news",NEWS.items.map(n=>n.id));
+ const gb=$(".bell-g",b);if(gb){LS.set("fi_gbell",1);gb.onclick=()=>{close();window.FI_LEARN_START()}}
  $$(".bell-i[data-c]",b).forEach(x=>x.onclick=()=>{close();location.hash="p/"+x.dataset.c});
  LS.set("fi_known",P.map(p=>p.code));const pr={};P.forEach(p=>pr[p.code]=p.min);LS.set("fi_prices",pr);LS.set("fi_ss",ssAll().map(x=>({...x,seen:ssMatch(x)})));$("#nBell").textContent=""};
 if(!LS.get("fi_known",null)){LS.set("fi_known",P.map(p=>p.code));const pr={};P.forEach(p=>pr[p.code]=p.min);LS.set("fi_prices",pr)}

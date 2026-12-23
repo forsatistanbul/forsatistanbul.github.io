@@ -3,7 +3,7 @@
    Step: [page id, selectors (first visible one wins), title, text, options {live: the visitor may use the part, run: do this first, tab: calculator tab it needs}] */
 (function(){
 "use strict";
-const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa",R=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa";
 const num=n=>L==="fa"?String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):String(n);
 const UI={
  fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",h:"با کدام بخش آشنا شویم؟",p:"راهنما روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این بخش تمام شد",dp:"هر وقت خواستید، از دکمهٔ «راهنمای سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ بخش‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی راهنما","همه‌چیز در یک فیلم کوتاه با زیرنویس فارسی"],
@@ -171,31 +171,40 @@ const STEPS={
   ["calc",["#calcBox"],1,ex({tab:"inst"}),"inst"],["calc",["#calcBox"],1,ex({tab:"rent"}),"rent"]],
  work:[["about",["#about .ab-t"]],["about",["#about .ab-v"]],["paths",["#quiz"],1],["paths",["#stepsBox"]],["services",["#svGroups"]],["contact",["#cform"]]]};
 const LS={get(){try{return JSON.parse(localStorage.getItem("fi_learn"))||{}}catch(e){return{}}},done(k){const o=this.get();o[k]=1;try{localStorage.setItem("fi_learn",JSON.stringify(o))}catch(e){}}};
-const IC={site:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',work:'<circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M15.5 7.5l2.5 2.5M18 5l2 2"/>',vid:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+const IC={ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+/* small moving pictures of the real parts; css between the "mini" marks in css/learn.css. {r} = path to the site root, {n} = the calculator's answer */
+const MINI={
+ site:'<span class="mn mn-s" aria-hidden="true"><span class="mn-ph"><span class="mn-roll"><img src="{r}img/w4/TR-001_0.webp" alt=""><img src="{r}img/w4/TR-003_0.webp" alt=""><img src="{r}img/w4/TR-004_0.webp" alt=""><img src="{r}img/w4/TR-001_0.webp" alt=""></span><u></u></span><b class="mn-tap"></b></span>',
+ calc:'<span class="mn mn-c" aria-hidden="true"><img src="{r}img/ic/s/calc.webp" alt=""><span class="mn-bars"><strong dir="ltr">{n}</strong><u style="--w:92%"></u><u style="--w:46%"></u><u style="--w:64%"></u></span></span>',
+ work:'<span class="mn mn-w" aria-hidden="true"><img src="{r}img/ic/s/building.webp" alt=""><span class="mn-dots"><u></u><u></u><u></u><u></u></span><img class="mn-key" src="{r}img/ic/s/key.webp" alt=""></span>',
+ about:'<span class="mn mn-a" aria-hidden="true"><img src="{r}img/logo192.webp" alt=""></span>',
+ vid:'<span class="mn mn-v" aria-hidden="true"><img src="{r}img/learn/poster-{l}.webp" alt=""><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></b></span>'};
+const mini=k=>MINI[k].replace(/\{r\}/g,"").replace("{l}",L).replace("{n}","$418,900");
 let root=null,cur=null,back=null;
 const MAIN=()=>D.querySelector("main");
-/* the old layer fades away while the next one fades in, so the page never flashes */
-function wipe(){if(root){const o=root;root=null;o.classList.add("bye");setTimeout(()=>o.remove(),320)}if(cur){cancelAnimationFrame(cur.raf);removeEventListener("keydown",cur.key,true);D.removeEventListener("click",cur.guard,true);cur=null}const m=MAIN();if(m)m.classList.remove("lrn-out");D.documentElement.classList.remove("lrn-on")}
+const FULL=()=>`transform:translate(-30px,-30px);width:${innerWidth+60}px;height:${innerHeight+60}px;border-radius:40px`;
+/* the old layer leaves softly: the light opens over the whole page, the box sinks away */
+function wipe(){if(root){const o=root,h=o.querySelector(".lrn-hole");root=null;o.classList.add("bye");if(h&&o.classList.contains("on")){void h.offsetWidth;h.style.cssText=FULL()}setTimeout(()=>o.remove(),620)}if(cur){cancelAnimationFrame(cur.raf);removeEventListener("keydown",cur.key,true);D.removeEventListener("click",cur.guard,true);cur=null}const m=MAIN();if(m)m.classList.remove("lrn-out");D.documentElement.classList.remove("lrn-on")}
 function shut(){wipe();if(back&&back.focus)try{back.focus({preventScroll:true})}catch(e){}}
 /* ---------- guide chooser ---------- */
 function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_LEARN_VIDEO;
  root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
- const row=k=>`<button type="button" class="lrn-row${d[k]?" ok":""}" data-k="${k}"><i>${svg(k)}</i><span><b>${UI.l[k][0]}</b><small>${UI.l[k][1]}</small></span><em>${d[k]?svg("ok"):""}</em></button>`;
- root.innerHTML=`<div class="lrn-box" role="dialog" aria-modal="true" aria-label="${UI.h}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><h3>${doneK?UI.done:UI.h}</h3><p>${doneK?UI.dp:UI.p}</p>${V?`<a class="lrn-row vid" href="${window.FI_LEARN_PAGE}#video"><i>${svg("vid")}</i><span><b>${UI.vid[0]}</b><small>${UI.vid[1]}</small></span><em></em></a>`:""}${["site","calc","work"].map(row).join("")}<div class="lrn-f"><a href="${window.FI_LEARN_PAGE}">${UI.page}</a><button type="button" data-consult="">${UI.wa}</button></div></div>`;
- D.body.appendChild(root);
+ const row=k=>`<button type="button" class="lrn-row${d[k]?" ok":""}" data-k="${k}">${mini(k)}<span class="tx"><b>${UI.l[k][0]}</b><small>${UI.l[k][1]}</small></span><em>${d[k]?svg("ok"):""}</em></button>`;
+ root.innerHTML=`<div class="lrn-box" role="dialog" aria-modal="true" aria-label="${UI.h}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><h3>${doneK?UI.done:UI.h}</h3><p>${doneK?UI.dp:UI.p}</p><div class="lrn-g${V?"":" t3"}">${V?`<a class="lrn-row vid" href="${window.FI_LEARN_PAGE}#video">${mini("vid")}<span class="tx"><b>${UI.vid[0]}</b><small>${UI.vid[1]}</small></span><em></em></a>`:""}${["site","calc","work"].map(row).join("")}</div><div class="lrn-f"><a href="${window.FI_LEARN_PAGE}">${UI.page}</a><button type="button" data-consult="">${UI.wa}</button></div></div>`;
+ D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));
  root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")||e.target.closest("[data-consult]")){shut();return}const b=e.target.closest("[data-k]");if(b)tour(b.dataset.k)};
  const key=e=>{if(e.key==="Escape"){e.stopPropagation();shut()}else if(e.key==="Tab"){const f=[...root.querySelectorAll("button,a")],i=f.indexOf(D.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
  cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-row").focus({preventScroll:true})}
 /* ---------- guided part ---------- */
 const seen=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=="hidden"};
 const find=s=>{for(const q of s[1])for(const e of D.querySelectorAll(q))if(seen(e))return e;return null};
-const ease=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+const spring=a=>{const n=1-(1+a)*Math.exp(-a);return t=>t<=0?0:t>=1?1:(1-(1+a*t)*Math.exp(-a*t))/n},ease=spring(6.8),trail=spring(5.6),wait=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
 /* From step to step nothing jumps: the lit frame and the box glide to their next place while the page scrolls along with them.
    When a step needs another page (or another calculator tab), the page fades out, changes and fades in under the moving frame. */
 function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("lrn-on");const A=STEPS[k],T=TX[k];let i=-1,run=0,G=null,sh=null,from=null,t0=0,dur=1,goal=null,size="",tipH=0;
  root=D.createElement("div");root.className="lrn-t";root.setAttribute("translate","no");
- root.innerHTML=`<div class="lrn-hole"></div><div class="lrn-tip" role="dialog" aria-label="${UI.l[k][0]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><div class="lrn-in"><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div></div>`;
+ root.innerHTML=`<div class="lrn-hole"><i></i></div><div class="lrn-tip" role="dialog" aria-label="${UI.l[k][0]}" tabindex="-1"><div class="lrn-bar"><i></i></div><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><div class="lrn-in"><small></small><div aria-live="polite"><h4></h4><p></p></div><div class="lrn-nav"><button type="button" class="pv">${UI.prev}</button><button type="button" class="nx"></button></div></div></div>`;
  D.body.appendChild(root);const hole=root.firstChild,tip=root.lastChild,q=s=>tip.querySelector(s);
  const NAV=118,maxY=()=>Math.max(0,D.documentElement.scrollHeight-innerHeight),fixed=e=>!!e.closest("#nav,#fab,#mbar");
  /* where the frame and the box belong once the page has finished scrolling: [top,left,width,height,round, box left, box top] */
@@ -205,27 +214,28 @@ function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("l
   if(z==null)z=(l+x)/2-w/2;
   return[t,l,Math.max(0,x-l),b-t,Math.min(22,(b-t)/2),Math.max(12,Math.min(W-w-12,z)),y]}
  function paint(v){const s=v.map(n=>n.toFixed(1)).join();if(s===size)return;size=s;sh=v;hole.style.cssText=`transform:translate(${v[1]}px,${v[0]}px);width:${v[2]}px;height:${v[3]}px;border-radius:${v[4]}px`;tip.style.transform=`translate(${v[5]}px,${v[6]}px)`}
- function loop(now){if(!cur)return;cur.raf=requestAnimationFrame(loop);if(G==null)return;const e=find(A[G]);if(!e)return;const f=(now-t0)/dur,k=ease(f);
+ function loop(now){if(!cur)return;cur.raf=requestAnimationFrame(loop);if(G==null)return;const e=find(A[G]);if(!e)return;if(!sh)return;const f=(now-t0)/dur,k=ease(f),k2=trail(Math.max(0,f-.045)/.955);
   if(goal!=null){if(f>=1){if(cur.s0!=null)scrollTo(0,goal);goal=null;cur.s0=null}else if(cur.s0!=null)scrollTo(0,cur.s0+(goal-cur.s0)*k)}
-  const v=spot(e);paint(from&&f<1?v.map((n,j)=>from[j]+(n-from[j])*k):v)}
+  const v=spot(e);paint(from&&f<1?v.map((n,j)=>from[j]+(n-from[j])*(j<5?k:k2)):v)}
  function text(){const o=tip.offsetHeight;q("small").textContent=`${UI.l[k][0]} · ${num(i+1)} ${UI.of} ${num(A.length)}`;q("h4").textContent=T[i][0];q("p").textContent=T[i][1];q(".nx").textContent=i===A.length-1?UI.end:UI.next;q(".pv").disabled=!i;q(".lrn-bar i").style.width=(i+1)/A.length*100+"%";
   tip.style.height="auto";tipH=tip.offsetHeight;if(sh){tip.style.height=o+"px";void tip.offsetHeight}tip.style.height=tipH+"px"}
  async function show(n){if(n<0)return;if(n>=A.length){LS.done(k);const b=D.getElementById("lrnTab");if(b)b.classList.remove("new");menu(k);S.calc({restore:1});return}
-  const my=++run,dir=n>=i?1:-1,s=A[n],page=!cur.pg||s[0]!==cur.pg||(s[4]&&s[4]!==cur.tab),first=!sh,ok=()=>my===run&&cur;i=n;
-  tip.classList.add("sw");const m=MAIN(),fade=page||R;if(fade){m.classList.add("lrn-out");G=null;goal=null}
-  await wait(first?60:fade?230:140);for(let c=0;fade&&c<20&&+getComputedStyle(m).opacity>.03;c++)await wait(30);if(!ok())return;
+  const my=++run,dir=n>=i?1:-1,s=A[n],page=!cur.pg||s[0]!==cur.pg||(s[4]&&s[4]!==cur.tab),first=G==null&&!sh,ok=()=>my===run&&cur;i=n;
+  tip.classList.add("sw");const m=MAIN(),fade=page&&!(first&&!s[3]&&find(s));if(fade){m.classList.add("lrn-out");G=null;goal=null}
+  await wait(first?60:fade?300:190);for(let c=0;fade&&c<20&&+getComputedStyle(m).opacity>.03;c++)await wait(30);if(!ok())return;
   if(page){if(s[0]!==cur.pg)S.go(s[0]);cur.pg=s[0];if(s[4])cur.tab=s[4]}if(s[3])s[3]();
   let e=null;for(let c=0;c<25&&!(e=find(s));c++){await wait(80);if(!ok())return}
   if(!e)return show(n+dir);
   await frame();await frame();if(!ok())return;
   text();const r=e.getBoundingClientRect(),H=innerHeight;let to=null;
   if(!fixed(e)){const room=innerWidth<900?H-tipH-30:H-40,want=r.height<room-NAV?NAV+(room-NAV-r.height)/2.5:NAV;to=Math.min(maxY(),Math.max(0,Math.round(scrollY+r.top-want)))}
-  const far=to==null?0:Math.abs(to-scrollY);from=sh;goal=to;cur.s0=null;
+  const far=to==null?0:Math.abs(to-scrollY); /* the first step: the light closes in from the whole page */
+  if(first){const v=spot(e);paint([-30,-30,innerWidth+60,innerHeight+60,40,v[5],Math.min(v[6]+46,innerHeight-tipH-4)])}from=sh;goal=to;cur.s0=null;
   if(to!=null){if(fade){scrollTo(0,to)}else cur.s0=scrollY}
-  dur=first||R?1:fade?750:Math.min(1100,620+far*.45);t0=performance.now();G=n;
+  dur=first?1300:fade?1150:Math.min(1500,980+far*.45);t0=performance.now();G=n;
   if(fade)m.classList.remove("lrn-out");
   if(first)root.classList.add("on");
-  await wait(first?0:dur*.35);if(!ok())return;tip.classList.remove("sw");tip.focus({preventScroll:true})}
+  hole.classList.remove("hit");await wait(first?320:90);if(!ok())return;tip.classList.remove("sw");tip.focus({preventScroll:true});await wait(dur*.62);if(ok())hole.classList.add("hit")}
  addEventListener("resize",function f(){if(!root||!root.contains(tip)){removeEventListener("resize",f);return}tip.style.height="auto";tipH=tip.offsetHeight;tip.style.height=tipH+"px"});
  const quit=()=>{shut();S.calc({restore:1})};
  const key=e=>{const f=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.nodeName);if(e.key==="Escape"){e.stopPropagation();quit()}else if(!f&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const fw=(e.key==="ArrowRight")!==(D.documentElement.dir==="rtl");show(fw?i+1:i-1)}};
