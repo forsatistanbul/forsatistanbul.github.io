@@ -3,7 +3,7 @@
 window.FIAI_MAKE=C=>{"use strict";
 const A=window.FIAI,{esc,P,money,R,SET}=C;const OFF=()=>(C.offices?C.offices():[]).map(([t,a])=>`<p><b>${esc(t)}:</b> ${esc(a)}</p>`).join("");/* support messages carry the visitor's own spelling */let WAQ=["",""];const wa=s=>C.wa(WAQ[0]&&WAQ[0]!==WAQ[1]?String(s).split(WAQ[0]).join(WAQ[1]):s);
 const YEAR=new Date().getFullYear();
-const NUM26={card:"۹۶۴ لیر",imei:"۵۴٬۲۵۸ لیر",wp:"۱۲٬۵۷۴ لیر",gss:"۷٬۹۲۷ لیر",rent:"تا ۵۸٬۰۰۰ لیر در سال"};
+const NUM26={card:"۹۶۴ لیر",res:"۸۰ دلار",visa:"۹٬۳۷۶ لیر",imei:"۵۴٬۲۵۸ لیر",wp:"۱۲٬۵۷۴ لیر",gss:"۷٬۹۲۷ لیر",rent:"تا ۵۸٬۰۰۰ لیر در سال"};
 const fill=s=>s.replace(/\{\{gain\}\}/g,"۱۵۰ هزار لیری (رقم ۲۰۲۶)").replace(/\{\{(\w+)\}\}/g,(_,k)=>"سال ۲۰۲۶، "+NUM26[k]+(YEAR>2026?" (رقم امسال بالاتر است)":""));
 
 /* ---------- text ---------- */
@@ -118,24 +118,105 @@ A.F.co=A.F.CO;
 
 /* ---------- small helpers ---------- */
 const fa=x=>String(x).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]),grp=n=>fa(Math.round(n).toLocaleString("en-US")).replace(/,/g,"٬");
-const M={t:null,f:null,seen:{},code:null,budget:0,phone:"",sup:0};
+const M={t:null,f:null,sub:null,seen:{},code:null,budget:0,phone:"",sup:0};
 const para=s=>`<p>${s}</p>`;
 const supBtns=q=>`<div class="ai-act"><a class="b1" href="${wa("سلام، "+(q?"سؤالم این است: "+q:"برای مشاوره پیام می‌دهم."))}" target="_blank" rel="noopener">واتساپ پشتیبانی</a></div>`;
 const srcLine=d=>{const s=A.src[d]||A.src[par(d)];return s?`<small class="ai-src">منبع رسمی: <a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a> · بررسی‌شده در ${A.checked}</small>`:""};
-const NEXT={IK:["docs","cost","duration","deadline"],DE:["docs","costsplit","mistake","lawyer"],CZ:["docs","duration","famsep","mistake"],WO:["docs","wcost","duration","wrej"],AP:["deadline","docs","findlaw","alt"],SV:["docs","fee","online","abroad"]};
+const NEXT={IK:["docs","cost","duration","deadline"],DE:["docs","costsplit","mistake","lawyer"],CZ:["cost","docs","duration","famsep","deadline"],WO:["docs","wcost","duration","wrej"],AP:["deadline","docs","findlaw","alt"],SV:["docs","fee","online","abroad"]};
 const NQ={docs:"چه مدارکی لازم است؟",cost:"هزینه‌اش چقدر است؟",wcost:"هزینه‌اش با کیست؟",fee:"هزینه دارد؟",costsplit:"هزینه‌های جانبی‌اش چیست؟",duration:"چقدر طول می‌کشد؟",deadline:"تا کی مهلت دارم؟",mistake:"رایج‌ترین اشتباه چیست؟",lawyer:"کی وکیل لازم است؟",famsep:"برای همسر و بچه‌ها چی؟",wrej:"اگر رد شود چه کنم؟",findlaw:"چطور وکیل پیدا کنم؟",alt:"راه دیگری هم هست؟",online:"آنلاین می‌شود؟",abroad:"از ایران چه کاری می‌شود کرد؟"};
 const NQK={};Object.keys(NQ).forEach(k=>NQK[norm(NQ[k])]=k);
 const GEN=["با ۴۰۰ هزار دلار پاسپورت می‌گیرم؟","کدام محله برای خرید بهتر است؟","هزینهٔ زندگی در استانبول","صحبت با پشتیبانی"];
-function chipsFor(t,f){const p=par(t.d);let c=(NEXT[p]||[]).filter(k=>k!==f&&k!==M.f).slice(0,3).map(k=>NQ[k]);
+/* Follow-up buttons name their subject («هزینهٔ پاسپورت چقدر است؟»), so a button pressed later still means the same thing. */
+const SNAME=t=>t.d==="citz"?"پاسپورت":t.d==="prop"?"اقامت ملکی":t.d==="work"?"مجوز کار":t.d==="deal"||t.d==="cost"||t.t==="مراحل خرید خانه"?"خرید خانه":"";
+const NQS={docs:n=>`مدارک ${n} چیست؟`,cost:n=>`هزینهٔ ${n} چقدر است؟`,costsplit:n=>`هزینهٔ ${n} چقدر است؟`,duration:n=>`${n} چقدر طول می‌کشد؟`,deadline:n=>`مهلت‌های ${n} چیست؟`,mistake:n=>`اشتباه رایج در ${n} چیست؟`,famsep:n=>`${n} برای همسر و فرزند`,lawyer:n=>`برای ${n} کی وکیل لازم است؟`,wcost:n=>`هزینهٔ ${n} با کیست؟`};
+const CHIP=new Map();
+function chipsFor(t,f){const p=par(t.d),nm=SNAME(t);let c=(NEXT[p]||[]).filter(k=>k!==f&&k!==M.pf).slice(0,3).map(k=>{if(!nm||!NQS[k])return NQ[k];const x=NQS[k](nm);CHIP.set(norm(x),{t,k:k==="costsplit"?"cost":k});return x});
  const m=t.i.match(/^(\d+)-(\d)$/);if(m&&t.d!=="co"){const s=A.T.find(x=>x.i===m[1]+"-"+(m[2]%5+1));if(s)c.push(s.t)}
  if(t.d==="gen"||t.d==="co"||!c.length)c=GEN.filter(x=>!x.includes("پشتیبانی")||t.d!=="co");return c}
 
+/* ---------- subject of the conversation ----------
+   M.sub is what the visitor is talking about: cz = passport by property, ik = residence, buy = buying a home.
+   It only moves when the visitor names another subject, so «هزینه‌اش؟» or «برای بچم چی؟» in a passport talk stays about the passport. */
+const PASSDOC=/(پاسپورتم|پاسپورت (ایران\S*|فعلی|قبلی|قدیم\S*|جدید|بچم)|اعتبار|انقضا|منقضی|تموم|گم( |$)|گم شد|دزد|سرقت|تعویض|عوض|بدون پاسپورت|عکس پاسپورت|شماره پاسپورت|کپی)/;
+const named=n=>{const c=/(شهروندی|تابعیت|سیتیزن|citizenship)/.test(n)||/(پاسپورت|گذرنامه|passport)/.test(n)&&!PASSDOC.test(n),i=/(اقامت|کیملیک|کملیک|ایکامت|ikamet)/.test(n)&&!/اقامت سرمایه/.test(n);return c&&i?"both":c?"cz":i?"ik":null};
+const RT={cz:"شهروندی با خرید ملک",ik:"اقامت ترکیه",buy:"مراحل خرید خانه",work:"کار در ترکیه"},root=k=>byTitle(RT[k]);
+const subT=t=>t.d==="citz"?"cz":t.d==="citg"?"cg":par(t.d)==="IK"?"ik":par(t.d)==="DE"?"buy":t.d==="gen"?(/(پاسپورت|شهروندی|سربازی|E-2|ارزیابی کمتر)/.test(t.t)?"cz":t.t===RT.buy||t.t==="هزینه‌های جانبی خرید"?"buy":/اقامت/.test(t.t)?"ik":null):t.d==="co"?null:t.d;
+/* topic that a short follow-up belongs to */
+const anchor=()=>{const t=M.t;if(!t)return null;if(t.d==="gen"||t.d==="co"){const k=subT(t)||(t.d==="co"?M.sub:null);if(RT[k]&&t!==root(k))return root(k)}return t};
+const LOCK=new Set(["prop","minor","fam","app","track","card","money","trans","photo","name","chg","fee","renew","track"]);
+const tag=t=>`<p class="ai-tp">دربارهٔ: ${t.d==="citz"&&!/^27-/.test(t.i)?"پاسپورت ترکیه با خرید ملک":esc(t.t)}</p>`;
+
+/* ---------- cost: the whole picture first, with the same numbers as the site's calculator ---------- */
+const usd0=v=>grp(Math.round(v/100)*100)+" دلار";
+function side(p,val){const c=SET.costs||{},tl=v=>R.try?v/R.try:0,o=(val?+c.val||1500:0)+(+c.notary||700)+(tl(+c.fund||0)||650)+(tl(+c.dask||0)||50);return{tapu:p*.04,oth:o,all:p*1.04+o}}
+const PERS=()=>`<ul class="ai-l"><li>عوارض اقامت ایرانی‌ها برای ۱۲ ماه: حدود ۸۰ دلار</li><li>کارت اقامت: ${NUM26.card}</li><li>ویزای تک‌ورود، فقط بار اول و برای کسی که بدون ویزا آمده: ${NUM26.visa}</li><li>بیمهٔ درمان، ترجمه و نوتر: بسته به سن و مدارک</li></ul>`;
+const costBtns=t=>`<div class="ai-act"><a class="b2" href="#calc">ماشین‌حساب هزینه</a><a class="b1" href="${wa("سلام، برآورد دقیق هزینهٔ "+t+" را می‌خواهم.")}" target="_blank" rel="noopener">برآورد دقیق در واتساپ</a></div>`;
+function costCard(t){const d=t.d,y=YEAR>2026?" (تعرفهٔ ۲۰۲۶؛ امسال بالاتر است)":" (تعرفهٔ ۲۰۲۶)";
+ if(d==="citz"&&/^27-/.test(t.i))return para(t.i==="27-3"?"هزینهٔ اصلی این مسیر، حقوق و بیمهٔ دست‌کم ۵۰ کارمند است و عدد ثابتی ندارد.":"اصل هزینه، سرمایهٔ دست‌کم <b>۵۰۰ هزار دلار</b> است که باید ۳ سال نگه دارید.")+para("ترجمه و تأیید مدارک، وکیل، اقامت سرمایه‌گذار و پاسپورت هر نفر هم جداست. مسیر ملک از ۴۰۰ هزار دلار شروع می‌شود.")+costBtns("پاسپورت با سرمایه‌گذاری");
+ const own=M.budget||0;
+ if(d==="citz"){const p=Math.max(4e5,own),c=side(p,1);return para("هزینهٔ پاسپورت، اول از همه خود ملک است: دست‌کم <b>۴۰۰ هزار دلار</b>. "+(p>4e5?"با بودجهٔ شما:":"کمترین حالت:"))+`<ul class="ai-l"><li>قیمت ملک: ${usd0(p)}</li><li>عوارض سند (تاپو) ۴٪: ${usd0(c.tapu)}</li><li>ارزیابی، ترجمه، ثبت و بیمهٔ زلزله: حدود ${usd0(c.oth)}</li><li><b>جمع تقریبی: ${usd0(c.all)}</b></li></ul>`+para("کمیسیون مشاور املاک، وکیل و هزینهٔ دولتی اقامت و پاسپورت هر نفر جداست. برای همین حدود ۶ تا ۸٪ بالاتر از قیمت ملک کنار بگذارید.")+costBtns("پاسپورت")}
+ if(d==="prop"){const p=own>=2e5&&own<4e5?own:2e5,c=side(p,1);return para("هزینهٔ اقامت ملکی دو بخش دارد.")+para("<b>۱) خرید ملک، دست‌کم ۲۰۰ هزار دلار:</b>")+`<ul class="ai-l"><li>قیمت ملک: ${usd0(p)}</li><li>عوارض سند (تاپو) ۴٪: ${usd0(c.tapu)}</li><li>ارزیابی، ترجمه، ثبت و بیمهٔ زلزله: حدود ${usd0(c.oth)}</li><li><b>جمع تقریبی: ${usd0(c.all)}</b>، بدون کمیسیون و وکیل</li></ul>`+para("<b>۲) خود اقامت، برای هر نفر"+y+":</b>")+PERS()+para("اگر اقامتتان با ملک نیست (مثلاً تحصیل)، بخش اول را ندارید و عوارض هم فرق می‌کند.")+costBtns("اقامت ملکی")}
+ if(d==="val")return para("قیمت گزارش را شرکت ارزیاب می‌گوید و به متراژ و نوع ملک بستگی دارد. در ماشین‌حساب سایت، تقریبی "+usd0((SET.costs||{}).val||1500)+" حساب شده است.");
+ if(["deal","cost","pay"].includes(d)&&!/^29-[2-5]$/.test(t.i)||t.t===RT.buy||t.t==="هزینه‌های جانبی خرید"){const p=own>=3e4?own:4e5,c=side(p,1);return para(`به‌جز قیمت ملک، این‌ها را هم حساب کنید. نمونه برای ملک ${usd0(p)}:`)+`<ul class="ai-l"><li>عوارض سند (تاپو) ۴٪: ${usd0(c.tapu)}</li><li>ارزیابی، ترجمه، ثبت و بیمهٔ زلزله: حدود ${usd0(c.oth)}</li><li><b>جمع با قیمت ملک: ${usd0(c.all)}</b></li></ul>`+para("کمیسیون (سقف قانونی خریدار ۲٪ به‌اضافهٔ مالیات) و وکیل جداست. روی هم حدود ۶ تا ۸٪ کنار بگذارید.")+costBtns("خرید ملک")}
+ return null}
+
+/* ---------- family, for the subject in hand ---------- */
+const FAMR=/(همسر|شوهر|خانمم|خانومم|(^| )زن(م|ت)?( |$)|بچه|بچم|بچت|فرزند|پسر|دختر|خانواده|خانوادم|پدر|مادر|والدین|مامان|بابا)/;
+function famAns(k,n){const par2=/(پدر|مادر|والدین|مامان|بابا)/.test(n)&&!/(بچه|بچم|فرزند|پسر|دختر)/.test(n),m=n.match(/(\d{1,2}) ?سال/),g=m?+m[1]:0,kid=/(بچه|بچم|فرزند|پسر|دختر)/.test(n),sp=/(همسر|شوهر|خانمم|خانومم|زن)/.test(n),big=g>=18||/(بالای|بزرگ ?تر از) (18|هجده)|بزرگسال/.test(n),docs=/(مدارک|مدرک)/.test(n),t=root(k);let h;
+ if(k==="cz"){
+  if(par2)h=para("پدر و مادر در پروندهٔ پاسپورت شما نیستند. اگر پاسپورت می‌خواهند، باید خودشان ملکی از ۴۰۰ هزار دلار بخرند.");
+  else if(kid&&big)h=para(`فرزند ${g?fa(g)+" ساله":"بالای ۱۸ سال"} همراه پروندهٔ پاسپورت شما نیست، مگر وابستگی‌اش (مثلاً به‌خاطر بیماری) رسمی ثابت شود. راه خودش: ملک جدا، تحصیل یا کار.`);
+  else h=para((kid&&!sp?"فرزند زیر ۱۸ سال":sp&&!kid?"همسر قانونی شما":"همسر و فرزندان زیر ۱۸ سال")+(kid&&!sp||sp&&!kid?" در همان پروندهٔ شما پاسپورت ترکیه می‌گیرد":" در همان پروندهٔ شما پاسپورت ترکیه می‌گیرند")+" و خرید ملک جدا لازم نیست.")
+   +para(docs||1?"مدارک: پاسپورت، "+(kid||!sp?"شناسنامه":"")+(sp&&kid||!sp&&!kid?" و سند ازدواج":sp?"سند ازدواج":"")+" با ترجمه و تأیید رسمی."+(kid||!sp?" اگر والد دیگر در پرونده نیست، رضایت او یا حکم حضانت هم لازم است.":""):"")
+   +(kid||!sp?para(g>=15&&g<18?`با ${fa(g)} سال، زمان مهم است؛ پرونده باید پیش از ۱۸ سالگی ثبت شود.`:"فرزند بالای ۱۸ سال مسیر جدا دارد."):"")}
+ else{
+  if(par2)h=para("پدر و مادر با ملک شما اقامت نمی‌گیرند. راه معمول: خرید ملک به نام خودشان یا اقامت کوتاه‌مدت جدا.");
+  else if(kid&&big)h=para("فرزند بالای ۱۸ سال با ملک شما اقامت نمی‌گیرد. راه خودش: تحصیل، ملک به نام خودش یا کار.");
+  else h=para("اقامت "+(kid&&!sp?"فرزند زیر ۱۸ سال":sp&&!kid?"همسر":"همسر و فرزندان زیر ۱۸ سال")+" ممکن است، ولی با سند شما خودکار نیست. دو راه معمول:")+`<ul class="ai-l"><li>در همان سند سهم داشته باشند.</li><li>اقامت خانوادگی بگیرند؛ شرطش درآمد، بیمه، خانهٔ مناسب و معمولاً یک سال سابقهٔ اقامت شماست.</li></ul>`+para("رویهٔ استان‌ها فرق دارد؛ پیش از خرید از مشاور بپرسید. در مسیر پاسپورت (ملک ۴۰۰ هزار دلاری)، همسر و فرزندان زیر ۱۸ سال همراه شما هستند.")}
+ M.t=t;M.pf=M.f;M.f="famsep";return{h:(k==="cz"?tag(t):`<p class="ai-tp">دربارهٔ: اقامت ترکیه</p>`)+h+srcLine(k==="cz"?"citz":"prop"),chips:chipsFor(t,"famsep"),topic:t.i,facet:"famsep"}}
+
+/* ---------- short messages that only make sense inside the conversation ---------- */
+const WHICH=f=>{CH.pend=f;return{h:para("دربارهٔ کدام کار می‌پرسید؟ جوابش برای هر کدام فرق دارد."),chips:[RT.cz,RT.ik,RT.buy,RT.work]}};
+const SW=/^(?:(?:خب|حالا|اوکی|نه|ولی|پس|و) )*(برگردیم (?:به|سر)|برگرد به|بریم سراغ|درباره|راجع به|در مورد|منظورم|برای|واسه)? ?(پاسپورت|شهروندی|تابعیت|اقامت ملکی|اقامت|کیملیک|خرید خانه|خرید خونه|خرید ملک|مجوز کار)(?: ترکیه)?(?: (?:با|از راه) (?:خرید )?(?:ملک|خانه|خونه))?((?: (?:بود|چی|چیه|چطور|چی میشه|رو میگم|رو گفتم|منظورمه|میخوام|هست|است|نه اقامت|نه پاسپورت))*)$/;
+const BARE=[["cost",/^(?:(?:خب|پس|حالا|کلا|جمعا|روی هم|تقریبا) )*(چقدر|چقد|چقدره|چنده|چند|چند دلار|قیمتش|پولش|خرجش|هزینش|هزینه|هزینهاش|چقدر پول|چقد پول|چه قدر|چه قدر پول|کلا چقدر)(?: (?:میشه|میخواد|لازمه|لازم دارم|باید بدم|درمیاد|در میاد|آب میخوره|است|هست|چقدر|چقدره|چنده|دقیقا|کلا|جمعا|تقریبا|روی هم))*$/],
+ ["duration",/^(?:(?:خب|پس|حالا) )*(چند وقت|چند وقته|چند وقتش|چند ماه|چند ماهه|چند روز|چند روزه|چقدر زمان|چقدر طول|زمانش|مدتش|کی|چه مدت)(?: (?:میشه|میکشه|طول|میخواد|میبره|میدن|میگیرم|آماده میشه|چقدره|است|دقیقا))*$/],
+ ["deadline",/^(?:(?:خب|پس|حالا) )*(مهلت|مهلتش|مهلتم|آخرین مهلت|آخرین مهلتش|تا کی|تا چه وقت|تا چند وقت|فرصتش)(?: (?:تا|کی|کیه|چیه|چقدر|چقدره|چنده|مهلت|وقت|فرصت|دارم|داریم|داره|دارد|هست|است))*$/],
+ ["docs",/^(?:(?:خب|پس|حالا) )*(مدارک|مدرک|مدارکش|مدارکم|مدارک لازم|چه مدارکی|چه مدرکی|چی لازمه|چی باید بیارم|چی لازم دارم)(?: (?:چیه|چی|چیا|میخواد|لازمه|چی میخواد|چی لازمه|بگو|لازم دارم|باید بیارم))*$/],
+ ["start",/^(?:(?:خب|پس|حالا) )*(از کجا شروع کنم|چجوری شروع کنم|چطور شروع کنم|مراحلش|مراحلش چیه|چیکار کنم|چیکار باید بکنم|قدم اول|قدم اول چیه|چجوری اقدام کنم|چطور اقدام کنم)$/],
+ ["main",/^(?:(?:خب|پس|حالا) )*(شرایطش|شرایط|شرایطش چیه|شرایط چیه|شرطش چیه|شرطاش چیه|چجوریه|چطوریه)$/]];
+const SUBW=new Set(["پاسپورت","شهروندی","اقامت","کیملیک","ترکیه","گرفتن","کارت"]);
+function ctx(q,n){const ch=CHIP.get(n);
+ if(ch){if(ch.k==="famsep")return famAns(ch.t.d==="citz"?"cz":"ik","");return compose(ch.t,ch.k,q)}
+ if(byTitle(q.trim()))return null;
+ let m=n.match(SW);
+ if(m&&(m[1]||m[3]||CH.use)&&!(m[1]&&/^(برای|واسه)$/.test(m[1])&&CH.wiz)){const w=m[2],k=/^(پاسپورت|شهروندی|تابعیت)$/.test(w)?"cz":/^(اقامت|کیملیک)/.test(w)?"ik":/^خرید/.test(w)?"buy":"work",keep=M.f&&!/برگرد|بریم|میخوام/.test(n)&&(/(چی|چطور|بود|میگم|گفتم|منظور|نه اقامت|نه پاسپورت)/.test(n)||m[1]&&/^(برای|واسه)$/.test(m[1]))&&!/(چیه)$/.test(n);
+  const f=CH.use||(keep?M.f:null);CH.use=null;if(f==="famsep"&&(k==="cz"||k==="ik"))return famAns(k,"");return compose(root(k),f,q)}
+ for(const[f,x]of BARE)if(x.test(n)){const t=anchor();if(!t||t.d==="gen"&&t!==root("buy"))return f==="main"&&!t?null:!t||M.t.d==="gen"&&!M.sub?(f==="cost"&&!t||f==="docs"&&!t||t?WHICH(f):f==="duration"?WHICH(f):null):compose(RT[M.sub]?root(M.sub):t,f==="main"?null:f,q);return compose(t,f==="main"?null:f,q)}
+ const nm=named(n),D=detect(n),len=n.split(" ").length;
+ if(D.tpl)return null;
+ /* relatives in a passport or residence talk */
+ const k=nm==="cz"||nm==="ik"?nm:nm?null:M.sub==="cz"||M.sub==="ik"?M.sub:null;
+ if(k&&FAMR.test(n)&&len<=(nm?8:10)&&!/(مدرسه|مهد|دانشگاه|تحصیل|سرباز|دنیا|نوزاد|باردار|حامله|طلاق|حضانت|ازدواج|بیمه|کار (کنه|کند|میکنه)|فوت|مرد( |$)|دانشجو|شاغل|مجوز|دوم|سابق|به نام|به اسم|اسم|حساب|سند|هزینه|چقدر|خرج|زندگی|ترک( |$)|تمدید|بدون|ناپدری|خوانده)/.test(n))return famAns(k,n);
+ if(k&&FAMR.test(n)&&len<=8&&/(هزینه|چقدر|خرج)/.test(n)&&!/(مدرسه|زندگی|دانشگاه|بیمه|طول|دلار|هزار)/.test(n)){const x=compose(root(k),"cost",q);x.h+=para(k==="cz"?"برای همسر و فرزندان زیر ۱۸ سال ملک جدا لازم نیست؛ فقط ترجمهٔ مدارک و هزینهٔ دولتی اقامت و پاسپورت هر نفر اضافه می‌شود.":"هزینهٔ بخش دوم برای هر عضو خانواده جداست.");return x}
+ /* relatives in a buying talk: passport and residence differ, so ask */
+ if(!nm&&M.sub==="buy"&&FAMR.test(n)&&len<=6&&!/(مدرسه|مهد|دانشگاه|تحصیل|سرباز|نوزاد|باردار|طلاق|حضانت|ازدواج|بیمه|کار |فوت|دانشجو|مجوز|نام|اسم|حساب|سند|هزینه|چقدر|خرج|زندگی|مدارک|خرید|بخر)/.test(n))return WHICH("famsep");
+ /* «هزینهٔ پاسپورت چقدره», «مدارک اقامت»: subject and side are both named */
+ if((nm==="cz"||nm==="ik")&&D.f&&D.f!=="passport"&&len<=7&&!/(رد|وکیل|سرمایه|بدون|خانوادگی|دانشجو|تحصیل|کار|ازدواج|توریست|گردشگری|بلندمدت|بلند مدت|تمدید|المثنی|گم)/.test(n)){const o=qtok(D.rest);if(!o.unk.length&&o.o.every(w=>SUBW.has(w))){const t=M.t&&nm==="ik"&&par(M.t.d)==="IK"?M.t:root(nm);return compose(t,D.f,q)}}
+ return null}
+
 /* ---------- answer for a topic ---------- */
-function compose(t,f,q){const again=M.t===t;M.t=t;M.f=f;
+function compose(t,f,q){if(!f&&CH.use&&t.d!=="co"){f=CH.use;CH.use=null}
+ const nq=norm(q||""),ex=named(nq),side1=!f&&M.sub==="cz"&&!ex&&LOCK.has(t.d)&&nq!==norm(t.t),again=M.t===t;
+ /* a residence detail inside a passport talk is answered and named, but the talk stays on the passport */
+ if(side1)return{h:`<p class="ai-tp">این بخش دربارهٔ اقامت است، نه پروندهٔ پاسپورت</p>`+para(fill(t.a))+srcLine(t.d),chips:chipsFor(M.t&&M.t.d==="citz"?M.t:root("cz"),null),topic:t.i,facet:null};
+ if(again&&f&&t.d==="gen"){const k=subT(t);if(RT[k]&&root(k)!==t)return compose(root(k),f,q);if(f!=="cost"||!costCard(t))return WHICH(f)}
+ M.t=t;M.pf=M.f;M.f=f;
  if(t.d==="co"){M.sup++;const x=f&&A.F.CO[f];const pick=x&&!(f==="price"&&/^98-/.test(t.i));return{h:para(pick?x:t.a)+(pick&&!["start","iran","farsi","chat","whoin"].includes(f)?"":"")+supBtns(q),chips:chipsFor(t,f),topic:t.i,facet:f}}
+ if(f==="cost"&&t.d!=="co"){const c=costCard(t);if(c)return{h:tag(t)+c+(t.d==="gen"?"":srcLine(t.d)),chips:chipsFor(t,f),topic:t.i,facet:f}}
  if(t.d==="gen")f=null;const ft=f&&facet(t.d,f),p=par(t.d),urgent=t.u||f==="urgent"||p==="AP";let h="";
  if(urgent&&f!=="urgent"&&!M.seen.u){h+=`<p class="ai-urg">⏱ ${t.d==="over"?"هر روز تأخیر، کار را سخت‌تر می‌کند. همین امروز با خط ۱۵۷ (فارسی هم دارد) یا وکیل مهاجرت صحبت کنید.":t.d==="prot"||t.d==="fam"?"اگر در خطر هستید، اول با ۱۱۲ تماس بگیرید. برای پرونده هم با وکیل یا خط ۱۵۷ (فارسی هم دارد) صحبت کنید.":"این موضوع مهلت دارد. تاریخ ابلاغ را همین حالا یادداشت کنید و اول با وکیل مهاجرت یا خط ۱۵۷ (فارسی هم دارد) صحبت کنید."}</p>`;M.seen.u=1}
  else if(!urgent)M.seen.u=0;
+ if(ft&&again)h+=tag(t);
  if(ft&&ft!==t.a)h+=para(fill(ft));
  h+=ft&&again?"":ft?`<p class="ai-core"><b>${esc(t.t)}:</b> ${fill(t.a)}</p>`:para(fill(t.a));
  h+=t.d==="gen"?"":srcLine(t.d);
@@ -216,7 +297,7 @@ function calc(q,n,am){
  m=n.match(/(\d{1,3}) روز.{0,20}(موندم|بودم|مانده ام|ماندم|استفاده)/);
  if(m&&/(چند|چقدر|دیگه|باقی|میتونم)/.test(n)&&!/(جریمه|غیر ?قانونی|اضافه)/.test(n)){const d=+m[1];return{h:para(d<90?`اگر این ${fa(d)} روز در ۱۸۰ روز اخیر بوده، حدود <b>${fa(90-d)} روز</b> دیگر بدون ویزا می‌توانید بمانید (سقف: ۹۰ روز در هر ۱۸۰ روز).`:`سقف ماندن بدون ویزا ۹۰ روز در هر ۱۸۰ روز است؛ با ${fa(d)} روز، این سهم تمام شده. اگر کارت یا درخواست اقامت ندارید، پیش از خروج با خط ۱۵۷ دربارهٔ جریمه صحبت کنید.`)+para("روز ورود و خروج هر دو حساب می‌شوند.")+srcLine("entry"),chips:["جمع سفرهای پراکنده","اضافه ماندن چه جریمه‌ای دارد؟"],topic:"calc"}}
  m=n.match(/(\d{1,2}) سال/);if(m&&/بیمه/.test(n)&&(+m[1]>=65||+m[1]<18))return{h:para(+m[1]>65?`بالای ۶۵ سال برای درخواست اقامت از ارائهٔ بیمهٔ خصوصی معاف است؛ پس با ${fa(m[1])} سال سن، نبودن بیمه مانع نیست. هزینهٔ درمان با خودتان می‌ماند.`:+m[1]<18?"زیر ۱۸ سال معمولاً از ارائهٔ بیمهٔ خصوصی برای کارت اقامت معاف است.":"معافیت بیمه برای «بالای ۶۵ سال» است. دربارهٔ خود ۶۵ سالگی پیش از ثبت درخواست از خط ۱۵۷ تأیید بگیرید.")+srcLine("ins"),chips:GEN.slice(0,3),topic:"calc"};
- m=n.match(/(\d{1,2}) سال/);if(m&&/(پسر|دختر|بچه|بچم|فرزند)/.test(n)&&/(پاسپورت|شهروندی|تابعیت|اقامت|با من|همراه)/.test(n)){const g=+m[1];M.t=byId("26-2");return{h:para(g>=18?`فرزند ${fa(g)} ساله همراه پدر و مادر حساب نمی‌شود؛ نه در پروندهٔ پاسپورت و نه در اقامت ملکی (سقف، زیر ۱۸ سال است). راه‌های خودش: تحصیل، خرید ملک جدا یا کار.`:g>=16?`تا وقتی زیر ۱۸ سال است همراه شما می‌آید، ولی با ${fa(g)} سال، زمان مهم است. پروندهٔ پاسپورت معمولاً ۸ تا ۱۲ ماه طول می‌کشد؛ زودتر سند و مدارکش را کامل کنید و پیش از خرید با وکیل روشن کنید سن در چه تاریخی حساب می‌شود.`:`بله، فرزند ${fa(g)} ساله (زیر ۱۸ سال) هم در پروندهٔ پاسپورت و هم در اقامت خانوادگی همراه پدر یا مادر است. شناسنامهٔ ترجمه و تأییدشده و رضایت والد دیگر لازم می‌شود.`)+srcLine("citz"),chips:[NQ.docs,"دانشگاه","زمان گرفتن پاسپورت"],topic:"calc"}}
+ m=n.match(/(\d{1,2}) سال/);if(m&&/(پسر|دختر|بچه|بچم|فرزند)/.test(n)&&/(پاسپورت|شهروندی|تابعیت|اقامت|با من|همراه)/.test(n)){const g=+m[1];M.t=byId("26-2");return{h:para(g>=18?`فرزند ${fa(g)} ساله همراه پروندهٔ پدر و مادر حساب نمی‌شود (سقف، زیر ۱۸ سال است). راه‌های خودش: تحصیل، خرید ملک جدا یا کار.`:g>=16?`تا وقتی زیر ۱۸ سال است همراه شما می‌آید، ولی با ${fa(g)} سال، زمان مهم است. پروندهٔ پاسپورت معمولاً چند ماه تا حدود یک سال طول می‌کشد؛ زودتر سند و مدارکش را کامل کنید و پیش از خرید با وکیل روشن کنید سن در چه تاریخی حساب می‌شود.`:`بله، فرزند ${fa(g)} ساله (زیر ۱۸ سال) در پروندهٔ پاسپورت همراه پدر یا مادر است. برای اقامت، شرط‌های جدا دارد. شناسنامهٔ ترجمه و تأییدشده و رضایت والد دیگر لازم می‌شود.`)+srcLine("citz"),chips:[NQ.docs,"دانشگاه","زمان گرفتن پاسپورت"],topic:"calc"}}
  const big=mon.map(a=>[toUsd(a),a.c]).filter(v=>v[0]>=2e4||v[0]>200&&v[1]&&v[1]!=="usd").map(v=>v[0])[0]||0;
  if(big&&(/(خانه|خونه|ملک|آپارتمان|واحد).{0,40}(اقامت|پاسپورت|شهروندی)/.test(n)&&!/(ارزیابی|رهن|سپرده|سهم|شریک|مشترک)/.test(n)||/(بودجه|پول|سرمایه|پس انداز|دارم|داریم)/.test(n)&&!/(سپرده|بیعانه|جریمه|حقوق|درآمد|اجاره|شرکت|سند\S* )/.test(n)||/(با|واسه|برای) .{0,30}(چی|چه|کجا|میشه|میتونم|پاسپورت|شهروندی|اقامت)/.test(n)&&!/(سپرده|سند زد|ارزیابی|شرکت|اوراق|صندوق|۱۵۰|سرمایه گذاری)/.test(n))){M.budget=big;
   M.t=big>=4e5?byTitle("شهروندی با خرید ملک"):byTitle("اقامت ترکیه");const L=P.filter(p=>p.min&&p.min<=big*1.02);const nonusd=mon[0].c&&mon[0].c!=="usd";
@@ -270,7 +351,7 @@ function wizStep(q,n){const w=CH.wiz;if(!w)return null;
  const over=/(بالای|بیشتر|به بالا)/.test(n),range=v.length>1||/^تا /.test(n);M.budget=b;const L=P.filter(p=>p.min&&(over||p.min<=b*1.02));
  const nm={cz:"پاسپورت",ik:"اقامت",inv:"سرمایه‌گذاری",live:"زندگی"}[g];let s;
  if(g==="cz")s=b>4e5||b===4e5&&!range?"برای پاسپورت از راه ملک، بودجهٔ شما به حد ۴۰۰ هزار دلار می‌رسد. مهم این است که ارزش واحد در ارزیابی رسمی و پرداخت بانکی هم به همین عدد برسد.":over?"از ۴۰۰ هزار دلار به بالا، راه پاسپورت با ملک باز است.":"پاسپورت با ملک دست‌کم ۴۰۰ هزار دلار می‌خواهد. با این بودجه می‌شود "+(b>=2e5?"اول با ملک ۲۰۰ هزار دلاری اقامت گرفت؛ ولی آن ملک خودبه‌خود به پاسپورت نمی‌رسد.":"مسیرهای بدون ملک مثل تحصیل یا کار را بررسی کرد.");
- else if(g==="ik")s=b>=2e5?"برای اقامت ملکی، ارزش ملک باید دست‌کم ۲۰۰ هزار دلار باشد؛ همسر و فرزندان زیر ۱۸ سال هم همراه شما اقامت می‌گیرند.":"اقامت با ملک دست‌کم ۲۰۰ هزار دلار می‌خواهد. با کمتر از آن، راه‌هایی مثل تحصیل یا کار با مجوز را ببینید.";
+ else if(g==="ik")s=b>=2e5?"برای اقامت ملکی، ارزش ملک باید دست‌کم ۲۰۰ هزار دلار باشد. همسر و فرزندان زیر ۱۸ سال هم می‌توانند اقدام کنند، ولی شرط‌های خودشان را دارند.":"اقامت با ملک دست‌کم ۲۰۰ هزار دلار می‌خواهد. با کمتر از آن، راه‌هایی مثل تحصیل یا کار با مجوز را ببینید.";
  else if(g==="inv")s="برای درآمد اجاره، واحد کوچک نزدیک مترو معمولاً راحت‌تر اجاره می‌رود؛ برای حفظ ارزش، محلهٔ مرکزی و کمیاب بهتر است. سود را هیچ‌کس نمی‌تواند تضمین کند.";
  else s=(b>=2e5?"با این بودجه اقامت ملکی خانواده هم ممکن است. ":"با این بودجه اجاره کردن در شروع، عاقلانه‌تر از خرید عجولانه است. ")+"برای خانواده، نزدیکی به مدرسه، مترو و ساختمان بعد از ۲۰۱۸ را اول نگاه کنید.";
  M.t=byTitle(g==="cz"?"شهروندی با خرید ملک":g==="inv"?"بازده اجاره در استانبول":g==="live"?"انتخاب محله در استانبول":"اقامت ترکیه");
@@ -410,6 +491,7 @@ const ROUTE=[
  [/^قیمت روز( ملک| خونه| مسکن| بازار)?$/,"قیمت خانه در استانبول"],
  [/^(گرونی|قیمتا|قیمتها)\S* (چطور|چجور)\S*( اونجا)?$/,"هزینهٔ زندگی"],
  [/^نمیخوام (اونجا |تو \S+ |در \S+ )?(زندگی کنم|بمونم)$/,"لازم است در ترکیه زندگی کنم؟"],
+ [/^(?!.*(سالانه|فروش|اجاره)).*(خرید|بخرم) ?(خونه|خانه|ملک)?.{0,6}مالیات\S*.{0,16}$/,"هزینه‌های جانبی خرید"],
  [/^مالیات (خرید|انتقال|انتقل)( ملک| خونه| سند)?( چقدره| چنده| چقدر است)?$/,"هزینه‌های جانبی خرید"],
  [/^(پدر مادر|پدر و مادر|مادر پدر|مامان بابا|مامان و بابا|والدین)\S*( (چی|هم|رو|میشن|میان|میتونن|بیارم|ببرم|بیان))+$/,"اقامت والدین مالک"],
  [/^(میخوام |برای )?بازدید( میخوام| حضوری)?( بیام| کنم| بکنم)?$/,"@بازدید حضوری از پروژه‌ها"],
@@ -562,11 +644,15 @@ function detect(n){for(const[k,r]of TPL){const m=n.match(r);if(m)return{f:k,rest
  if(NQK[n])return{f:NQK[n],rest:"",tpl:0,follow:1};
  for(const[k,r]of FAC){const m=n.match(r);if(m)return{f:k,rest:(n.slice(0,m.index)+" "+n.slice(m.index+m[0].length)).trim(),hit:m[0],tpl:0}}
  return{f:null,rest:n}}
-function one(q){
+function one(q){const was=M.t;if(!was)M.sub=null;if(!CH.deep){CH.use=CH.pend;CH.pend=null}CH.deep=(CH.deep||0)+1;let r;try{r=one0(q)}finally{CH.deep--}
+ const n=norm(q),e=named(n);if(M.t&&M.t!==was||!M.sub&&M.t){const k=subT(M.t);if(k)M.sub=k}if((e==="cz"||e==="ik")&&M.sub!=="cg"&&(!M.t||["cz","ik","buy",null].includes(subT(M.t))))M.sub=e;
+ return r}
+function one0(q){
  const n=norm(q);if(!n)return{h:para("سؤالتان را بنویسید؛ مثلاً «با ۴۰۰ هزار دلار پاسپورت می‌گیرم؟»"),chips:GEN};
  let r=safe(n);if(r)return r;
  const G=greet(q);if(G.cut){if(!G.r)return talk(q,n)||{h:para(G.g?hi():"بفرمایید، در خدمتم."),chips:GEN};const x=one(G.r);if(G.g&&x.h&&!CH.hi)x.h=para("سلام!")+x.h;CH.hi=1;return x}
  if(!M.phone&&(r=focusQ(q,n)))return r;
+ if(!M.phone&&!CH.wiz&&!CO.test(n)&&(r=ctx(q,n)))return r;
  r=!M.phone&&chat(q,n)||talk(q,n);if(r)return r;
  if(q.replace(/[\s-]/g,"").match(/[\d۰-۹٠-٩]{16}/)||/(پسورد|رمز|کد پیامک)\S* (من )?(اینه|هست|\d)/.test(n)||/^[a-z]\d{7,9}$/.test(n))return{h:para("لطفاً شمارهٔ کارت بانکی، پاسپورت، رمز یا کد پیامک را اینجا ننویسید. من برای جواب دادن به آن‌ها نیازی ندارم و ذخیره‌شان نمی‌کنم."),chips:GEN,priv:1};
  if(M.phone&&/^(بله|اره|آره|اوکی|ok|yes|باشه|بله با این شماره تماس بگیرید)/.test(n)){const ph=M.phone;M.phone="";return{wait:C.lead("call",{phone:ph,msg:"درخواست تماس از داخل دستیار سایت"}).then(()=>({h:para("شمارهٔ شما ثبت شد و پشتیبانی با شما تماس می‌گیرد. ساعت کار: "+esc(SET.hours||"")+"."),chips:GEN.slice(0,3)}),()=>({h:para("ثبت شماره انجام نشد. لطفاً مستقیم در واتساپ پیام بدهید.")+supBtns("لطفاً با من تماس بگیرید")}))}}
@@ -585,17 +671,17 @@ function one(q){
  if(!D.tpl&&DS.length>1&&!/(ثبت|انتقال|کارت)/.test(n))return{h:DS.slice(0,3).map(d=>`<p class="ai-core"><b>${esc(d.t.t)}:</b> ${d.t.a}</p>`).join("")+para(/(سرمایه|اجاره|سود|بازده)/.test(n)?"برای درآمد اجاره، منطقهٔ ارزان‌تر با تقاضای زیاد معمولاً بازده بهتری دارد؛ برای حفظ ارزش، منطقهٔ مرکزی و کمیاب.":"اگر هدف (زندگی، اجاره یا پاسپورت) و بودجه را بگویید، دقیق‌تر مقایسه می‌کنم."),chips:["بازده اجاره در استانبول","قیمت خانه در استانبول","پروژه‌های سایت را نشان بده"],topic:"compare"};
  /* topic */
  let s=search(D.tpl?D.rest:n),f=D.f;
- if(!D.tpl&&f&&!D.follow){if(M.t&&!qtok(D.rest).o.length&&!qtok(D.rest).unk.length)return compose(M.t,f,q);
-  if(!qtok(D.rest).o.length&&!/(مدارک|هزینه|خرج)/.test(n))return{h:para("دربارهٔ کدام کار می‌پرسید؟ جوابش برای هر کدام فرق دارد."),chips:["تمدید اقامت","شهروندی با خرید ملک","مراحل خرید خانه","کار در ترکیه"]};
+ if(!D.tpl&&f&&!D.follow){if(M.t&&!qtok(D.rest).o.length&&!qtok(D.rest).unk.length)return compose(anchor(),f,q);
+  if(!qtok(D.rest).o.length&&!/(مدارک|هزینه|خرج)/.test(n))return D.f==="passport"?compose(A.T.find(t=>t.d==="passp"),null,q):WHICH(f);
   const s2g=search(D.rest),s2n=search(D.rest,t=>t.d!=="gen"),s2=s2n.list[0]&&s2n.cov>=Math.min(.6,s2g.cov-.2)?s2n:s2g,b=s.list[0],hw=qtok(D.hit||"").o;
   const absorbed=b&&hw.length&&hw.every(w=>(b.d.W.get(w)||0)>=2)&&b.cv>.42;
-  if(absorbed)f=null;else if(s2.o.length)s=s2;else if(M.t){return compose(M.t,f,q)}}
+  if(absorbed)f=null;else if(s2.o.length)s=s2;else if(M.t){return compose(anchor(),f,q)}}
  if(D.tpl){const exact=DOC.find(d=>d.nt===norm(D.rest));if(exact)return compose(exact.t,D.f,q)}
- if(D.follow&&M.t)return compose(M.t,f,q);
+ if(D.follow)return M.t?compose(anchor(),f,q):WHICH(f);
  const b=s.list[0],info=s.o.length+s.unk.length,w0=s.o.filter(w=>w!=="ترکیه");
  if(w0.length&&!s.unk.length&&w0.every(w=>ROOT[w]===ROOT[w0[0]])&&ROOT[w0[0]]&&!(M.t&&FOLLOW.test(n)))return compose(byTitle(ROOT[w0[0]]),f,q);
  if(M.t&&(FOLLOW.test(n)||f)&&info<=1&&(!b||b.cv<.99||b.s<8)){
-  if(f)return compose(M.t,f,q);
+  if(f)return compose(anchor(),f,q);
   const w=s.o.concat(s.unk).join(" ");const s3=search(M.t.t+" "+w);if(s3.list[0]&&s3.list[0].s>7&&s3.list[0].d.t!==M.t)return compose(s3.list[0].d.t,null,q)}
  if(b&&(b.cv>=.62&&b.s>5||b.cv>=.45&&b.s>11||b.cv>=.33&&b.s>16||b.cv>=.4&&b.s>9&&(!s.list[1]||b.s>s.list[1].s*1.35))){
   /* two very different topics equally close: ask once */
@@ -608,7 +694,7 @@ function one(q){
 function reply(q){const typed=q;q=fix(q);WAQ=[q,typed];const sf=safe(norm(typed));if(sf)return Promise.resolve(sf);
  /* several questions in one message */
  let seg=q.split(/[؟?\n]+/).map(x=>x.trim()).filter(Boolean);if(seg.length>1&&!/[؟?]\s*$/.test(q)&&qtok(seg[seg.length-1]).o.length<3)seg=[seg.slice(0,-1).join("؟ ")+" "+seg[seg.length-1]];
- const parts=seg.filter(x=>qtok(x).o.length+amounts(norm(x)).length>0);
+ const parts=seg.filter((x,i)=>qtok(x).o.length+amounts(norm(x)).length>0||i>0&&(BARE.some(y=>y[1].test(norm(x)))||detect(norm(x)).f));
  let r;CH.last=M.t;
  if(parts.length>1&&parts.length<5&&!/[\d۰-۹]{10}/.test(q)){const a=parts.slice(0,3).map(p=>[p,one(p)]).filter(x=>!x[1].miss&&!x[1].wait);
   const ids=new Set();const u=a.filter(x=>{const k=x[1].topic+"/"+(x[1].facet||"");if(x[1].topic&&ids.has(k))return false;ids.add(k);return true});
