@@ -1,7 +1,7 @@
 /* The guide page learn/ in five languages. Called by tools/build-pages.js, which passes its helpers.
    The texts of the first two parts come from js/learn-tour.js (TX), so the page and the guide on the site always say the same.
    The film is vid/learn-{language}.mp4 with img/learn/poster-{language}.webp; it is downloaded only after pressing play. Raise VER whenever the films or posters change. */
-const VER=7;
+const VER=8;
 const fs=require("fs"),path=require("path");
 module.exports=function({root,BASE,LANGS,W,T,esc,fa,frame,STEPS,urls}){
 const src=fs.readFileSync(path.join(root,"js/learn-tour.js"),"utf8");
