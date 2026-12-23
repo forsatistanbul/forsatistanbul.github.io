@@ -6,15 +6,15 @@
 const S=window.FI_SITE,D=document,L=window.FI_LANG||"fa";
 const num=n=>L==="fa"?String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):String(n);
 const UI={
- fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",h:"با کدام بخش آشنا شویم؟",p:"راهنما روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این بخش تمام شد",dp:"هر وقت خواستید، از دکمهٔ «راهنمای سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ بخش‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی راهنما","همه‌چیز در یک فیلم کوتاه با زیرنویس فارسی"],
+ fa:{next:"بعدی",prev:"قبلی",end:"پایان",skip:"بستن راهنما",of:"از",h:"با کدام بخش آشنا شویم؟",p:"راهنما روی خود سایت اجرا می‌شود و هر وقت بخواهید می‌توانید آن را ببندید.",done:"این بخش تمام شد",dp:"هر وقت خواستید، از دکمهٔ «راهنمای سایت» در کنار صفحه دوباره ببینید.",page:"همهٔ بخش‌ها در یک صفحه",wa:"سؤال دارم، واتساپ",vid:["ویدیوی راهنما","همه‌چیز در یک دقیقه، با صدا"],
   l:{site:["کار با سایت","پروژه‌ها، مقایسه، دستیار، حساب و واتساپ"],calc:["ماشین‌حساب چیست؟","با یک مثال ۴۰۰ هزار دلاری"],work:["ما که هستیم و چطور کار می‌کنیم","از اولین پیام تا کلید"]}},
- en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",h:"What would you like to see?",p:"The guide runs on the site itself, and you can close it at any time.",done:"This part is finished",dp:"You can watch it again at any time with the “How it works” button at the side of the page.",page:"Everything on one page",wa:"Ask on WhatsApp",vid:["Guide video","Everything in one short film (Persian captions)"],
+ en:{next:"Next",prev:"Back",end:"Finish",skip:"Close the guide",of:"of",h:"What would you like to see?",p:"The guide runs on the site itself, and you can close it at any time.",done:"This part is finished",dp:"You can watch it again at any time with the “How it works” button at the side of the page.",page:"Everything on one page",wa:"Ask on WhatsApp",vid:["Guide video","Everything in about a minute, with voice"],
   l:{site:["Using the site","Projects, compare, assistant, account, WhatsApp"],calc:["What is the calculator?","With a $400,000 example"],work:["Who we are and how we work","From the first message to the key"]}},
- tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",h:"Neyi görmek istersiniz?",p:"Rehber sitenin üzerinde çalışır; istediğiniz an kapatabilirsiniz.",done:"Bu bölüm tamamlandı",dp:"Sayfanın kenarındaki “Nasıl çalışır?” düğmesiyle istediğiniz zaman yeniden izleyebilirsiniz.",page:"Tüm bölümler tek sayfada",wa:"WhatsApp'tan sorun",vid:["Rehber videosu","Her şey kısa bir filmde (Farsça altyazılı)"],
+ tr:{next:"İleri",prev:"Geri",end:"Bitir",skip:"Rehberi kapat",of:"/",h:"Neyi görmek istersiniz?",p:"Rehber sitenin üzerinde çalışır; istediğiniz an kapatabilirsiniz.",done:"Bu bölüm tamamlandı",dp:"Sayfanın kenarındaki “Nasıl çalışır?” düğmesiyle istediğiniz zaman yeniden izleyebilirsiniz.",page:"Tüm bölümler tek sayfada",wa:"WhatsApp'tan sorun",vid:["Rehber videosu","Her şey yaklaşık bir dakikada, sesli"],
   l:{site:["Siteyi kullanmak","Projeler, karşılaştırma, asistan, hesap, WhatsApp"],calc:["Hesaplayıcı nedir?","400.000 dolarlık bir örnekle"],work:["Biz kimiz, nasıl çalışırız?","İlk mesajdan anahtara"]}},
- ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",h:"ما الذي تودّ التعرّف عليه؟",p:"يعمل الدليل على الموقع نفسه، ويمكنك إغلاقه متى شئت.",done:"انتهى هذا القسم",dp:"يمكنك مشاهدته مجددًا في أي وقت من زر «دليل الموقع» على جانب الصفحة.",page:"كل الأقسام في صفحة واحدة",wa:"اسأل عبر واتساب",vid:["فيديو الدليل","كل شيء في فيلم قصير (بترجمة فارسية)"],
+ ar:{next:"التالي",prev:"السابق",end:"إنهاء",skip:"إغلاق الدليل",of:"من",h:"ما الذي تودّ التعرّف عليه؟",p:"يعمل الدليل على الموقع نفسه، ويمكنك إغلاقه متى شئت.",done:"انتهى هذا القسم",dp:"يمكنك مشاهدته مجددًا في أي وقت من زر «دليل الموقع» على جانب الصفحة.",page:"كل الأقسام في صفحة واحدة",wa:"اسأل عبر واتساب",vid:["فيديو الدليل","كل شيء في نحو دقيقة، مع الصوت"],
   l:{site:["استخدام الموقع","المشاريع والمقارنة والمساعد والحساب وواتساب"],calc:["ما هي الحاسبة؟","مع مثال بقيمة 400 ألف دولار"],work:["من نحن وكيف نعمل","من أول رسالة حتى المفتاح"]}},
- zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭导览",of:"/",h:"您想了解什么？",p:"导览直接在网站上演示，您可以随时关闭。",done:"本部分已完成",dp:"随时可以通过页面侧边的“网站导览”按钮重新观看。",page:"在一个页面查看全部内容",wa:"WhatsApp 咨询",vid:["导览视频","一部短片讲清全部内容（波斯语字幕）"],
+ zh:{next:"下一步",prev:"上一步",end:"完成",skip:"关闭导览",of:"/",h:"您想了解什么？",p:"导览直接在网站上演示，您可以随时关闭。",done:"本部分已完成",dp:"随时可以通过页面侧边的“网站导览”按钮重新观看。",page:"在一个页面查看全部内容",wa:"WhatsApp 咨询",vid:["导览视频","约一分钟，配有语音讲解"],
   l:{site:["如何使用网站","项目、对比、助手、账户、WhatsApp"],calc:["计算器是什么？","以 40 万美元为例"],work:["我们是谁、如何工作","从第一条消息到拿到钥匙"]}}}[L];
 /* step texts: [title, text] per language, in the order of STEPS */
 const TX={
@@ -191,11 +191,17 @@ function shut(){wipe();if(back&&back.focus)try{back.focus({preventScroll:true})}
 function menu(doneK){wipe();S.close();S.ai(false);const d=LS.get(),V=window.FI_LEARN_VIDEO;
  root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
  const row=k=>`<button type="button" class="lrn-row${d[k]?" ok":""}" data-k="${k}">${mini(k)}<span class="tx"><b>${UI.l[k][0]}</b><small>${UI.l[k][1]}</small></span><em>${d[k]?svg("ok"):""}</em></button>`;
- root.innerHTML=`<div class="lrn-box" role="dialog" aria-modal="true" aria-label="${UI.h}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><h3>${doneK?UI.done:UI.h}</h3><p>${doneK?UI.dp:UI.p}</p><div class="lrn-g${V?"":" t3"}">${V?`<a class="lrn-row vid" href="${window.FI_LEARN_PAGE}#video">${mini("vid")}<span class="tx"><b>${UI.vid[0]}</b><small>${UI.vid[1]}</small></span><em></em></a>`:""}${["site","calc","work"].map(row).join("")}</div><div class="lrn-f"><a href="${window.FI_LEARN_PAGE}">${UI.page}</a><button type="button" data-consult="">${UI.wa}</button></div></div>`;
+ root.innerHTML=`<div class="lrn-box" role="dialog" aria-modal="true" aria-label="${UI.h}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><h3>${doneK?UI.done:UI.h}</h3><p>${doneK?UI.dp:UI.p}</p><div class="lrn-g${V?"":" t3"}">${V?`<button type="button" class="lrn-row vid" data-k="video">${mini("vid")}<span class="tx"><b>${UI.vid[0]}</b><small>${UI.vid[1]}</small></span><em></em></button>`:""}${["site","calc","work"].map(row).join("")}</div><div class="lrn-f"><a href="${window.FI_LEARN_PAGE}">${UI.page}</a><button type="button" data-consult="">${UI.wa}</button></div></div>`;
  D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));
- root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")||e.target.closest("[data-consult]")){shut();return}const b=e.target.closest("[data-k]");if(b)tour(b.dataset.k)};
+ root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")||e.target.closest("[data-consult]")){shut();return}const b=e.target.closest("[data-k]");if(b)b.dataset.k==="video"?film():tour(b.dataset.k)};
  const key=e=>{if(e.key==="Escape"){e.stopPropagation();shut()}else if(e.key==="Tab"){const f=[...root.querySelectorAll("button,a")],i=f.indexOf(D.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
  cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-row").focus({preventScroll:true})}
+/* the film, one file per language; nothing is downloaded before this opens */
+function film(){wipe();S.close();S.ai(false);root=D.createElement("div");root.className="lrn-ov";root.setAttribute("translate","no");
+ root.innerHTML=`<div class="lrn-box lrn-film" role="dialog" aria-modal="true" aria-label="${UI.vid[0]}"><button type="button" class="lrn-x" aria-label="${UI.skip}">✕</button><video src="${window.FI_LEARN_VIDEO}" poster="img/learn/poster-${L}.webp" controls autoplay playsinline></video></div>`;
+ D.body.appendChild(root);requestAnimationFrame(()=>requestAnimationFrame(()=>root&&root.classList.add("on")));const v=root.querySelector("video");v.play().catch(()=>{});
+ const end=()=>{v.pause();menu()};v.onended=end;root.onclick=e=>{if(e.target===root||e.target.closest(".lrn-x")){v.pause();shut()}};
+ const key=e=>{if(e.key==="Escape"){e.stopPropagation();v.pause();shut()}};cur={raf:0,key,guard:()=>{}};addEventListener("keydown",key,true);root.querySelector(".lrn-x").focus({preventScroll:true})}
 /* ---------- guided part ---------- */
 const seen=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=="hidden"};
 const find=s=>{for(const q of s[1])for(const e of D.querySelectorAll(q))if(seen(e))return e;return null};
@@ -244,5 +250,5 @@ function tour(k){wipe();S.close();S.ai(false);D.documentElement.classList.add("l
  cur={raf:0,key,guard,pg:null,tab:null,s0:null};addEventListener("keydown",key,true);D.addEventListener("click",guard,true);
  tip.onclick=e=>{if(e.target.closest(".lrn-x"))quit();else if(e.target.closest(".nx"))show(i+1);else if(e.target.closest(".pv"))show(i-1)};
  cur.raf=requestAnimationFrame(loop);show(0)}
-window.FI_TOUR=k=>{back=D.activeElement;if(STEPS[k])tour(k);else menu()};
+window.FI_TOUR=k=>{back=D.activeElement;if(STEPS[k])tour(k);else if(k==="video"&&window.FI_LEARN_VIDEO)film();else menu()};
 })();
