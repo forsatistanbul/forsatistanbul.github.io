@@ -32,7 +32,11 @@ var CSS=
 "#tfx.day .lb{background:rgba(255,255,255,.88);color:#0b2433;border:1px solid rgba(11,36,51,.1)}"+
 "html.tfx-soft::view-transition-new(root){animation:tfxF .55s ease both}@keyframes tfxF{from{opacity:0}to{opacity:1}}"+
 "html.tfx-soft #tfx .sc,#tfx.soft .sc{animation:tfxFd 1.4s ease both!important}@keyframes tfxFd{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}"+
-"html.tfx-soft #tfx .ry,html.tfx-soft #tfx .st,#tfx.soft .ry,#tfx.soft .st{animation:none}"+
+"html.tfx-soft #tfx .ry,html.tfx-soft #tfx .st,#tfx.soft .ry,#tfx.soft .st,#tfx.soft .vl i{animation:none}"+
+"#tfx .vl{position:absolute;inset:0;animation:tfxV 1.5s ease both!important;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.5),rgba(214,242,238,.28) 38%,rgba(214,242,238,.08) 70%,transparent)}"+
+"#tfx.night .vl{background:radial-gradient(circle at 50% 46%,rgba(4,18,27,.2),rgba(4,18,27,.5) 55%,rgba(4,18,27,.62))}"+
+"@keyframes tfxV{0%{opacity:0}30%{opacity:1}68%{opacity:1}100%{opacity:0}}"+
+"#tfx .vl i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(160,240,232,.8);animation:tfxTw 1.1s ease-in-out both}"+
 "@media(max-width:600px){#tfx .sc{width:130px;height:130px}}";
 var SUN='<div class="gl"></div><svg viewBox="0 0 150 150"><defs><radialGradient id="tfxS" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fbe3a2"/><stop offset=".55" stop-color="#e9b949"/><stop offset="1" stop-color="#c98f22"/></radialGradient></defs>'+
  '<g class="ry" stroke="#e0a93a" stroke-width="6" stroke-linecap="round">'+
@@ -48,7 +52,8 @@ function css(){if(styled)return;styled=true;var s=document.createElement("style"
 function rm(){clearTimeout(tm);if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);ov=null}
 function scene(day){var e=document.createElement("div");e.id="tfx";e.setAttribute("aria-hidden","true");e.className=day?"day":"night";
  var l=(d.lang||"fa").slice(0,2),t=(LB[l]||LB.fa)[day?0:1];
- e.innerHTML='<div class="sc">'+(day?SUN:MOON)+'<span class="lb">'+t+'</span></div>';return e}
+ var v='<div class="vl">';if(!day)for(var i=0;i<26;i++){var a=Math.random()*6.283,rr=.22+Math.random()*.3;v+='<i style="left:'+(50+Math.cos(a)*rr*100).toFixed(1)+'%;top:'+(46+Math.sin(a)*rr*90).toFixed(1)+'%;animation-delay:'+(.1+Math.random()*.6).toFixed(2)+'s;transform:scale('+(.6+Math.random()*1.2).toFixed(2)+')"></i>'}v+='</div>';
+ e.innerHTML=v+'<div class="sc">'+(day?SUN:MOON)+'<span class="lb">'+t+'</span></div>';return e}
 window.fiThemeSwap=function(btn,apply,toDay){
  var still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
  css();
