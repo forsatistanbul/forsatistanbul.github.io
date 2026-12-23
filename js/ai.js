@@ -138,7 +138,7 @@ function chipsFor(t,f){const p=par(t.d),nm=SNAME(t);let c=(NEXT[p]||[]).filter(k
    M.sub is what the visitor is talking about: cz = passport by property, ik = residence, buy = buying a home.
    It only moves when the visitor names another subject, so «هزینه‌اش؟» or «برای بچم چی؟» in a passport talk stays about the passport. */
 const PASSDOC=/(پاسپورتم|پاسپورت (ایران\S*|فعلی|قبلی|قدیم\S*|جدید|بچم)|اعتبار|انقضا|منقضی|تموم|گم( |$)|گم شد|دزد|سرقت|تعویض|عوض|بدون پاسپورت|عکس پاسپورت|شماره پاسپورت|کپی)/;
-const named=n=>{const c=/(شهروندی|تابعیت|سیتیزن|citizenship)/.test(n)||/(پاسپورت|گذرنامه|passport)/.test(n)&&!PASSDOC.test(n),i=/(اقامت|کیملیک|کملیک|ایکامت|ikamet)/.test(n)&&!/اقامت سرمایه/.test(n);return c&&i?"both":c?"cz":i?"ik":null};
+const named=n=>{const c=/(شهروند|تابعیت|سیتیزن|citizenship)/.test(n)||/(پاسپورت|گذرنامه|passport)/.test(n)&&!PASSDOC.test(n),i=/(اقامت|کیملیک|کملیک|ایکامت|ikamet)/.test(n)&&!/اقامت سرمایه/.test(n);return c&&i?"both":c?"cz":i?"ik":null};
 const RT={cz:"شهروندی با خرید ملک",ik:"اقامت ترکیه",buy:"مراحل خرید خانه",work:"کار در ترکیه"},root=k=>byTitle(RT[k]);
 const subT=t=>t.d==="citz"?"cz":t.d==="citg"?"cg":par(t.d)==="IK"?"ik":par(t.d)==="DE"?"buy":t.d==="gen"?(/(پاسپورت|شهروندی|سربازی|E-2|ارزیابی کمتر)/.test(t.t)?"cz":t.t===RT.buy||t.t==="هزینه‌های جانبی خرید"?"buy":/اقامت/.test(t.t)?"ik":null):t.d==="co"?null:t.d;
 /* topic that a short follow-up belongs to */

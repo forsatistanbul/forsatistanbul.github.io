@@ -252,8 +252,6 @@ let stT=0;addEventListener("scroll",()=>{if(!stT)stT=requestAnimationFrame(()=>{
 /* ---------- paths + quiz ---------- */
 /* line icons (24px grid, currentColor) */
 const IC={"passport": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><circle cx=\"12\" cy=\"10\" r=\"3.3\"/><path d=\"M8.7 10h6.6M12 6.7c1.2 1 1.2 5.6 0 6.6M12 6.7c-1.2 1-1.2 5.6 0 6.6M9 16.5h6\"/>", "kimlik": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.2\"/><rect x=\"5\" y=\"8.2\" width=\"5\" height=\"6.3\" rx=\"1\"/><path d=\"M12.5 9h6M12.5 12h6M12.5 15h3.5\"/>", "bank": "<path d=\"M3 9.5 12 4l9 5.5M4.5 9.5h15M6 12v5M10 12v5M14 12v5M18 12v5M4 17.5h16M3 20.5h18\"/>", "building": "<path d=\"M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M7.5 8h1.5M11 8h1M7.5 12h1.5M11 12h1M7.5 16h1.5M11 16h1M3 21h18\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m16 16 4.5 4.5\"/>", "receipt": "<path d=\"M6 2.5h12v19l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 10.5h6M9 14h4\"/>", "pen": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"m7 15 4-4 3 3 5-6\"/>", "deed": "<path d=\"M6 2.5h9l4 4v15H6z\"/><path d=\"M15 2.5v4h4M9 11h7M9 14h5\"/><circle cx=\"15\" cy=\"18\" r=\"1.6\"/>", "video": "<rect x=\"2.5\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"m15.5 10 6-3.5v11l-6-3.5z\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"4\"/><path d=\"m10.5 12.5 9-9M15.5 7.5l2.5 2.5M18 5l2 2\"/>", "bulb": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "brief": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "resale": "<path d=\"M20 11a8 8 0 0 0-14.9-4M5 3v4h4M4 13a8 8 0 0 0 14.9 4M19 21v-4h-4\"/>", "tag": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "chat": "<path d=\"M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.5-4.6A8.5 8.5 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4\"/>"},ic=n=>IC[n]?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`:n;
-/* realistic 3D pictures (made with tools/icons3d): img/ic = large, img/ic/s = small; a name without a picture falls back to its line icon */
-const PIC3=["passport","kimlik","bank"],ic3=(n,big)=>PIC3.includes(n)?`<img class="ic3" src="img/ic/${big?"":"s/"}${n}.webp" width="${big?340:180}" height="${big?340:180}" alt="" loading="lazy" decoding="async">`:ic(n);
 IC.star='<path d="M12 3.2l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L2.3 9.6l6-.9z"/>';
 const PATHS=[
  {id:"cz",ico:ic3("passport",1),t:"شهروندی با خرید ملک",amt:"۴۰۰ هزار دلار",sub:"حداقل ارزش ملک",tag:"پاسپورت",li:["پاسپورت ترکیه برای شما، همسر و فرزندان زیر ۱۸ سال","تابعیت دوگانه پذیرفته است؛ لازم نیست در ترکیه زندگی کنید","ملک ۳ سال نباید فروخته شود","ارزش باید در گزارش ارزیابی رسمی هم تأیید شود"]},
@@ -503,7 +501,7 @@ calcForm();
 
 /* ---------- steps ---------- */
 const STEPS=[["@search","انتخاب و رزرو","انتخاب واحد و رزرو با بیعانه"],["@receipt","شمارهٔ مالیاتی","در یک روز، با پاسپورت"],["@bank","حساب بانکی","برای انتقال قابل‌ردیابی پول"],["@pen","قرارداد","توضیح فارسی همهٔ بندها"],["@chart","ارزیابی رسمی","گزارش کارشناس دارای مجوز"],["@deed","انتقال سند","تاپو در ادارهٔ ثبت به نام شما"],["@passport","اقامت یا پاسپورت","تشکیل پرونده برای کل خانواده"]];
-$("#stepsBox").innerHTML+=STEPS.map((s,i)=>`<div class="step"><div class="c" style="transition-delay:${i*.3}s">${s[0][0]==="@"?ic(s[0].slice(1)):s[0]}</div><h4>${fa(i+1)}. ${s[1]}</h4><p>${s[2]}</p></div>`).join("");
+$("#stepsBox").innerHTML+=STEPS.map((s,i)=>`<div class="step"><div class="c" style="transition-delay:${i*.3}s">${ic3(s[0].slice(1))}</div><h4>${fa(i+1)}. ${s[1]}</h4><p>${s[2]}</p></div>`).join("");
 
 /* ---------- districts ---------- */
 const DIST=[["اروپایی","شیشلی","قلب تجاری استانبول با مترو و متروبوس، مراکز خرید بزرگ و دفترهای اداری. تقاضای اجاره بالاست.",["مترو","اجاره","مرکز شهر"],"Şişli"],
@@ -604,7 +602,7 @@ const consultMsg=code=>code?trTxt("سلام، دربارهٔ این پروژه �
 function consultGo(code){const m=consultMsg(code||"");Promise.resolve().then(()=>lead("wa",{msg:m.slice(0,200),from:"consult"})).catch(()=>{});window.open(waLink(m),"_blank","noopener")}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-consult]");if(!a)return;e.preventDefault();consultGo(a.dataset.consult||"")});
 function cform(pre){const c=$("#cform");if(!c)return;
- c.innerHTML=`<div class="cwa"><div class="ic" aria-hidden="true">💬</div><h3>درخواست مشاوره</h3><p class="mut">با یک دکمه واتساپ با پیام آماده باز می‌شود. بفرستید تا مشاور فارسی‌زبان در ساعت کاری جوابتان را بدهد.</p><a class="btn b-wa" href="#contact" data-consult="${esc(pre||"")}">درخواست مشاوره در واتساپ</a></div>`}
+ c.innerHTML=`<div class="cwa"><div class="ic" aria-hidden="true">${ic3("chat",1)}</div><h3>درخواست مشاوره</h3><p class="mut">با یک دکمه واتساپ با پیام آماده باز می‌شود. بفرستید تا مشاور فارسی‌زبان در ساعت کاری جوابتان را بدهد.</p><a class="btn b-wa" href="#contact" data-consult="${esc(pre||"")}">درخواست مشاوره در واتساپ</a></div>`}
 function contactPrefill(code){CMODE="req";cform(code)}
 cform();
 
@@ -819,7 +817,7 @@ function profCheck(){try{const pc=U?profPct():null;if(PPC!=null&&pc===100&&PPC<1
 function guide(){const g=$("#guideBox");if(!g)return;if((window.FI_LANG||"fa")!=="fa"){$("#guide").hidden=true;return}
  g.innerHTML=`<div class="gbox"><div class="rv"><span class="eyebrow">راهنمای رایگان</span><h2>راهنمای کامل خرید ملک و پاسپورت ترکیه</h2><p class="mut">همه‌چیز در یک فایل فارسی که می‌توانید ذخیره یا چاپ کنید:</p>
  <ul class="gl"><li>حد ۴۰۰ هزار دلار شهروندی و ۲۰۰ هزار دلار اقامت ملکی</li><li>همهٔ هزینه‌های جانبی خرید، با عدد</li><li>۷ مرحلهٔ خرید، از رزرو تا سند</li><li>مدارک لازم و نکته‌های امنیتی پرداخت</li><li>محله‌های پرطرفدار استانبول</li></ul></div>
- <form class="panel gform rv d2" id="gF" novalidate><div class="gic">📘</div><h3>دریافت راهنما</h3>
+ <form class="panel gform rv d2" id="gF" novalidate><div class="gic">${ic3("guide",1)}</div><h3>دریافت راهنما</h3>
  <label class="fld"><span>نام</span><input id="gN" autocomplete="name" maxlength="60" value="${esc(U?U.name||"":"")}"></label>
  <label class="fld"><span>شمارهٔ واتساپ</span><input id="gP" class="ltr" type="tel" autocomplete="tel" placeholder="+98 912 …" maxlength="20" value="${esc(U?U.phone||"":"")}"></label>
  <button class="btn b-gold" type="submit" style="width:100%">دریافت راهنما</button><p class="err" id="gE"></p><p class="sm mut">شمارهٔ شما فقط برای فرستادن راهنما و مشاوره استفاده می‌شود.</p></form></div>`;
@@ -972,12 +970,12 @@ function hub(){const g=$("#hubG");if(!g)return;const n=P.filter(p=>!p.hide).leng
   ["projects","building","#d4a94f","پروژه‌ها",fa(n)+" پروژهٔ بررسی‌شده در استانبول، با عکس، قیمت و نقشه.","دیدن پروژه‌ها"],
   ["compare","scale","#2cc4b6","مقایسهٔ پروژه‌ها","تا چهار پروژه را کنار هم ببینید و راحت‌تر انتخاب کنید.","مقایسه کنید"],
   ["paths","passport","#c4182f","اقامت و پاسپورت","مسیرهای شهروندی و اقامت ترکیه و مراحل خرید، قدم‌به‌قدم.","مسیرها"],
-  ["calc","chart","#d4a94f","ماشین‌حساب هزینه","پیش از خرید بدانید هزینهٔ کامل پاسپورت چقدر می‌شود.","حساب کنید"],
+  ["calc","calc","#d4a94f","ماشین‌حساب هزینه","پیش از خرید بدانید هزینهٔ کامل پاسپورت چقدر می‌شود.","حساب کنید"],
   ["assistant","chat","#c4182f","دستیار هوشمند","پاسخ فوری به سؤال‌های ملک و اقامت ترکیه، در هر ساعت.","بپرسید"],
   ["about","key","#2cc4b6","درباره ما","تیم فارسی‌زبان فرصت استانبول و دلیل اعتماد مشتری‌ها.","آشنایی با ما"],
   ["faq","bulb","#d4a94f","سؤال‌های پرتکرار","جواب کوتاه و دقیق سؤال‌هایی که بیشتر پرسیده می‌شود.","جواب‌ها"],
   ["reviews","star","#c4182f","نظرات مشتریان","تجربهٔ مشتری‌ها را بخوانید و با ستاره به ما امتیاز بدهید.","نظر بدهید"]];
- g.innerHTML=C.map(([k,i,c,t,d,go],x)=>`<a class="hubc rv" href="#${k}" style="--hc:${c};--i:${x}"><span class="hi">${ic(i)}</span><b>${t}</b><small>${d}</small><span class="go">${go}</span></a>`).join("")}
+ g.innerHTML=C.map(([k,i,c,t,d,go],x)=>`<a class="hubc rv" href="#${k}" style="--hc:${c};--i:${x}"><span class="hi">${ic3(i)}</span><b>${t}</b><small>${d}</small><span class="go">${go}</span></a>`).join("")}
 /* ---------- services: three groups of three ---------- */
 const SVG2=[["خرید ملک","#2cc4b6",[
   ["building","انتخاب پروژه و بازدید","پروژه‌های بررسی‌شده با قیمت مستقیم سازنده؛ بازدید حضوری با همراه فارسی‌زبان یا بازدید تصویری زنده از ایران.",[["دیدن پروژه‌ها","#projects"],["بازدید تصویری","wa:بازدید تصویری"]]],
@@ -992,12 +990,18 @@ const SVG2=[["خرید ملک","#2cc4b6",[
   ["key","مدیریت اجاره و قبوض","پیدا کردن مستأجر، قرارداد اجاره، بیمهٔ زلزله (DASK) و قبوض آب و برق و گاز، تا خیالتان از ایران راحت باشد.",[["بپرسید","wa:مدیریت اجاره"]]],
   ["pen","ترجمه، وکالت و فروش مجدد","ترجمهٔ رسمی مدارک، وکالت‌نامهٔ محضری و فروش دوبارهٔ ملک شما در زمان مناسب.",[["بپرسید","wa:ترجمه و وکالت"]]]]]];
 function services(){const box=$("#svGroups");if(!box)return;let n=0;
- box.innerHTML=SVG2.map(([g,c,L])=>`<h3 class="svg-h rv" style="--hc:${c}">${g}</h3><div class="svgrid">${L.map(([i,t,d,acts])=>`<div class="svc2 rv" style="--hc:${c};--i:${n++}"><span class="hi">${ic(i)}</span><h4>${t}</h4><p>${d}</p><div class="sva">${acts.map(([l,u])=>u.startsWith("wa:")?`<a href="${waLink("سلام، دربارهٔ «"+u.slice(3)+"» سؤال دارم.")}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}">${l}</a>`).join("")}</div></div>`).join("")}</div>`).join("");
+ box.innerHTML=SVG2.map(([g,c,L])=>`<h3 class="svg-h rv" style="--hc:${c}">${g}</h3><div class="svgrid">${L.map(([i,t,d,acts])=>`<div class="svc2 rv" style="--hc:${c};--i:${n++}"><span class="hi">${ic3(i)}</span><h4>${t}</h4><p>${d}</p><div class="sva">${acts.map(([l,u])=>u.startsWith("wa:")?`<a href="${waLink("سلام، دربارهٔ «"+u.slice(3)+"» سؤال دارم.")}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}">${l}</a>`).join("")}</div></div>`).join("")}</div>`).join("");
  const w=$("#svWa");if(w)w.href=waLink("سلام، دربارهٔ خدمات فرصت استانبول سؤال دارم.");
  if(window.FI_RV)FI_RV()}
 services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();if(EMB==="edit"&&DB.isAdmin()&&DB.can("texts"))setTimeout(()=>{if(!LE)liveEdit()},400);
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
+/* used by the tutorial (js/learn-tour.js): open a page without adding to the history, set the calculator's example and put the visitor's own price back */
+{let mine=null;window.FI_SITE={close:()=>{if(ovl.classList.contains("on"))close()},ai:on=>{if($("#ai").classList.contains("on")!==on)aiToggle(on)},
+ go(id){history.replaceState(history.state,"",location.pathname+location.search+(id==="top"?"":"#"+id));pgRoute()},
+ calc(o){if(o.restore){if(mine==null)return;const m=mine;mine=null;if(CV.price===400000&&m!==400000)CV.price=m;CV.tab="cost";calcTab("cost");return}
+  if(o.price){if(mine==null)mine=CV.price;CV.price=o.price}if(CV.tab!==o.tab||o.price)calcTab(o.tab);
+  if(o.grow&&!reduce&&!lite()){const c=$("#cP"),r=$("#cR"),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100),v=Math.round((200000+200000*(1-Math.pow(1-k,3)))/1000)*1000;if(CV.price!==400000||!c.isConnected||document.activeElement===c)return;c.value=v.toLocaleString("en-US");r.value=v;if(k<1)requestAnimationFrame(f)})(t0)}}}}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 /* floating assistant and WhatsApp buttons: they slide away while reading down the page and come back on scrolling up,
