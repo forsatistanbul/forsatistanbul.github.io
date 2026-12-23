@@ -963,7 +963,8 @@ if("IntersectionObserver" in window){const po=new IntersectionObserver(es=>es.fo
 /* day / night */
 (function(){const b=$("#bTheme");if(!b)return;const d=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
  const sync=()=>{const l=d.classList.contains("light");b.setAttribute("aria-pressed",l);b.title=l?"حالت شب":"حالت روز";if(meta)meta.content=l?"#f6f1e8":"#04121b"};sync();
- b.onclick=()=>{d.classList.add("tswap");const l=d.classList.toggle("light");try{localStorage.setItem("fi_theme",l?"light":"dark")}catch(e){}sync();setTimeout(()=>d.classList.remove("tswap"),600)}})();
+ const flip=()=>{const l=d.classList.toggle("light");try{localStorage.setItem("fi_theme",l?"light":"dark")}catch(e){}sync()};
+ b.onclick=()=>{const toDay=!d.classList.contains("light");if(window.fiThemeSwap)fiThemeSwap(b,flip,toDay);else{d.classList.add("tswap");flip();setTimeout(()=>d.classList.remove("tswap"),600)}}})();
 /* ---------- home: one card per page ---------- */
 function hub(){const g=$("#hubG");if(!g)return;const n=P.filter(p=>!p.hide).length;
  const C=[["services","brief","#2cc4b6","خدمات ما","نُه خدمت، از انتخاب خانه تا سند، اقامت و پاسپورت.","ببینید"],

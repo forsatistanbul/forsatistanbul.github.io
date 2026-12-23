@@ -25,9 +25,9 @@ main.faq>h2:not(.q){margin-top:34px}
 #thm{position:fixed;inset-inline-start:14px;bottom:14px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
 #thm .d{display:none}html.dark #thm .d{display:inline}html.dark #thm .n{display:none}`;
 const HEAD=`<script id="fith">try{if(localStorage.getItem("fi_theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script><style id="fithc">${CSS}</style>`;
-const BTN=`<button id="thm" type="button" aria-label="Day / night" title="Day / night"><span class="n">🌙</span><span class="d">☀️</span></button><script>document.getElementById("thm").onclick=function(){var d=document.documentElement.classList.toggle("dark");try{localStorage.setItem("fi_theme",d?"dark":"light")}catch(e){}}</script>`;
+const BTN=`<button id="thm" type="button" aria-label="Day / night" title="Day / night"><span class="n">🌙</span><span class="d">☀️</span></button><script src="/js/theme-fx.js" defer></script><script>(function(){var b=document.getElementById("thm"),h=document.documentElement;function flip(){var d=h.classList.toggle("dark");try{localStorage.setItem("fi_theme",d?"dark":"light")}catch(e){}}b.onclick=function(){var toDay=h.classList.contains("dark");if(window.fiThemeSwap)fiThemeSwap(b,flip,toDay);else flip()}})()</script>`;
 function themeHtml(h){
-  h=h.replace(/<script id="fith">[\s\S]*?<\/script><style id="fithc">[\s\S]*?<\/style>/,"").replace(/<button id="thm"[\s\S]*?<\/button><script>document\.getElementById\("thm"\)[\s\S]*?<\/script>/,"");
+  h=h.replace(/<script id="fith">[\s\S]*?<\/script><style id="fithc">[\s\S]*?<\/style>/,"").replace(/<button id="thm"[\s\S]*?<\/button>(?:<script src="\/js\/theme-fx\.js" defer><\/script>)?<script>(?:document\.getElementById\("thm"\)|\(function\(\)\{var b=document\.getElementById\("thm"\))[\s\S]*?<\/script>/,"");
   if(/id="hero"|src="js\/app\.js|js\/app\.js\?v=/.test(h))return h;/* the main site has its own day/night */
   h=h.replace("</head>",HEAD+"</head>");
   h=h.replace(/<\/body>/,BTN+"</body>");
