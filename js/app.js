@@ -25,18 +25,26 @@ const DEF={wa:"905555256752",phone:"",email:"",ig:"",tg:"",office:"استانب�
  rates:{irt:0,try:0,eur:0},costs:{val:1500,notary:700,fund:27549,dask:2000,lawyer:0},hero:null};
 const KV=DB.kvCache();
 const SET={...DEF,...(KV.settings||{})};SET.rates={...DEF.rates,...(SET.rates||{})};SET.costs={...DEF.costs,...(SET.costs||{})};
+/* announcement and bell news written in the panel (site_kv "news"); other languages show the English text */
+const NEWS={items:[],...(KV.news||{})},isFa=(window.FI_LANG||"fa")==="fa";if(KV.news&&KV.news.ann!=null)SET.ann=isFa?KV.news.ann:KV.news.annEn||KV.news.ann;
+/* the panel opens the page inside itself to edit it (edit) or to list its texts (read) */
+const EMB=(()=>{try{const m=new URLSearchParams(location.search).get("embed");return m==="edit"||m==="read"?m:""}catch(e){return ""}})();
+/* inside the panel only the page itself is shown, without the floating buttons */
+if(EMB){const x=document.createElement("style");x.textContent="#fab,#mbar,#pwa{display:none!important}";document.head.appendChild(x)}
 let P=(Array.isArray(KV.projects)&&KV.projects.length?KV.projects:window.TRD||[]).filter(p=>!p.hide);
+/* projects added in the panel carry their own English; it fills what the language file does not have */
+if(!isFa){const D=window.FI_DICT||(window.FI_DICT={}),put=(k,v)=>{if(k&&v&&D[k]==null)D[k]=v};P.forEach(p=>{for(const k in p.tx||{})put(k,p.tx[k]);put(p.fa,p.en);put(p.area,p.areaEn);put(p.del,p.delEn)})}
 const KB=(Array.isArray(KV.kb)&&KV.kb.length?KV.kb:window.FIKB).map((e,i)=>window.FI_KB_KW&&window.FI_KB_KW[i]&&e===window.FIKB[i]?{...e,k:[...(e.k||[]),...window.FI_KB_KW[i]]}:e);
 /* ---------- live edit: admins change any fixed text of the page in place; changes are kept in site_kv "texts" ---------- */
 const EK_SEL="main h1,main h2,main h3,main h4,main p,main li,main summary,main .eyebrow,main a.btn,footer h5,footer p,footer .legal";
 const cleanHTML=h=>{const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll("*").forEach(n=>{if(!/^(B|EM|BR|STRONG)$/.test(n.nodeName))n.replaceWith(...n.childNodes)});return d.innerHTML.replace(/\u2068|\u2069/g,"").trim()};
 (function(){const cnt={};$$(EK_SEL).forEach(el=>{if(el.closest("[id=grid],[id=cform],[id=quiz],[id=calcBox],[id=chs],[id=pathCards],[id=revs],[id=faqL],[id=stats],[id=svcs],[id=cmpT],[id=distG],[id=steps2],[id=fcontact]")&&!el.closest("[data-static]"))return;
   if(!el.textContent.trim())return;const sec=(el.closest("section[id],footer")||{}).id||"foot";const k=sec+"/"+el.nodeName.toLowerCase();cnt[k]=(cnt[k]||0)+1;el.dataset.ek=k+cnt[k];el.dataset.orig=el.innerHTML});
- const T0=KV.texts||{};if((window.FI_LANG||"fa")==="fa")for(const k in T0){const el=document.querySelector(`[data-ek="${k}"]`);if(el&&typeof T0[k]==="string")el.innerHTML=T0[k]}})();
+ const T0=KV.texts||{},pre=isFa?"":window.FI_LANG+"|";for(const k in T0){if(typeof T0[k]!=="string"||(pre?!k.startsWith(pre):k.includes("|")))continue;const el=document.querySelector(`[data-ek="${CSS.escape(k.slice(pre.length))}"]`);if(el){el.innerHTML=cleanHTML(T0[k]);if(pre)el.setAttribute("translate","no")}}})();
+const ekKey=k=>isFa?k:window.FI_LANG+"|"+k;
 let LE=null;
 function liveEdit(on){const bar=$("#lebar"),btn=$("#editB");
  if(on===false||LE){if(LE&&Object.keys(LE.ch).length&&!confirm("تغییرهای ذخیره‌نشده از بین برود؟"))return;document.body.classList.remove("ledit");$$("[data-ek]").forEach(e=>e.removeAttribute("contenteditable"));if(bar)bar.remove();if(btn)btn.classList.remove("on");if(LE)document.removeEventListener("click",LE.block,true);LE=null;return}
- if((window.FI_LANG||"fa")!=="fa"){toast("ویرایش زنده فقط در زبان فارسی است.");return}
  LE={ch:{},block:e=>{if(e.target.closest("body.ledit [data-ek]")&&e.target.closest("a")){e.preventDefault()}}};document.addEventListener("click",LE.block,true);
  document.body.classList.add("ledit");if(btn)btn.classList.add("on");
  $$("[data-ek]").forEach(e=>{e.setAttribute("contenteditable","true");e.oninput=()=>{LE.ch[e.dataset.ek]=1;upd()}});
@@ -44,9 +52,9 @@ function liveEdit(on){const bar=$("#lebar"),btn=$("#editB");
  const upd=()=>{const n=Object.keys(LE.ch).length;$("#leN").textContent=n?fa(n)+" تغییر":""};
  $("#leX").onclick=()=>liveEdit(false);
  $("#leS").onclick=async()=>{const n=Object.keys(LE.ch);if(!n.length){toast("تغییری نداده‌اید.");return}const o={...(KV.texts||{})};
-  n.forEach(k=>{const el=$(`[data-ek="${k}"]`);if(!el)return;const v=cleanHTML(el.innerHTML),orig=cleanHTML(el.dataset.orig||"");if(v===orig||!v)delete o[k];else o[k]=v});
+  n.forEach(k=>{const el=$(`[data-ek="${k}"]`);if(!el)return;const v=cleanHTML(el.innerHTML),orig=cleanHTML(el.dataset.orig||"");if(v===orig||!v)delete o[ekKey(k)];else o[ekKey(k)]=v});
   try{await DB.kvSet("texts",o);KV.texts=o;LE.ch={};upd();toast("ذخیره شد و روی سایت منتشر شد ✓")}catch(e){toast("ذخیره نشد: "+(e.message||e)+" (دوباره به‌عنوان مدیر وارد شوید)")}};
- $("#leR").onclick=async()=>{if(!confirm("همهٔ متن‌های ویرایش‌شده به متن اصلی سایت برگردد؟"))return;try{await DB.kvSet("texts",{});KV.texts={};LE.ch={};toast("متن‌های اصلی برگشت.");setTimeout(()=>location.reload(),800)}catch(e){toast("انجام نشد: "+(e.message||e))}};
+ $("#leR").onclick=async()=>{if(!confirm("همهٔ متن‌های ویرایش‌شده به متن اصلی سایت برگردد؟"))return;try{const o={};for(const k in KV.texts||{})if(isFa?k.includes("|"):!k.startsWith(window.FI_LANG+"|"))o[k]=KV.texts[k];await DB.kvSet("texts",o);KV.texts=o;LE.ch={};toast("متن‌های اصلی برگشت.");setTimeout(()=>location.reload(),800)}catch(e){toast("انجام نشد: "+(e.message||e))}};
  toast("حالت ویرایش زنده روشن شد.")}
 /* language switcher */
 const LANGS=[["fa","فارسی"],["en","English"],["tr","Türkçe"],["ar","العربية"],["zh","中文"]],LANG=window.FI_LANG||"fa";
@@ -115,17 +123,19 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#ai").classList.contai
 
 /* ---------- visitor id + visit log ---------- */
 const VID=LS.get("fi_vid",null)||(()=>{const v=Math.random().toString(36).slice(2,10);LS.set("fi_vid",v);return v})();
-const DEV=/Mobi|Android|iPhone/i.test(navigator.userAgent)?"mobile":"desktop";
-try{if(!sessionStorage.getItem("fi_v")&&!(SEC&&SEC.adminOn())){sessionStorage.setItem("fi_v","1");
+const UA=navigator.userAgent,DEV=/iPad|Tablet/i.test(UA)||(/Android/i.test(UA)&&!/Mobile/i.test(UA))||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)>=700)?"tablet":/Mobi|Android|iPhone/i.test(UA)?"mobile":"desktop";
+const BR=[[/Instagram/,"Instagram"],[/FBAN|FBAV/,"Facebook"],[/SamsungBrowser/,"Samsung Internet"],[/YaBrowser/,"Yandex"],[/OPR|Opera/,"Opera"],[/Edg/,"Edge"],[/Firefox|FxiOS/,"Firefox"],[/Chrome|CriOS/,"Chrome"],[/Safari/,"Safari"]].filter(x=>x[0].test(UA)).map(x=>x[1])[0]||"";
+const OS=/iPhone|iPad/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?"iOS":[[/Android/,"Android"],[/Windows/,"Windows"],[/Macintosh/,"macOS"],[/CrOS/,"ChromeOS"],[/Linux/,"Linux"]].filter(x=>x[0].test(UA)).map(x=>x[1])[0]||"";
+try{if(!EMB&&!sessionStorage.getItem("fi_v")&&!(SEC&&SEC.adminOn())){sessionStorage.setItem("fi_v","1");
  const ref=(()=>{try{const u=new URLSearchParams(location.search).get("utm_source");if(u)return u.slice(0,40)}catch(e){}const h=document.referrer?document.referrer.split("/")[2]||"":"";return h!==location.host?h:""})();
- DB.logVisit({vid:VID,dev:DEV,ref,page:location.pathname+location.hash,w:innerWidth,lang:navigator.language||""})}}catch(e){}
+ DB.logVisit({vid:VID,dev:DEV,br:BR,os:OS,ref,page:location.pathname+location.hash,w:innerWidth,lang:navigator.language||""})}}catch(e){}
 function lead(src,obj){const o={...obj};if(U){o.un=U.un;o.name=o.name||U.name;o.phone=o.phone||U.phone}return DB.addLead({src,vid:VID,dev:DEV,text:JSON.stringify(o)})}
 document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;let t="";try{t=decodeURIComponent(a.href.split("text=")[1]||"")}catch(x){}lead("wa",{msg:t.slice(0,500)}).catch(()=>{})},true);
 
 /* ---------- intro ---------- */
 (function(){const el=$("#intro");const done=()=>{el.classList.add("out");document.body.classList.remove("lock");setTimeout(()=>el.remove(),1000);heroGo()};
  let seen=false;try{seen=sessionStorage.getItem("fi_intro")}catch(e){}
- if(seen||reduce||document.documentElement.classList.contains("lite")){el.remove();document.body.classList.remove("lock");setTimeout(heroGo,50);return}
+ if(EMB||seen||reduce||document.documentElement.classList.contains("lite")){el.remove();document.body.classList.remove("lock");setTimeout(heroGo,50);return}
  try{sessionStorage.setItem("fi_intro","1")}catch(e){}
  $("#skip").onclick=done;setTimeout(done,3000)})();
 
@@ -177,7 +187,9 @@ $$("#menu a").forEach(a=>a.addEventListener("click",()=>$("#menu").classList.rem
 $("#yr").textContent=fa(new Date().getFullYear());
 
 /* ---------- hero ---------- */
-const H=(SET.hero&&SET.hero.length?SET.hero:window.TRD_HERO||[]).filter(h=>P.some(p=>p.code===h[0]));
+/* automatic slides (panel, slides): every few days another group of the projects that have photos */
+const heroAuto=()=>{const a=SET.heroAuto,L=P.filter(p=>(p.img||[]).length);if(!a||!a.on||!L.length)return null;const n=Math.min(4,L.length),k=Math.floor(Date.now()/864e5/Math.max(1,+a.days||3))*n;return [...Array(n)].map((_,i)=>L[(k+i)%L.length]).map(p=>{const b=(window.TRD_HERO||[]).find(h=>h[0]===p.code),f=p.img[0];return b||[p.code,/^(https?:|data:)/.test(f)||f.includes("/")?f:"img/p/"+f]})};
+const H=heroAuto()||(SET.hero&&SET.hero.length?SET.hero:window.TRD_HERO||[]).filter(h=>P.some(p=>p.code===h[0]));
 const HM=window.TRD_HERO_M||[];
 const im=(f,dir)=>{if(/^(https?:|data:)/.test(f))return {j:f,w:null};if(f.includes("/"))return {j:f,w:/^img\/.*\.jpe?g$/i.test(f)?f.replace(/\.jpe?g$/i,".webp"):null};return {j:"img/"+dir+"/"+f,w:"img/"+dir+"/"+f.replace(/\.jpe?g$/i,".webp")}};
 /* w = about how many CSS px wide a project photo is drawn; it then also offers the small copies img/w4 (400 px) and img/w7 (720 px) */
@@ -186,7 +198,7 @@ function pic(f,dir,alt,cls="",lazy=true,mob,w=0){const a=im(f,dir);let s="";if(m
  return `<picture>${s}<img class="${cls}" src="${a.j}" alt="${esc(alt)}" ${lazy?'loading="lazy"':""} decoding="async"></picture>`}
 let HI=0,hT=0,HP=[];/* HP: each slide's picture; it is put on the page only when the slide before it is showing */
 function heroPic(i){const s=$$("#slides .sl")[i];if(s&&HP[i]){s.innerHTML=HP[i];HP[i]=""}return s&&s.querySelector("img")}
-(function(){const w=$("#slides");HP=H.map(h=>{const p=P.find(x=>x.code===h[0]);const m=HM.find(x=>x[0]===h[0]);return pic(h[1],"h",p?p.fa:"","",false,m&&m[1])});
+(function(){const w=$("#slides");HP=H.map(h=>{const p=P.find(x=>x.code===h[0]);const m=/^[\w.-]+$/.test(h[1])&&HM.find(x=>x[0]===h[0]);return pic(h[1],"h",p?p.fa:"","",false,m&&m[1])});
  w.innerHTML=H.map((h,i)=>`<div class="sl${i?"":" on"}"></div>`).join("");heroPic(0);
  $("#dots").innerHTML=H.map((_,i)=>`<button type="button" aria-label="اسلاید ${fa(i+1)}"${i?"":' class="on"'}></button>`).join("");
  $$("#dots button").forEach((b,i)=>b.onclick=()=>heroShow(i));
@@ -379,7 +391,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  ${imgs.length>1?`<div class="thumbs">${imgs.map((f,i)=>`<img src="${/^[\w.-]+$/.test(f)?"img/w4/"+f.replace(/\.jpe?g$/i,".webp"):im(f,"p").j}" data-j="${im(f,"p").j}" alt="" class="${i?"":"on"}" data-i="${i}" loading="lazy" decoding="async">`).join("")}</div>`:""}
  <div class="in"><button class="pmBack" type="button">بازگشت به پروژه‌ها</button><div class="grid2"><div>
  <div class="hd"><div><span class="eyebrow">${p.code} · ${esc(p.area)}</span><h2>${esc(p.fa)}</h2></div><button class="ib fav${FAV.includes(p.code)?" on":""}" type="button" aria-label="علاقه‌مندی">${heart}</button></div>
- <button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
+ ${(p.pano||[]).length||p.tour?`<button class="btn b-ghost b-sm" type="button" id="pm360" style="margin-inline-end:8px">نمای ۳۶۰ درجه</button>`:""}<button class="aib big" type="button" id="pmAi"><i aria-hidden="true">✦</i> <span>توضیح کامل و نظر دستیار</span></button>
  <div class="kv">${(p.facts||[]).map(f=>`<div><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}<div><small>شهر</small><b><span>${esc(cityOf(p))}</span>${sideL(p)?`، <span>${sideL(p)}</span>`:""}</b></div><div><small>وضعیت</small><b>${ST[p.stage]||"—"}</b></div><div><small>تحویل</small><b>${esc(p.del||"—")}</b></div></div>
  ${amenOf(p).length?`<h3 style="margin-top:14px">امکانات پروژه</h3>${amenHTML(p)}`:""}
  ${units}
@@ -403,6 +415,7 @@ function proj(code){const p=P.find(x=>x.code===code);if(!p){toast("این پرو
  
  const pc=$("#pmCalc");if(pc)pc.onclick=()=>{close();CV.price=p.min;calcTab("cost");goPage("calc")};
  $("#pmCmp").onclick=e=>{cmpToggle(p.code);e.target.textContent=CMP.includes(p.code)?"✓ در مقایسه":"+ مقایسه"};
+ const v3=$("#pm360");if(v3)v3.onclick=async()=>{try{if(!window.FI360)await aiJs("js/tour360.js");const F=(a,z)=>{const t=isFa||!window.T?a:window.T(a);return isFa||t!==a?t:z};window.FI360.open({code:p.code,title:p.fa,sub:p.code+" · "+p.area,panos:p.pano||[],tour:/^https:/.test(p.tour||"")?p.tour:"",F,name:x=>isFa?x.n||x.e:x.e||x.n,wa:waLink(wt)})}catch(e){toast("نمای ۳۶۰ باز نشد؛ اینترنت را بررسی کنید.")}};
  $("#pmShare").onclick=async()=>{const url=pUrl(p.code);try{if(navigator.share){await navigator.share({title:p.fa,text:p.fa+" · فرصت استانبول",url});return}await navigator.clipboard.writeText(url);toast("لینک کپی شد.")}catch(e){}};
  $$(".sim button",b).forEach(x=>x.onclick=()=>{location.hash="p/"+x.dataset.c});
  seen(p.code)}
@@ -614,8 +627,8 @@ function welcome(kind,a){const old=$("#welc");if(old)old.parentNode.removeChild(
  w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".wx,[data-wc]"))shut();const g=e.target.closest("[data-wgo]");if(g){shut();goPage(g.dataset.wgo)}if(e.target.closest("[data-wacc]")){shut();setTimeout(acct,200)}});
  if(!adm)tm=setTimeout(shut,5200);const f=w.querySelector(adm?".btn":".wx");f&&f.focus({preventScroll:true});if(adm)admLink()}
 function adminHi(a){welcome("admin",a)}
-function admLink(){if(!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";let dk=$("#admDock");if(!dk){dk=document.createElement("div");dk.id="admDock";dk.setAttribute("aria-label","ابزار مدیر");document.body.appendChild(dk)}a.innerHTML="🔐 <span>پنل مدیریت</span>";dk.appendChild(a);
- if(DB.can("settings")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();dk.appendChild(e)}fitNav()}
+function admLink(){if(EMB||!DB.isAdmin||!DB.isAdmin()||$("#navAdm"))return;const a=document.createElement("a");a.id="navAdm";a.href="admin.html";a.className="admlink";a.textContent="پنل مدیریت";a.title="پنل مدیریت";let dk=$("#admDock");if(!dk){dk=document.createElement("div");dk.id="admDock";dk.setAttribute("aria-label","ابزار مدیر");document.body.appendChild(dk)}a.innerHTML="🔐 <span>پنل مدیریت</span>";dk.appendChild(a);
+ if(DB.can("texts")&&!$("#editB")){const e=document.createElement("button");e.type="button";e.id="editB";e.className="editb";e.innerHTML="✎ <span>ویرایش زنده</span>";e.onclick=()=>liveEdit();dk.appendChild(e)}fitNav()}
 /* ---------- account: sign in / sign up (2 steps with taste questions) and the customer panel ---------- */
 let AM="in",AT="sug",SU=null;
 const GOALS=[["pp","🛂","پاسپورت ترکیه"],["res","🏠","اقامت ترکیه"],["live","🌉","زندگی در استانبول"],["inv","📈","سرمایه‌گذاری و اجاره"]];
@@ -709,7 +722,7 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
  const b=drawer(`<div class="ph-card"><div class="av">${esc((U.name||"؟").trim().slice(0,1))}</div><div class="pinfo"><h3>${esc(U.name)}</h3><span class="mut sm ltr">@${esc(U.un)}</span>
   <div class="pbar"><i style="width:${pct}%"></i></div><span class="sm mut">${pct<100?`پروفایل شما ${fa(pct)}٪ کامل است`:"پروفایل شما کامل است ✓"}</span></div>
   <button class="btn b-ghost b-sm out" type="button" id="aOut">خروج ⎋</button></div>
-  ${adm?'<div class="admrow"><a class="btn b-gold b-sm" href="admin.html">🔐 پنل مدیریت</a>'+(DB.can("settings")?'<button class="btn b-ghost b-sm" type="button" id="aLE">✎ ویرایش زنده</button>':"")+'</div>':""}
+  ${adm?'<div class="admrow"><a class="btn b-gold b-sm" href="admin.html">🔐 پنل مدیریت</a>'+(DB.can("texts")?'<button class="btn b-ghost b-sm" type="button" id="aLE">✎ ویرایش زنده</button>':"")+'</div>':""}
   <div class="ptags">${U.bud?`<span>💵 ${budLabel(U.bud)}</span>`:""}${f.goals.map(g=>{const x=GOALS.find(y=>y[0]===g);return x?`<span>${x[1]} ${x[2]}</span>`:""}).join("")}${f.rooms.length?`<span>🛏 ${f.rooms.map(r=>(ROOMS.find(x=>x[0]===r)||[0,""])[1]).join("، ")}</span>`:""}${f.side!=="any"?`<span>📍 ${(SIDES.find(x=>x[0]===f.side)||[0,""])[1]}</span>`:""}<button type="button" class="ped" id="aEd">✎ تغییر سلیقه</button></div>
   <div class="ptabs">${tabs.map(t=>`<button type="button" data-t="${t[0]}" class="${AT===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>
   <div id="aBody"></div>`);
@@ -719,7 +732,7 @@ async function accPanel(){const f=prefOf(U),pct=profPct();
   else if(AT==="fav"){body.innerHTML=favs.length?favs.map(p=>pcard(p,null,"fav")).join("")+`<button class="btn b-ghost b-sm" type="button" id="aCmp" style="width:100%;margin-top:6px">⇄ مقایسهٔ پسندیده‌ها</button>`:`<div class="empty"><div>♡</div><p>هنوز ملکی را نپسندیده‌اید.</p><p class="sm mut">روی ♥ هر کارت پروژه بزنید تا اینجا جمع شود و اگر قیمتش عوض شد خبرتان کنیم.</p><button class="btn b-gold b-sm" type="button" id="aGo">دیدن پروژه‌ها</button></div>`}
   else if(AT==="req"){body.innerHTML='<p class="mut sm">در حال بارگذاری…</p>';let reqs=null;if(DB.cloud)reqs=await DB.myRequests();if(AT!=="req")return;
    const mine=reqs?reqs.map(r=>{let o={};try{o=JSON.parse(r.text)}catch(e){}return {t:new Date(r.t).getTime(),src:r.src,o,st:r.st,reply:r.reply}}):LS.get("fi_mine",[]).slice().reverse();
-   body.innerHTML=mine.length?mine.map(m=>`<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${{request:"درخواست مشاوره",req:"درخواست مشاوره",call:"رزرو تماس",ticket:"تیکت پشتیبانی"}[m.src]||"پیام"}</b><span class="s${m.st==="done"?" done":""}">${m.st==="done"?"پاسخ داده شد":m.st==="wip"?"در حال پیگیری":"ثبت شد"}</span></div><div class="sm mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(m.t))}${m.o&&m.o.proj?" · "+esc(m.o.proj):""}</div>${m.o&&m.o.msg?`<p class="sm">${esc(m.o.msg)}</p>`:""}${m.reply?`<p class="sm rep">💬 پاسخ مشاور: ${esc(m.reply)}</p>`:""}</div>`).join(""):`<div class="empty"><div>📋</div><p>هنوز درخواستی ثبت نکرده‌اید.</p><button class="btn b-gold b-sm" type="button" id="aNew">تیکت پشتیبانی تازه</button></div>`;
+   body.innerHTML=mine.length?mine.map(m=>`<div class="tk"><div style="display:flex;justify-content:space-between;gap:8px"><b>${{request:"درخواست مشاوره",req:"درخواست مشاوره",call:"رزرو تماس",ticket:"تیکت پشتیبانی"}[m.src]||"پیام"}</b><span class="s${m.st==="done"?" done":""}">${m.st==="done"?"پاسخ داده شد":m.st==="wip"?"در حال پیگیری":m.st==="closed"||m.st==="lost"?"بسته شد":"ثبت شد"}</span></div><div class="sm mut">${new Intl.DateTimeFormat(window.FI_LOC||"fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(m.t))}${m.o&&m.o.proj?" · "+esc(m.o.proj):""}</div>${m.o&&m.o.msg?`<p class="sm">${esc(m.o.msg)}</p>`:""}${m.reply?`<p class="sm rep">💬 پاسخ مشاور: ${esc(m.reply)}</p>`:""}</div>`).join(""):`<div class="empty"><div>📋</div><p>هنوز درخواستی ثبت نکرده‌اید.</p><button class="btn b-gold b-sm" type="button" id="aNew">تیکت پشتیبانی تازه</button></div>`;
    const n=$("#aNew",b);if(n)n.onclick=()=>{close();goPage("support")}}
   else{body.innerHTML=`<label class="fld"><span>نام</span><input id="sN" value="${esc(U.name||"")}" maxlength="60"></label>
    <label class="fld"><span>شمارهٔ واتساپ</span><input id="sW" class="ltr" value="${esc(U.phone||"")}" maxlength="20"></label>
@@ -848,11 +861,13 @@ function bell(){const known=LS.get("fi_known",null),prices=LS.get("fi_prices",{}
  if(known){P.filter(p=>!known.includes(p.code)).forEach(p=>N.push({t:"🆕 پروژهٔ جدید: "+p.code+" · "+p.fa,c:p.code}))}
  FAV.forEach(c=>{const p=P.find(x=>x.code===c);if(p&&prices[c]&&p.min&&prices[c]!==p.min)N.push({t:(p.min<prices[c]?"⬇️ کاهش قیمت: ":"⬆️ تغییر قیمت: ")+p.code+" اکنون از "+money(p.min),c})});
  ssAll().forEach(x=>ssMatch(x).filter(c=>!(x.seen||[]).includes(c)&&!N.some(n=>n.c===c)).forEach(c=>N.push({h:`🔔 <span>پروژهٔ تازه برای هشدار شما</span>: <bdi>${c}</bdi>`,c})));
+ const ns=LS.get("fi_news",[]);NEWS.items.slice(0,8).forEach(n=>N.push({t:"📰 "+(isFa?n.fa:n.en||n.fa),l:n.link,old:ns.includes(n.id)}));
  if(SET.ann)N.push({t:"📣 "+SET.ann});
  return N}
-function bellBadge(){const n=bell().length;$("#nBell").textContent=n?fa(n):""}
+function bellBadge(){const n=bell().filter(x=>!x.old).length;$("#nBell").textContent=n?fa(n):""}
 bellBadge();
-$("#bBell").onclick=()=>{const N=bell();const b=open(`<div class="in"><h3>اعلان‌ها</h3>${N.length?N.map(n=>`<div class="bell-i"${n.c?` data-c="${n.c}" style="cursor:pointer"`:""}>${n.h||esc(n.t)}</div>`).join(""):'<p class="mut" style="margin-top:10px">اعلان تازه‌ای ندارید. با ساختن حساب، از پروژه‌های جدید و تغییر قیمت‌ها باخبر می‌شوید.</p>'}</div>`);
+$("#bBell").onclick=()=>{const N=bell();const b=open(`<div class="in"><h3>اعلان‌ها</h3>${N.length?N.map(n=>`<div class="bell-i"${n.c?` data-c="${n.c}" style="cursor:pointer"`:n.l?` data-l="${esc(n.l)}" style="cursor:pointer"`:""}>${n.h||esc(n.t)}</div>`).join(""):'<p class="mut" style="margin-top:10px">اعلان تازه‌ای ندارید. با ساختن حساب، از پروژه‌های جدید و تغییر قیمت‌ها باخبر می‌شوید.</p>'}</div>`);
+ $$(".bell-i[data-l]",b).forEach(x=>x.onclick=()=>{close();location.hash=x.dataset.l});LS.set("fi_news",NEWS.items.map(n=>n.id));
  $$(".bell-i[data-c]",b).forEach(x=>x.onclick=()=>{close();location.hash="p/"+x.dataset.c});
  LS.set("fi_known",P.map(p=>p.code));const pr={};P.forEach(p=>pr[p.code]=p.min);LS.set("fi_prices",pr);LS.set("fi_ss",ssAll().map(x=>({...x,seen:ssMatch(x)})));$("#nBell").textContent=""};
 if(!LS.get("fi_known",null)){LS.set("fi_known",P.map(p=>p.code));const pr={};P.forEach(p=>pr[p.code]=p.min);LS.set("fi_prices",pr)}
@@ -978,7 +993,7 @@ function services(){const box=$("#svGroups");if(!box)return;let n=0;
  box.innerHTML=SVG2.map(([g,c,L])=>`<h3 class="svg-h rv" style="--hc:${c}">${g}</h3><div class="svgrid">${L.map(([i,t,d,acts])=>`<div class="svc2 rv" style="--hc:${c};--i:${n++}"><span class="hi">${ic3(i)}</span><h4>${t}</h4><p>${d}</p><div class="sva">${acts.map(([l,u])=>u.startsWith("wa:")?`<a href="${waLink("سلام، دربارهٔ «"+u.slice(3)+"» سؤال دارم.")}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}">${l}</a>`).join("")}</div></div>`).join("")}</div>`).join("");
  const w=$("#svWa");if(w)w.href=waLink("سلام، دربارهٔ خدمات فرصت استانبول سؤال دارم.");
  if(window.FI_RV)FI_RV()}
-services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();
+services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();if(EMB==="edit"&&DB.isAdmin()&&DB.can("texts"))setTimeout(()=>{if(!LE)liveEdit()},400);
 if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
 /* used by the tutorial (js/learn-tour.js): open a page without adding to the history, set the calculator's example and put the visitor's own price back */
