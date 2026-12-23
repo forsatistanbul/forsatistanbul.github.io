@@ -579,8 +579,8 @@ html[lang=en] #menu a,html[lang=tr] #menu a{font-size:14px}
 .accb.in{background:rgba(255,255,255,.08);color:var(--ink);--lk:var(--ink);border:1px solid rgba(44,196,182,.4);box-shadow:none}
 .accb .av0{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#02201c;--lk:#02201c;font-size:12px;font-weight:900}
 @media(max-width:680px){.accb{height:36px;padding:0 11px;font-size:12.5px}#accL{max-width:70px;overflow:hidden;text-overflow:ellipsis}}
-.editb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,107,74,.55);color:#ffb3a3;--lk:#ffb3a3;font-weight:800;font-size:12.5px;white-space:nowrap}
-.editb.on{background:var(--tq);color:#2a0a03;--lk:#2a0a03;border-color:var(--tq)}
+.editb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:20px;border:1px solid rgba(217,72,106,.6);color:#ffb9c8;--lk:#ffb9c8;font-weight:800;font-size:12.5px;white-space:nowrap}
+.editb.on{background:#b3264a;color:#fff;--lk:#fff;border-color:#b3264a}
 /* about */
 #about .about{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
 #about h2{font-size:clamp(26px,3.2vw,40px);line-height:1.4;margin:8px 0 14px}
@@ -670,7 +670,7 @@ html[lang=ar] #menu a{font-size:14px}
 #admDock{position:fixed;left:22px;bottom:22px;z-index:56;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 #admDock .admlink,#admDock .editb{display:inline-flex!important;height:44px;padding:0 18px;font-size:13.5px;box-shadow:0 12px 30px -12px #000;backdrop-filter:blur(10px)}
 #admDock .editb{background:rgba(4,18,27,.9)}
-#admDock .editb.on{background:var(--tq)}
+#admDock .editb.on{background:#b3264a}
 @media(max-width:900px){#admDock{left:12px;bottom:86px}#admDock .admlink,#admDock .editb{height:38px;padding:0 13px;font-size:12.5px}}
 body:has(#admDock) #pwa{bottom:140px}
 /* ---------- story scene: map, deed, 3D passport with stamp ---------- */
@@ -1297,6 +1297,10 @@ address.fofc,.ofcs{font-style:normal;margin-top:14px}
 @media(min-width:901px){#hero .wrap.cnt{box-sizing:border-box;padding-right:max(0px,calc(112px - (100vw - min(1200px,92vw))/2))}}
 /* phone: language button is the globe only, centred like the others */
 @media(max-width:400px){#bLang .lc{display:none}#bLang{justify-content:center}}
+
+
+
+
 
 
 
