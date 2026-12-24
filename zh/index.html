@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <base href="/">
-<style>html.i18w body{visibility:hidden}
+<style>html.i18w body{visibility:hidden}html.i18w #intro{visibility:visible}html.i18w #intro :is(.t,#skip){visibility:hidden}/* the opening screen does not wait for the dictionary */
+
 
 
 
@@ -41,7 +42,7 @@ addEventListener("load",function(){setTimeout(function(){addEventListener("scrol
 <script>try{if(sessionStorage.getItem("fi_lgx"))document.documentElement.classList.add("lgx-in")}catch(e){}</script>
 <script>/* language: the address decides. /en/ /tr/ /ar/ /zh/ (copies of this page made by tools/lang-home.js), the main address is Persian.
    An old ?lang=xx link moves to its language address. */(function(){var A=["fa","en","tr","ar","zh"],p=(location.pathname.match(/^\/(en|tr|ar|zh)\//)||[])[1],q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1],L=p||"fa";
-if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"");location.replace("/"+q+"/"+s+location.hash);return}try{localStorage.setItem("fi_lang",L)}catch(e){}window.FI_LANG=L;window.FI_LOC={fa:"fa-IR",en:"en-GB",tr:"tr-TR",ar:"ar-EG",zh:"zh-CN"}[L];var h=document.documentElement;h.lang=L;h.dir=(L==="fa"||L==="ar")?"rtl":"ltr";h.className+=" lang-"+L+(L!=="fa"?" i18w":"");if(L!=="fa")setTimeout(function(){h.classList.remove("i18w")},3000);if(L!=="fa")document.write('<script src="lang/'+L+'.js?v='+(FI_V["lang/"+L+".js"]||"")+'"><\/script>')})();</script>
+if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"");location.replace("/"+q+"/"+s+location.hash);return}try{localStorage.setItem("fi_lang",L)}catch(e){}window.FI_LANG=L;window.FI_LOC={fa:"fa-IR",en:"en-GB",tr:"tr-TR",ar:"ar-EG",zh:"zh-CN"}[L];var h=document.documentElement;h.lang=L;h.dir=(L==="fa"||L==="ar")?"rtl":"ltr";h.className+=" lang-"+L+(L!=="fa"?" i18w":"");if(L!=="fa")setTimeout(function(){h.classList.remove("i18w")},15000);/* its dictionary: asked for now, run just before js/i18n.js (end of the page) */if(L!=="fa"){var k=document.createElement("link");k.rel="preload";k.as="script";k.href="/lang/"+L+".js?v="+(FI_V["lang/"+L+".js"]||"");document.head.appendChild(k)}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* a phone asking for the computer version (Safari "Request Desktop Website", Chrome "Desktop site") says it is a computer but keeps the phone width: give the page a computer width */(function(){var N=navigator,s=screen;if(/Macintosh|X11; Linux|Windows NT/.test(N.userAgent)&&N.maxTouchPoints>1&&Math.min(s.width,s.height)<600){var D=document.documentElement,m=document.querySelector("meta[name=viewport]");if(m)m.content="width=1280";D.classList.add("desk");D.style.webkitTextSizeAdjust=D.style.textSizeAdjust="100%"}})()</script>
 <title>Forsat Istanbul | 土耳其房产、居留与入籍</title>
 <meta name="claude:search" content="Persian-language real estate website for Istanbul property, Turkish citizenship and residence. Visitors browse coded projects, use a cost and installment calculator, take a path-finder quiz, chat with an offline assistant and request a consultation. Dark Bosphorus-night look with turquoise and coral, animated skyline intro and scroll story.">
@@ -60,9 +61,10 @@ if(!p&&q&&q!=="fa"&&A.indexOf(q)>0){var s=location.search.replace(/([?&])lang=[a
 <link rel="preload" href="img/hm/TR-001_m01.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width:680px)">
 <link rel="preload" href="img/h/TR-001_0.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width:681px)">
 <link rel="preload" href="fonts/estedad.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=6a44c6adff"><link rel="stylesheet" href="css/learn.css?v=50eda19653">
+<link rel="stylesheet" href="css/site.css?v=e12d340e5f"><link rel="stylesheet" href="css/learn.css?v=50eda19653">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://forsatistanbul.github.io/#org","url":"https://forsatistanbul.github.io/","logo":"https://forsatistanbul.github.io/img/app512.png","image":"https://forsatistanbul.github.io/img/og.jpg","telephone":"+905555256752","knowsAbout":["Turkish citizenship by property purchase","Property in Istanbul","Turkish residence permit","خرید ملک در استانبول","شهروندی ترکیه با خرید ملک"],"name":"Forsat Istanbul","alternateName":"فرصت استانبول","description":"Istanbul property, Turkish citizenship and residence for Persian-speaking buyers","areaServed":"Istanbul, Türkiye","knowsLanguage":["fa","en","tr","ar","zh"]}</script>
 <style>html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi{font-weight:inherit}b,strong{font-weight:bolder}h1,h2,h3,h4,h5,h6,th{font-weight:bold}textarea,option{font-weight:400}html[dir=rtl],[dir=rtl]{direction:rtl}html[dir=ltr],[dir=ltr]{direction:ltr}
+
 
 
 
@@ -98,10 +100,11 @@ html body a:is(:link,:visited){color:var(--lk,inherit)}
 
 
 
+
 /* links keep the site's colours even when the browser recolours links */
 html body a:is(:link,:visited){color:var(--lk,inherit)}
 </style></head>
-<body class="lock">
+<body class="lock boot">
 
 <div id="intro" aria-hidden="true">
  <div class="ilogo"><img src="img/logo192.webp" alt="" width="96" height="96"></div>
@@ -114,6 +117,32 @@ html body a:is(:link,:visited){color:var(--lk,inherit)}
  <span class="t2">FORSAT ISTANBUL · REAL ESTATE</span>
  <button id="skip" type="button">رد کردن</button>
 </div>
+<script>/* the opening screen: 2.2 s from the moment it is SEEN, then it leaves as soon as the page is ready (js/app.js calls FI_PRE.ready).
+   Slow line: the first screen (photo, title, menu) is already in this file, so the Persian home page is shown after 2.6 s without waiting
+   for app.js, at the latest after 3.5 s without waiting for the photo or the font. A button pressed before app.js is there is pressed again when it is.
+   body.boot = app.js has not run yet (only the first screen is laid out, see css/site.css). */
+(function(){var B=document.body,D=document.documentElement,p=document.getElementById("intro"),t0=performance.now(),min=2200,main=0,photo=0,font=0,gone=0,seen=false,home=false,cb=null,btn=null,iv=0;
+ try{seen=!!sessionStorage.getItem("fi_intro");sessionStorage.setItem("fi_intro","1")}catch(e){}
+ var instant=seen||/[?&]embed=/.test(location.search)||matchMedia("(prefers-reduced-motion:reduce)").matches||D.classList.contains("lite");
+ /* texts or slides changed in the panel: this file does not have them, wait for app.js */
+ try{var kv=JSON.parse(localStorage.getItem("fi_kvc")||"{}"),S=kv.settings||{};home=FI_LANG==="fa"&&!location.hash&&!/[?&](embed|learn)=/.test(location.search)&&!kv.texts&&!(S.hero&&S.hero.length)&&!(S.heroAuto&&S.heroAuto.on)}catch(e){}
+ if(home)B.dataset.page="home";
+ var im=new Image();im.onload=im.onerror=function(){photo=1};im.src=matchMedia("(max-width:680px)").matches?"img/hm/TR-001_m01.webp":"img/h/TR-001_0.webp";
+ try{document.fonts.load("700 16px Estedad","سلام").then(function(){font=1},function(){font=1})}catch(e){font=1}
+ function out(){if(gone)return;gone=1;clearInterval(iv);B.classList.remove("lock");
+  if(instant)p.remove();else{p.classList.add("out");setTimeout(function(){p.remove()},800)}
+  if(cb)cb();else{var h=document.getElementById("hero");if(h)h.classList.add("go");
+   /* narrow header, as fitNav() in app.js does it */var n=document.getElementById("nav"),w=n&&n.querySelector(".wrap");if(w&&innerWidth>1050&&w.scrollWidth>w.clientWidth+2){n.classList.add("tight1");if(w.scrollWidth>w.clientWidth+2)n.classList.add("tight")}}}
+ function look(){var t=performance.now()-t0,ok=font&&(photo||main&&B.dataset.page!=="home");
+  if(main?t>=min&&(ok||instant||performance.now()-main>1200):home&&(instant||t>=2600&&ok||t>=3500)||t>=15000)out()}
+ if(instant)min=0;
+ iv=setInterval(look,60);
+ p.querySelector("#skip").onclick=function(){min=0;if(main||home)out()};
+ document.addEventListener("click",function f(e){if(!B.classList.contains("boot"))return document.removeEventListener("click",f,true);
+  var x=e.target.closest('button,a[href="#"]');if(x&&x.id!=="skip"){btn=x;e.preventDefault();e.stopPropagation()}},true);
+ setTimeout(function(){B.classList.remove("boot")},15000);/* only if app.js never came */
+ window.FI_PRE={ready:function(f){if(main)return;main=performance.now();if(gone)f();else{cb=f;look()}},
+  replay:function(){if(btn&&btn.isConnected)btn.click();btn=null}}})()</script>
 
 <div id="tick" aria-label="ساعت و نرخ‌ها"><div class="in" id="tickIn"></div></div>
 
@@ -136,7 +165,7 @@ html body a:is(:link,:visited){color:var(--lk,inherit)}
 
 <main id="top">
 <section id="hero" aria-label="معرفی">
- <div id="slides"></div>
+ <!-- first slide, same as js/app.js draws it (data/projects.js TRD_HERO[0]) --><div id="slides"><div class="sl on"><picture><source media="(max-width:680px)" srcset="img/hm/TR-001_m01.webp" type="image/webp"><source media="(max-width:680px)" srcset="img/hm/TR-001_m01.jpg"><source srcset="img/h/TR-001_0.webp" type="image/webp"><img src="img/h/TR-001_0.jpg" alt="مجموعهٔ لوکس افقی اتیلر" decoding="async"></picture></div></div>
  <div class="wrap cnt">
   <span class="eyebrow">استانبول · ترکیه</span>
   <h1 id="h1" data-i18n="hero">خانه‌ای میان <em>دو قاره</em>، فرصتی برای همهٔ عمر</h1>
@@ -368,13 +397,17 @@ html body a:is(:link,:visited){color:var(--lk,inherit)}
 
 <script src="js/cfg.js?v=499d3f0476"></script>
 <script src="js/sec.js?v=ef6bf45e0d"></script>
-<script src="js/db.js?v=364f8db08b"></script>
+<script src="data/kv0.js?v=cb3554da4d"></script>
+<script src="js/db.js?v=21cc3f07e0"></script>
+<script>/* panel settings: asked for now, app.js uses them if they are already here */window.FI_KVP=FIDB.cloud?FIDB.kvAll():null;if(FI_KVP)FI_KVP.catch(function(){})</script>
 <script src="js/rates.js?v=28574aa674"></script>
 <script src="data/projects.js?v=8b392e2f5c"></script>
 <script src="js/kb.js?v=1eccbe9af2"></script>
+<script>if(FI_LANG!=="fa")document.write('<script src="/lang/'+FI_LANG+'.js?v='+(FI_V["lang/"+FI_LANG+".js"]||"")+'"><\/script>')</script>
 <script src="js/i18n.js?v=f1a8c713d9"></script><script>document.documentElement.classList.remove("i18w")</script>
 <script src="js/icons.js?v=c1c875ea22"></script>
-<script src="js/theme-fx.js?v=8dded173b0" defer></script><script src="js/app.js?v=f28ab0cf02"></script>
+<script src="js/theme-fx.js?v=8dded173b0" defer></script><script src="js/app.js?v=9c92b4026c"></script>
 <script src="js/learn.js?v=3299cad010"></script>
+<script>window.FI_PRE&&FI_PRE.replay()</script>
 </body>
 </html>

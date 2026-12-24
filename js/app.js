@@ -1,6 +1,7 @@
 /* Forsat Istanbul — site script. Vanilla JS, no libraries. */
 (function(){
 "use strict";
+document.body.classList.remove("boot"); /* the whole page is laid out from here on, see index.html */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FD="۰۱۲۳۴۵۶۷۸۹";
@@ -133,11 +134,8 @@ function lead(src,obj){const o={...obj};if(U){o.un=U.un;o.name=o.name||U.name;o.
 document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;let t="";try{t=decodeURIComponent(a.href.split("text=")[1]||"")}catch(x){}lead("wa",{msg:t.slice(0,500)}).catch(()=>{})},true);
 
 /* ---------- intro ---------- */
-(function(){const el=$("#intro");const done=()=>{el.classList.add("out");document.body.classList.remove("lock");setTimeout(()=>el.remove(),1000);heroGo()};
- let seen=false;try{seen=sessionStorage.getItem("fi_intro")}catch(e){}
- if(EMB||seen||reduce||document.documentElement.classList.contains("lite")){el.remove();document.body.classList.remove("lock");setTimeout(heroGo,50);return}
- try{sessionStorage.setItem("fi_intro","1")}catch(e){}
- $("#skip").onclick=done;setTimeout(done,3000)})();
+/* drawn and timed in index.html (FI_PRE), so that it does not wait for this file */
+if(window.FI_PRE)FI_PRE.ready(()=>setTimeout(heroGo,0));else setTimeout(heroGo,50);
 
 /* ---------- announcement ---------- */
 if(SET.ann){const b=document.createElement("div");b.id="ann";b.textContent=SET.ann;document.body.prepend(b);$("#tick").style.top=b.offsetHeight+"px";$("#nav").style.top=(b.offsetHeight+34)+"px"}
@@ -202,7 +200,9 @@ function pic(f,dir,alt,cls="",lazy=true,mob,w=0){const a=im(f,dir);let s="";if(m
 let HI=0,hT=0,HP=[];/* HP: each slide's picture; it is put on the page only when the slide before it is showing */
 function heroPic(i){const s=$$("#slides .sl")[i];if(s&&HP[i]){s.innerHTML=HP[i];HP[i]=""}return s&&s.querySelector("img")}
 (function(){const w=$("#slides");HP=H.map(h=>{const p=P.find(x=>x.code===h[0]);const m=/^[\w.-]+$/.test(h[1])&&HM.find(x=>x[0]===h[0]);return pic(h[1],"h",p?p.fa:"","",false,m&&m[1])});
- w.innerHTML=H.map((h,i)=>`<div class="sl${i?"":" on"}"></div>`).join("");heroPic(0);
+ /* the first slide is already in index.html: keep it when it is the right photo, so it does not blink */
+ const g=w.querySelector(".sl img");if(g&&H.length&&g.getAttribute("src")===im(H[0][1],"h").j){g.closest(".sl").insertAdjacentHTML("afterend",H.slice(1).map(()=>'<div class="sl"></div>').join(""));HP[0]=""}
+ else{w.innerHTML=H.map((h,i)=>`<div class="sl${i?"":" on"}"></div>`).join("");heroPic(0)}
  $("#dots").innerHTML=H.map((_,i)=>`<button type="button" aria-label="اسلاید ${fa(i+1)}"${i?"":' class="on"'}></button>`).join("");
  $$("#dots button").forEach((b,i)=>b.onclick=()=>heroShow(i));
  const h1=$("#h1");const parts=h1.innerHTML.replace(/<\/em>\s*([،,.:!؟?]+)/,(m,c)=>"\u200d"+c+"</em>").split(/(<em>.*?<\/em>)/);let k=0;
@@ -1004,7 +1004,12 @@ function services(){const box=$("#svGroups");if(!box)return;let n=0;
  const w=$("#svWa");if(w)w.href=waLink("سلام، دربارهٔ خدمات فرصت استانبول سؤال دارم.");
  if(window.FI_RV)FI_RV()}
 services();hub();guide();support();ptools();renderGrid();watch();story();admLink();profCheck();if(EMB==="edit"&&DB.isAdmin()&&DB.can("texts"))setTimeout(()=>{if(!LE)liveEdit()},400);
-if(DB.cloud){DB.kvAll().then(o=>{/* compared key by key: the database may return the rows in another order */if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(o[k])!==JSON.stringify(KV[k]))){try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
+/* settings changed in the panel since the copy this page was drawn from: draw it again once, unless the visitor is already reading
+   (then the next page view has it). The rates saved by the panel are taken over without a reload. Compared key by key: the database may return the rows in another order */
+if(DB.cloud){(window.FI_KVP||DB.kvAll()).then(o=>{const last=((o.settings||{}).rates||{}).last;if(last)SET.rates.last=last;
+  const see=v=>v&&v.rates?{...v,rates:{...v.rates,last:0}}:v;
+  if([...new Set([...Object.keys(o),...Object.keys(KV)])].some(k=>JSON.stringify(see(o[k]))!==JSON.stringify(see(KV[k])))&&!(scrollY>120||ovl.classList.contains("on")||$("#ai").classList.contains("on"))){
+   try{if(!sessionStorage.getItem("fi_kvr")){sessionStorage.setItem("fi_kvr","1");location.reload()}}catch(e){}}}).catch(()=>{});if(U&&DB.hasUserSess())DB.touch()}
 pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
 /* used by the tutorial (js/learn-tour.js): open a page without adding to the history, set the calculator's example and put the visitor's own price back */
 {let mine=null;window.FI_SITE={close:()=>{if(ovl.classList.contains("on"))close()},ai:on=>{if($("#ai").classList.contains("on")!==on)aiToggle(on)},
@@ -1012,7 +1017,8 @@ pgRoute(true);if(location.hash.startsWith("#p/"))setTimeout(()=>route(),300);
  calc(o){if(o.restore){if(mine==null)return;const m=mine;mine=null;if(CV.price===400000&&m!==400000)CV.price=m;CV.tab="cost";calcTab("cost");return}
   if(o.price){if(mine==null)mine=CV.price;CV.price=o.price}if(CV.tab!==o.tab||o.price)calcTab(o.tab);
   if(o.grow&&!reduce&&!lite()){const c=$("#cP"),r=$("#cR"),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100),v=Math.round((200000+200000*(1-Math.pow(1-k,3)))/1000)*1000;if(CV.price!==400000||!c.isConnected||document.activeElement===c)return;c.value=v.toLocaleString("en-US");r.value=v;if(k<1)requestAnimationFrame(f)})(t0)}}}}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* after the page has loaded, so that its own downloads do not compete with the page */
+if("serviceWorker" in navigator&&location.protocol==="https:"){const f=()=>navigator.serviceWorker.register("sw.js").catch(()=>{});document.readyState==="complete"?f():addEventListener("load",f)}
 })();
 /* floating assistant and WhatsApp buttons: they slide away while reading down the page and come back on scrolling up,
    at the top and at the very end of the page; small movements are ignored; not while the assistant is open */

@@ -7,6 +7,8 @@ html :where(:not(bdi,[dir=auto])){direction:inherit;font-weight:inherit}html bdi
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:Estedad,Tahoma,sans-serif;background:var(--bg);color:var(--ink);--lk:var(--ink);line-height:1.85;overflow-x:hidden;font-size:16px}
 body.lock{overflow:hidden}
+/* before js/app.js has run only the first screen is shown (index.html, FI_PRE) */
+body.boot main>:not(#hero),body.boot footer,body.boot #hero .float{display:none}
 a{color:inherit;--lk:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit;--lk:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -20,13 +22,13 @@ img{max-width:100%;display:block}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:8px}
 
 /* ---------- intro (skyline drawing) ---------- */
-#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 80% at 50% 100%,#0b3346 0,#04121b 60%);display:grid;place-items:center;transition:opacity .9s var(--ease),visibility .9s}
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 80% at 50% 100%,#0b3346 0,#04121b 60%);display:grid;place-items:center;transition:opacity .7s var(--ease),visibility .7s}
 #intro.out{opacity:0;visibility:hidden}
 #intro svg{width:min(760px,92vw);height:auto;overflow:visible}
-#intro .sk{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 2.4s var(--ease) forwards}
-#intro .sea{stroke:var(--tq);opacity:.7;animation-delay:.5s}
+#intro .sk{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.8s var(--ease) forwards}
+#intro .sea{stroke:var(--tq);opacity:.7;animation-delay:.3s}
 #intro .moon{fill:var(--gold2);opacity:0;animation:fade 1s 1.6s forwards}
-#intro .t{fill:var(--ink);font-size:34px;font-weight:800;opacity:0;animation:fade 1s 1.8s forwards;text-anchor:middle}
+#intro .t{fill:var(--ink);font-size:34px;font-weight:800;opacity:0;animation:fade .8s 1.2s forwards;text-anchor:middle}
 #intro .t2{fill:var(--gold);font-size:15px;letter-spacing:6px;opacity:0;animation:fade 1s 2.1s forwards;text-anchor:middle}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes fade{to{opacity:1}}
@@ -1018,10 +1020,10 @@ body:not([data-page="home"]) main>div.wrap{display:none}body[data-page="compare"
 #intro svg{width:min(640px,90vw);margin-top:-6px}
 #intro .sk,html.light #intro .sk{stroke:#d4a94f;stroke-width:2.2}
 #intro .sea,html.light #intro .sea{stroke:#2cc4b6;opacity:.85}
-#intro .moon,html.light #intro .moon{fill:#e9cf9a;opacity:0;animation:fade 1s 1.4s forwards}
-#intro .star{fill:#e9cf9a;opacity:0;animation:fade 1s 1.7s forwards}
+#intro .moon,html.light #intro .moon{fill:#e9cf9a;opacity:0;animation:fade .8s 1s forwards}
+#intro .star{fill:#e9cf9a;opacity:0;animation:fade .8s 1.2s forwards}
 #intro .t,html.light #intro .t{fill:#f4efe4;font-size:36px;font-weight:900}
-#intro .t2{color:#d4a94f;--lk:#d4a94f;font-size:12px;letter-spacing:5px;font-weight:700;opacity:0;animation:fade 1s 2s forwards;direction:ltr}
+#intro .t2{color:#d4a94f;--lk:#d4a94f;font-size:12px;letter-spacing:5px;font-weight:700;opacity:0;animation:fade .8s 1.4s forwards;direction:ltr}
 #intro #skip{color:#c4cddc;--lk:#c4cddc}
 @media(max-width:600px){#intro .ilogo{width:80px;height:80px;border-radius:22px}#intro .t{font-size:40px}}
 .lite #intro .sk{animation-duration:.01s;stroke-dashoffset:0}.lite #intro .ilogo{animation-duration:.3s}

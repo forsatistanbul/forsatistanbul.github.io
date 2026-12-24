@@ -42,9 +42,10 @@ let nid=Date.now();
 
 /* ---------- site content (key/value) ---------- */
 async function kvAll(){if(!cloud)return LS.get("fi_kv",{});const rows=await req("/rest/v1/site_kv?select=k,v");const o={};(rows||[]).forEach(r=>o[r.k]=r.v);LS.set("fi_kvc",o);return o}
-const kvCache=()=>cloud?LS.get("fi_kvc",{}):LS.get("fi_kv",{});
+/* before the first answer from the database: the copy made at the last release (data/kv0.js, tools/stamp.js) */
+const kvCache=()=>cloud?LS.get("fi_kvc",null)||JSON.parse(JSON.stringify(window.FI_KV0||{})):LS.get("fi_kv",{});
 async function kvSet(k,v){if(!cloud){const o=LS.get("fi_kv",{});o[k]=v;LS.set("fi_kv",o);return}
- await req("/rest/v1/site_kv?on_conflict=k",{method:"POST",kind:"adm",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:[{k,v,updated_at:new Date().toISOString()}]});if(!k.startsWith("adm_"))LS.set("fi_kvc",{...LS.get("fi_kvc",{}),[k]:v})}
+ await req("/rest/v1/site_kv?on_conflict=k",{method:"POST",kind:"adm",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:[{k,v,updated_at:new Date().toISOString()}]});if(!k.startsWith("adm_"))LS.set("fi_kvc",{...kvCache(),[k]:v})}
 
 /* ---------- visitor writes ---------- */
 async function logVisit(p){if(cloud){const k=sess("usr")?"usr":undefined;try{await rpc("log_visit",p,k)}catch(e){if(k)try{await rpc("log_visit",p)}catch(x){}}}else push("fi_visits",{id:++nid,t:new Date().toISOString(),...p},3000)}
